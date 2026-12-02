@@ -50,14 +50,16 @@ public class GcBiasSummaryMetrics extends MultilevelMetrics {
     public long ALIGNED_READS;
 
     /**
-     * Illumina-style AT dropout metric.  Calculated by taking each GC bin independently and calculating
-     * (%ref_at_gc - %reads_at_gc) and summing all positive values for GC=[0..50].
+     * Illumina-style AT dropout, in percentage points. Sum the positive differences between the
+     * fraction of reference windows and the fraction of read starts in each GC bin from 0 through
+     * 50, then multiply by 100.
      */
     public double AT_DROPOUT;
 
     /**
-     * Illumina-style GC dropout metric.  Calculated by taking each GC bin independently and calculating
-     * (%ref_at_gc - %reads_at_gc) and summing all positive values for GC=[50..100].
+     * Illumina-style GC dropout, in percentage points. Sum the positive differences between the
+     * fraction of reference windows and the fraction of read starts in each GC bin from 51 through
+     * 100, then multiply by 100.
      */
     public double GC_DROPOUT;
 

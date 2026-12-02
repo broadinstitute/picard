@@ -149,18 +149,16 @@ public class PanelMetricsBase extends MultilevelMetrics {
     public double PCT_TARGET_BASES_100000X;
 
     /**
-     * A measure of how undercovered <= 50% GC regions are relative to the mean. For each GC bin [0..50]
-     * we calculate a = % of target territory, and b = % of aligned reads aligned to these targets.
-     * AT_DROPOUT is then sum(a-b if a-b > 0 else 0). E.g. if the value is 5%, this implies that 5% of total
-     * reads that should have mapped to GC<=50% regions mapped elsewhere.
+     * AT dropout, in percentage points. Sum the positive differences between the fraction of
+     * target bases and the fraction of aligned bases in each GC bin from 0 through 50, then
+     * multiply by 100.
      */
     public double AT_DROPOUT;
 
     /**
-     * A measure of how undercovered >= 50% GC regions are relative to the mean. For each GC bin [50..100]
-     * we calculate a = % of target territory, and b = % of aligned reads aligned to these targets.
-     * GC_DROPOUT is then sum(a-b if a-b > 0 else 0). E.g. if the value is 5% this implies that 5% of total
-     * reads that should have mapped to GC>=50% regions mapped elsewhere.
+     * GC dropout, in percentage points. Sum the positive differences between the fraction of
+     * target bases and the fraction of aligned bases in each GC bin from 50 through 100, then
+     * multiply by 100.
      */
     public double GC_DROPOUT;
 
