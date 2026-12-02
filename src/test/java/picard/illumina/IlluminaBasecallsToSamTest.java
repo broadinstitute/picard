@@ -71,25 +71,49 @@ public class IlluminaBasecallsToSamTest extends CommandLineProgramTest {
 
     @Test
     public void testLibraryParamsWithoutSampleBarcodes() throws Exception {
-        final Path libraryParams = Files.createTempFile("non-barcoded-library.", ".tsv");
+        final Path fixture = Files.createTempDirectory("library-params");
         try {
-            Files.writeString(libraryParams, "OUTPUT\tSAMPLE_ALIAS\tLIBRARY_NAME\nsynthetic.sam\tsample\tlibrary\n");
-            final IlluminaBasecallsToSam tool = new IlluminaBasecallsToSam();
-            tool.LIBRARY_PARAMS = libraryParams.toFile();
-            tool.READ_STRUCTURE = "25T";
-            tool.RUN_BARCODE = "syntheticRun";
-            tool.LANE = List.of(1);
-            tool.TAG_PER_MOLECULAR_INDEX = List.of();
-            Assert.assertNull(tool.customCommandLineValidation());
-            Assert.assertTrue(tool.barcodeToMetrics.isEmpty());
+            final Path intensities = fixture.resolve("Intensities");
+            final Path basecalls = intensities.resolve("BaseCalls");
+            final Path lane = basecalls.resolve("L001");
+            for (int cycle = 1; cycle <= 2; ++cycle) {
+                final Path cycleDir = Files.createDirectories(lane.resolve("C" + cycle + ".1"));
+                // One cluster with a Q30 base call: A on cycle 1, C on cycle 2.
+                Files.write(cycleDir.resolve("s_1_1101.bcl"), new byte[]{1, 0, 0, 0, (byte) (120 + cycle - 1)});
+            }
+            // Version 3 filter data for one passing cluster with a fixed position.
+            Files.write(lane.resolve("s_1_1101.filter"), new byte[]{0, 0, 0, 0, 3, 0, 0, 0, 1, 0, 0, 0, 1});
+            Files.writeString(intensities.resolve("s_1_1101_pos.txt"), "102.0\t303.3\n");
 
-            Files.writeString(libraryParams,
-                    "BARCODE_SEQUENCE\tOUTPUT\tSAMPLE_ALIAS\tLIBRARY_NAME\nACGTACGT\tsynthetic.sam\tsample\tlibrary\n");
-            tool.READ_STRUCTURE = "25T8B";
-            Assert.assertNull(tool.customCommandLineValidation());
-            Assert.assertTrue(tool.barcodeToMetrics.containsKey("ACGTACGT"));
+            final Path libraryParams = fixture.resolve("library.tsv");
+            for (final boolean indexed : new boolean[]{false, true}) {
+                final Path output = fixture.resolve(indexed ? "indexed.sam" : "unindexed.sam");
+                Files.writeString(libraryParams,
+                        (indexed ? "BARCODE\t" : "") + "OUTPUT\tSAMPLE_ALIAS\tLIBRARY_NAME\n"
+                                + (indexed ? "C\t" : "") + output + "\tsample\tlibrary\n");
+
+                Assert.assertEquals(runPicardCommandLine(new String[]{
+                        "BASECALLS_DIR=" + basecalls,
+                        "LANE=1",
+                        "READ_STRUCTURE=" + (indexed ? "1T1B" : "2T"),
+                        "LIBRARY_PARAMS=" + libraryParams,
+                        "RUN_BARCODE=syntheticRun",
+                        "SEQUENCING_CENTER=SYNTHETIC",
+                        "MATCH_BARCODES_INLINE=" + indexed,
+                        "NUM_PROCESSORS=1"
+                }), 0);
+
+                try (final SamReader reader = SamReaderFactory.makeDefault().open(output.toFile());
+                     final var records = reader.iterator()) {
+                    final var record = records.next();
+                    Assert.assertEquals(record.getReadString(), indexed ? "A" : "AC");
+                    Assert.assertEquals(record.getReadGroup().getSample(), "sample");
+                    Assert.assertEquals(record.getReadGroup().getLibrary(), "library");
+                    Assert.assertFalse(records.hasNext());
+                }
+            }
         } finally {
-            Files.deleteIfExists(libraryParams);
+            IOUtil.deleteDirectoryTree(fixture.toFile());
         }
     }
 
