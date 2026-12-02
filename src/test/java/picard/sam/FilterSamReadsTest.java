@@ -27,6 +27,7 @@ import htsjdk.samtools.SAMFileHeader;
 import htsjdk.samtools.SAMFileWriter;
 import htsjdk.samtools.SAMFileWriterFactory;
 import htsjdk.samtools.SAMRecord;
+import htsjdk.samtools.SAMRecordIterator;
 import htsjdk.samtools.SAMRecordSetBuilder;
 import htsjdk.samtools.SamReader;
 import htsjdk.samtools.SamReaderFactory;
@@ -269,13 +270,18 @@ public class FilterSamReadsTest extends CommandLineProgramTest {
         filterTest.SORT_ORDER = outputSortOrder;
         Assert.assertEquals(filterTest.doWork(), 0);
 
-        long count = getReadCount(filterTest);
-
-        Assert.assertEquals(count, expectNumber);
-        if (outputSortOrder != null) {
-            try (SamReader reader = SamReaderFactory.makeDefault().open(filterTest.OUTPUT)) {
+        try (SamReader reader = SamReaderFactory.makeDefault().open(filterTest.OUTPUT);
+             SAMRecordIterator records = reader.iterator()) {
+            if (outputSortOrder != null) {
                 Assert.assertEquals(reader.getFileHeader().getSortOrder(), outputSortOrder);
+                records.assertSorted(outputSortOrder);
             }
+            long count = 0;
+            while (records.hasNext()) {
+                records.next();
+                count++;
+            }
+            Assert.assertEquals(count, expectNumber);
         }
     }
 
