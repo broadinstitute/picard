@@ -569,7 +569,6 @@ public class IlluminaBasecallsToSam extends ExtractBarcodesProgram {
         if (BARCODE_PARAMS != null) {
             LIBRARY_PARAMS = BARCODE_PARAMS;
         }
-        INPUT_PARAMS_FILE = LIBRARY_PARAMS;
 
         // Remove once deprecated parameter is deleted.
         if (MAX_READS_IN_RAM_PER_TILE != -1) {
@@ -580,6 +579,7 @@ public class IlluminaBasecallsToSam extends ExtractBarcodesProgram {
         final ArrayList<String> messages = new ArrayList<>();
 
         readStructure = new ReadStructure(READ_STRUCTURE);
+        INPUT_PARAMS_FILE = readStructure.hasSampleBarcode() ? LIBRARY_PARAMS : null;
         if (readStructure.hasSampleBarcode() && LIBRARY_PARAMS == null) {
             messages.add("BARCODE_PARAMS or LIBRARY_PARAMS is missing.  If READ_STRUCTURE contains a B (barcode)" +
                     " then either LIBRARY_PARAMS or BARCODE_PARAMS(deprecated) must be provided!");

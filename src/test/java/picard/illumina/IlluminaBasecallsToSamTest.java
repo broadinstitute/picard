@@ -70,6 +70,30 @@ public class IlluminaBasecallsToSamTest extends CommandLineProgramTest {
     }
 
     @Test
+    public void testLibraryParamsWithoutSampleBarcodes() throws Exception {
+        final Path libraryParams = Files.createTempFile("non-barcoded-library.", ".tsv");
+        try {
+            Files.writeString(libraryParams, "OUTPUT\tSAMPLE_ALIAS\tLIBRARY_NAME\nsynthetic.sam\tsample\tlibrary\n");
+            final IlluminaBasecallsToSam tool = new IlluminaBasecallsToSam();
+            tool.LIBRARY_PARAMS = libraryParams.toFile();
+            tool.READ_STRUCTURE = "25T";
+            tool.RUN_BARCODE = "syntheticRun";
+            tool.LANE = List.of(1);
+            tool.TAG_PER_MOLECULAR_INDEX = List.of();
+            Assert.assertNull(tool.customCommandLineValidation());
+            Assert.assertTrue(tool.barcodeToMetrics.isEmpty());
+
+            Files.writeString(libraryParams,
+                    "BARCODE_SEQUENCE\tOUTPUT\tSAMPLE_ALIAS\tLIBRARY_NAME\nACGTACGT\tsynthetic.sam\tsample\tlibrary\n");
+            tool.READ_STRUCTURE = "25T8B";
+            Assert.assertNull(tool.customCommandLineValidation());
+            Assert.assertTrue(tool.barcodeToMetrics.containsKey("ACGTACGT"));
+        } finally {
+            Files.deleteIfExists(libraryParams);
+        }
+    }
+
+    @Test
     public void testTileNumberComparator() {
         Assert.assertTrue(SortedBasecallsConverter.TILE_NUMBER_COMPARATOR.compare(100, 10) < 0, "");
         Assert.assertTrue(SortedBasecallsConverter.TILE_NUMBER_COMPARATOR.compare(20, 200) > 0, "");
