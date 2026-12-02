@@ -33,9 +33,11 @@ import htsjdk.samtools.SAMRecordSetBuilder;
 import htsjdk.samtools.metrics.MetricsFile;
 import htsjdk.samtools.SAMException;
 import htsjdk.variant.utils.SAMSequenceDictionaryExtractor;
+import org.broadinstitute.barclay.argparser.CommandLineException;
 import org.testng.Assert;
 import org.testng.annotations.BeforeTest;
 import org.testng.annotations.Test;
+import picard.cmdline.CommandLineProgram;
 import picard.cmdline.CommandLineProgramTest;
 import picard.sam.SortSam;
 import picard.util.RExecutor;
@@ -517,6 +519,23 @@ public class CollectGcBiasMetricsTest extends CommandLineProgramTest {
                 System.clearProperty(RExecutor.GATK_LITE_DOCKER_ENV_VAR);
             } 
         }
+    }
+
+    @Test
+    public void testReferenceIsRequired() {
+        final String[] args = CommandLineProgram.useLegacyParser()
+                ? new String[]{"INPUT=input.sam", "OUTPUT=detail.txt", "SUMMARY_OUTPUT=summary.txt"}
+                : new String[]{"--INPUT", "input.sam", "--OUTPUT", "detail.txt", "--SUMMARY_OUTPUT", "summary.txt"};
+        final ByteArrayOutputStream captured = new ByteArrayOutputStream();
+        try (PrintStream messages = new PrintStream(captured)) {
+            try {
+                Assert.assertFalse(new CollectGcBiasMetrics().getCommandLineParserForArgs(args)
+                        .parseArguments(messages, args));
+            } catch (final CommandLineException exception) {
+                messages.println(exception.getMessage());
+            }
+        }
+        Assert.assertTrue(captured.toString().contains("REFERENCE_SEQUENCE"), captured.toString());
     }
 
     @Test
