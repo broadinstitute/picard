@@ -190,8 +190,8 @@ public final class SamComparison {
                 new SecondaryOrSupplementarySkippingIterator(rightReader.iterator());
 
         // Save any reads which haven't been matched during in-order scan.
-        final Map<PrimaryAlignmentKey, SAMRecord> leftUnmatched = new LinkedHashMap<>();
-        final Map<PrimaryAlignmentKey, SAMRecord> rightUnmatched = new LinkedHashMap<>();
+        final Map<PrimaryAlignmentKey, Deque<SAMRecord>> leftUnmatched = new LinkedHashMap<>();
+        final Map<PrimaryAlignmentKey, Deque<SAMRecord>> rightUnmatched = new LinkedHashMap<>();
 
         while (itLeft.hasCurrent()) {
             if (!itRight.hasCurrent()) {
@@ -200,7 +200,7 @@ public final class SamComparison {
                 for (; itLeft.hasCurrent(); itLeft.advance()) {
                     final SAMRecord left = itLeft.getCurrent();
                     final PrimaryAlignmentKey leftKey = new PrimaryAlignmentKey(left);
-                    final SAMRecord right = rightUnmatched.remove(leftKey);
+                    final SAMRecord right = removeFirstAlignment(rightUnmatched, leftKey);
                     if (right == null) {
                         ++comparisonMetric.MISSING_RIGHT;
                     } else {
@@ -212,14 +212,14 @@ public final class SamComparison {
             // Don't assume stability of order beyond the coordinate.  Therefore grab all the
             // reads from the left that has the same coordinate.
             final SAMRecord left = itLeft.getCurrent();
-            final Map<PrimaryAlignmentKey, SAMRecord> leftCurrentCoordinate = new LinkedHashMap<>();
+            final Map<PrimaryAlignmentKey, Deque<SAMRecord>> leftCurrentCoordinate = new LinkedHashMap<>();
             final PrimaryAlignmentKey leftKey = new PrimaryAlignmentKey(left);
-            leftCurrentCoordinate.put(leftKey, left);
+            addAlignment(leftCurrentCoordinate, leftKey, left);
             while (itLeft.advance()) {
                 final SAMRecord nextLeft = itLeft.getCurrent();
                 if (compareAlignmentCoordinates(left, nextLeft) == 0) {
                     final PrimaryAlignmentKey nextLeftKey = new PrimaryAlignmentKey(nextLeft);
-                    leftCurrentCoordinate.put(nextLeftKey, nextLeft);
+                    addAlignment(leftCurrentCoordinate, nextLeftKey, nextLeft);
                 } else {
                     break;
                 }
@@ -228,7 +228,7 @@ public final class SamComparison {
             while (itRight.hasCurrent() && compareAlignmentCoordinates(left, itRight.getCurrent()) > 0) {
                 final SAMRecord right = itRight.getCurrent();
                 final PrimaryAlignmentKey rightKey = new PrimaryAlignmentKey(right);
-                rightUnmatched.put(rightKey, right);
+                addAlignment(rightUnmatched, rightKey, right);
                 itRight.advance();
             }
             // For each right read that has the same coordinate as the current left reads,
@@ -237,19 +237,19 @@ public final class SamComparison {
             for (; itRight.hasCurrent() && compareAlignmentCoordinates(left, itRight.getCurrent()) == 0; itRight.advance()) {
                 final SAMRecord right = itRight.getCurrent();
                 final PrimaryAlignmentKey rightKey = new PrimaryAlignmentKey(right);
-                final SAMRecord matchingLeft = leftCurrentCoordinate.remove(rightKey);
+                final SAMRecord matchingLeft = removeFirstAlignment(leftCurrentCoordinate, rightKey);
                 if (matchingLeft != null) {
                     tallyAlignmentRecords(matchingLeft, right);
                 } else {
-                    rightUnmatched.put(rightKey, right);
+                    addAlignment(rightUnmatched, rightKey, right);
                 }
             }
 
             // Anything left in leftCurrentCoordinate has not been matched
-            for (final SAMRecord samRecord : leftCurrentCoordinate.values()) {
-                final PrimaryAlignmentKey recordKey = new PrimaryAlignmentKey(samRecord);
-                leftUnmatched.put(recordKey, samRecord);
-            }
+            leftCurrentCoordinate.forEach((key, records) -> leftUnmatched.merge(key, records, (existing, incoming) -> {
+                existing.addAll(incoming);
+                return existing;
+            }));
         }
         // The left iterator has been exhausted.  See if any of the remaining right reads
         // match any of the saved left reads.
@@ -257,19 +257,19 @@ public final class SamComparison {
 
         // Look up reads that were unmatched from left, and see if they are in rightUnmatched.
         // If found, remove from rightUnmatched and tally.
-        for (final Map.Entry<PrimaryAlignmentKey, SAMRecord> leftEntry : leftUnmatched.entrySet()) {
-            final PrimaryAlignmentKey leftKey = leftEntry.getKey();
-            final SAMRecord left = leftEntry.getValue();
-            final SAMRecord right = rightUnmatched.remove(leftKey);
-            if (right == null) {
-                ++comparisonMetric.MISSING_RIGHT;
-                continue;
+        for (final Map.Entry<PrimaryAlignmentKey, Deque<SAMRecord>> leftEntry : leftUnmatched.entrySet()) {
+            for (final SAMRecord left : leftEntry.getValue()) {
+                final SAMRecord right = removeFirstAlignment(rightUnmatched, leftEntry.getKey());
+                if (right == null) {
+                    ++comparisonMetric.MISSING_RIGHT;
+                } else {
+                    tallyAlignmentRecords(left, right);
+                }
             }
-            tallyAlignmentRecords(left, right);
         }
 
         // Any elements remaining in rightUnmatched are guaranteed not to be in leftUnmatched.
-        comparisonMetric.MISSING_LEFT += rightUnmatched.size();
+        comparisonMetric.MISSING_LEFT += countAlignments(rightUnmatched);
 
         return comparisonMetric.allVisitedAlignmentsEqual();
     }
@@ -300,6 +300,7 @@ public final class SamComparison {
         while (it1.hasCurrent()) {
             if (!it2.hasCurrent()) {
                 comparisonMetric.MISSING_RIGHT += countRemaining(it1);
+                break;
             }
             final PrimaryAlignmentKey leftKey = new PrimaryAlignmentKey(it1.getCurrent());
             final PrimaryAlignmentKey rightKey = new PrimaryAlignmentKey(it2.getCurrent());
@@ -330,15 +331,15 @@ public final class SamComparison {
         final SecondaryOrSupplementarySkippingIterator it1 = new SecondaryOrSupplementarySkippingIterator(leftReader.iterator());
         final SecondaryOrSupplementarySkippingIterator it2 = new SecondaryOrSupplementarySkippingIterator(rightReader.iterator());
 
-        final Map<PrimaryAlignmentKey, SAMRecord> leftUnmatched = new LinkedHashMap<>();
+        final Map<PrimaryAlignmentKey, Deque<SAMRecord>> leftUnmatched = new LinkedHashMap<>();
 
         // Consume all of the lefts by adding them to the leftUnmatched map, then consume all of the
         // rights by finding and removing their left mate from the "leftUnmatched" map. Anything remaining
         // after that is unmatched.
-        consumeAll(it1, (alignmentRecord, primaryKey) -> leftUnmatched.put(primaryKey, alignmentRecord));
+        consumeAll(it1, (alignmentRecord, primaryKey) -> addAlignment(leftUnmatched, primaryKey, alignmentRecord));
         consumeUnmatchedRights(it2, leftUnmatched);
 
-        comparisonMetric.MISSING_RIGHT += leftUnmatched.size();
+        comparisonMetric.MISSING_RIGHT += countAlignments(leftUnmatched);
 
         return comparisonMetric.allVisitedAlignmentsEqual();
     }
@@ -349,16 +350,34 @@ public final class SamComparison {
      */
     private void consumeUnmatchedRights(
             final SecondaryOrSupplementarySkippingIterator rightIt,
-            final Map<PrimaryAlignmentKey, SAMRecord> leftUnmatched) {
+            final Map<PrimaryAlignmentKey, Deque<SAMRecord>> leftUnmatched) {
         consumeAll(rightIt,
                 (alignmentRecord, primaryKey) -> {
-                    final SAMRecord left = leftUnmatched.remove(primaryKey);
+                    final SAMRecord left = removeFirstAlignment(leftUnmatched, primaryKey);
                     if (left != null) {
                         tallyAlignmentRecords(left, alignmentRecord);
                     } else {
                         ++comparisonMetric.MISSING_LEFT;
                     }
                 });
+    }
+
+    private static void addAlignment(final Map<PrimaryAlignmentKey, Deque<SAMRecord>> pending,
+                                     final PrimaryAlignmentKey key, final SAMRecord record) {
+        pending.computeIfAbsent(key, unused -> new ArrayDeque<>(1)).addLast(record);
+    }
+
+    private static SAMRecord removeFirstAlignment(final Map<PrimaryAlignmentKey, Deque<SAMRecord>> pending,
+                                                   final PrimaryAlignmentKey key) {
+        final Deque<SAMRecord> records = pending.get(key);
+        if (records == null) return null;
+        final SAMRecord record = records.removeFirst();
+        if (records.isEmpty()) pending.remove(key);
+        return record;
+    }
+
+    private static long countAlignments(final Map<PrimaryAlignmentKey, Deque<SAMRecord>> pending) {
+        return pending.values().stream().mapToLong(Deque::size).sum();
     }
 
     /**

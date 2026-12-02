@@ -33,6 +33,7 @@ import picard.cmdline.CommandLineProgramTest;
 import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Map;
@@ -44,6 +45,53 @@ public class CompareSAMsTest extends CommandLineProgramTest {
 
     public String getCommandLineProgramName() {
         return CompareSAMs.class.getSimpleName();
+    }
+
+    @DataProvider
+    public Object[][] repeatedReadNames() {
+        return new Object[][] {{"coordinate"}, {"queryname"}, {"unsorted"}};
+    }
+
+    @Test(dataProvider = "repeatedReadNames")
+    public void testRepeatedReadNames(final String sortOrder) throws IOException {
+        final File input = File.createTempFile("compareRepeatedReads", ".sam");
+        final File subset = File.createTempFile("compareRepeatedReadsSubset", ".sam");
+        final File output = File.createTempFile("compareRepeatedReads", ".tsv");
+        input.deleteOnExit();
+        subset.deleteOnExit();
+        output.deleteOnExit();
+        final String header = "@HD\tVN:1.6\tSO:" + sortOrder + "\n@SQ\tSN:ref\tLN:100\n";
+        final String first = "repeated\t0\tref\t10\t60\t1M\t*\t0\t0\tA\tI\n";
+        final String second = "repeated\t0\tref\t10\t60\t1M\t*\t0\t0\tC\tI\n";
+        final String third = "repeated\t0\tref\t20\t60\t1M\t*\t0\t0\tG\tI\n";
+        Files.writeString(input.toPath(), header + first + second + third);
+        Files.writeString(subset.toPath(), header + first + third);
+
+        final SamComparisonMetric self = compareRepeatedReads(input, input, output);
+        Assert.assertTrue(self.ARE_EQUAL);
+        Assert.assertEquals(self.MISSING_LEFT, 0L);
+        Assert.assertEquals(self.MISSING_RIGHT, 0L);
+        Assert.assertEquals(self.MAPPINGS_MATCH, 3L);
+
+        final SamComparisonMetric fewerOnRight = compareRepeatedReads(input, subset, output);
+        Assert.assertFalse(fewerOnRight.ARE_EQUAL);
+        Assert.assertEquals(fewerOnRight.MISSING_LEFT, 0L);
+        Assert.assertEquals(fewerOnRight.MISSING_RIGHT, 1L);
+
+        final SamComparisonMetric fewerOnLeft = compareRepeatedReads(subset, input, output);
+        Assert.assertFalse(fewerOnLeft.ARE_EQUAL);
+        Assert.assertEquals(fewerOnLeft.MISSING_LEFT, 1L);
+        Assert.assertEquals(fewerOnLeft.MISSING_RIGHT, 0L);
+    }
+
+    private SamComparisonMetric compareRepeatedReads(final File left, final File right, final File output)
+            throws IOException {
+        runPicardCommandLine(new String[] {left.getAbsolutePath(), right.getAbsolutePath(), "O=" + output});
+        final MetricsFile<SamComparisonMetric, String> metrics = new MetricsFile<>();
+        try (final FileReader reader = new FileReader(output)) {
+            metrics.read(reader);
+        }
+        return metrics.getMetrics().get(0);
     }
 
     @DataProvider(name="compareSams")
