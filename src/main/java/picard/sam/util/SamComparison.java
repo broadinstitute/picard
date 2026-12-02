@@ -19,6 +19,8 @@ import java.util.stream.Collectors;
  * looking at alignment and duplicate marking info.  Can perform either a naive comparison for which each alignment must be identical, or a more sophisticated check of "equivalence", where mapping quality
  * 0 reads are allowed to have different alignments, and duplicate marks are allowed to differ to account for ambiguities in selecting the representative read of a duplicate set.  Results of comparison are
  * summarised in an output metrics file.
+ * For repeated primary alignment keys, coordinate-sorted comparisons pair equal coordinates first.
+ * Records sharing a key within each comparison group are paired in encounter order.
  */
 public final class SamComparison {
     private final SamReader leftReader;
