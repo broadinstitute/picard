@@ -26,6 +26,7 @@ package picard.vcf;
 
 import htsjdk.samtools.metrics.MetricsFile;
 import org.testng.Assert;
+import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
 import picard.PicardException;
 import picard.nio.PicardHtsPath;
@@ -34,6 +35,7 @@ import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 
 /**
@@ -44,26 +46,37 @@ import java.util.List;
 public class CollectVariantCallingMetricsTest {
     private static final File TEST_DATA_DIR = new File("testdata/picard/vcf");
 
-    @Test
-    public void testMissingDbSnpContig() throws IOException {
-        final File input = File.createTempFile("calling-metrics-input", ".vcf");
-        final File dbSnp = File.createTempFile("calling-metrics-dbsnp", ".vcf");
-        input.deleteOnExit();
-        dbSnp.deleteOnExit();
+    @DataProvider
+    public Object[][] dbSnpContigHeaders() {
+        return new Object[][] {{true}, {false}};
+    }
 
-        final String header = "##fileformat=VCFv4.2\n"
-                + "##contig=<ID=known,length=100>\n"
-                + "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n";
-        Files.writeString(input.toPath(), header + "known\t1\t.\tA\tC\t.\tPASS\t.\n");
-        Files.writeString(dbSnp.toPath(), header + "unknown\t1\t.\tA\tC\t.\tPASS\t.\n");
+    @Test(dataProvider = "dbSnpContigHeaders")
+    public void testMissingDbSnpContig(final boolean includeContigHeader) throws IOException {
+        final Path dir = Files.createTempDirectory("calling-metrics");
+        final Path input = dir.resolve("input.vcf");
+        final Path dbSnp = dir.resolve("dbsnp.vcf");
+        final String version = "##fileformat=VCFv4.2\n";
+        final String contig = "##contig=<ID=known,length=100>\n";
+        final String columns = "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n";
+        try {
+            Files.writeString(input, version + contig + columns + "known\t1\t.\tA\tC\t.\tPASS\t.\n");
+            Files.writeString(dbSnp, version + (includeContigHeader ? contig : "") + columns
+                    + "unknown\t1\t.\tA\tC\t.\tPASS\t.\n"
+                    + "unknown\t2\t.\tA\tG\t.\tPASS\t.\n");
 
-        final CollectVariantCallingMetrics program = new CollectVariantCallingMetrics();
-        program.INPUT = new PicardHtsPath(input);
-        program.DBSNP = new PicardHtsPath(dbSnp);
-        final PicardException error = Assert.expectThrows(PicardException.class, program::doWork);
-        Assert.assertTrue(error.getMessage().contains("unknown"), error.getMessage());
-        Assert.assertTrue(error.getMessage().contains(dbSnp.getName()), error.getMessage());
-        Assert.assertTrue(error.getMessage().contains("sequence dictionary"), error.getMessage());
+            final CollectVariantCallingMetrics program = new CollectVariantCallingMetrics();
+            program.INPUT = PicardHtsPath.fromPath(input);
+            program.DBSNP = PicardHtsPath.fromPath(dbSnp);
+            final PicardException error = Assert.expectThrows(PicardException.class, program::doWork);
+            Assert.assertTrue(error.getMessage().contains("unknown"), error.getMessage());
+            Assert.assertTrue(error.getMessage().contains(dbSnp.getFileName().toString()), error.getMessage());
+            Assert.assertTrue(error.getMessage().contains("sequence dictionary"), error.getMessage());
+        } finally {
+            Files.deleteIfExists(dbSnp);
+            Files.deleteIfExists(input);
+            Files.delete(dir);
+        }
     }
 
     @Test
