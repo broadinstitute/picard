@@ -150,15 +150,15 @@ public class PanelMetricsBase extends MultilevelMetrics {
 
     /**
      * AT dropout, in percentage points. Sum the positive differences between the fraction of
-     * target bases and the fraction of aligned bases in each GC bin from 0 through 50, then
-     * multiply by 100.
+     * target bases and the fraction of high-quality aligned bases on target in each GC bin from
+     * 0 through 50, then multiply by 100.
      */
     public double AT_DROPOUT;
 
     /**
      * GC dropout, in percentage points. Sum the positive differences between the fraction of
-     * target bases and the fraction of aligned bases in each GC bin from 50 through 100, then
-     * multiply by 100.
+     * target bases and the fraction of high-quality aligned bases on target in each GC bin from
+     * 50 through 100, then multiply by 100.
      */
     public double GC_DROPOUT;
 
