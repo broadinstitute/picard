@@ -246,7 +246,7 @@ public class FilterSamReads extends CommandLineProgram {
             fileHeader.setSortOrder(SORT_ORDER);
         }
 
-        if (FILTER == Filter.includePairedIntervals && fileHeader.getSortOrder() != SAMFileHeader.SortOrder.coordinate) {
+        if (FILTER == Filter.includePairedIntervals && inputSortOrder != SAMFileHeader.SortOrder.coordinate) {
             throw new UnsupportedOperationException("Input must be coordinate sorted to use includePairedIntervals");
         }
 
