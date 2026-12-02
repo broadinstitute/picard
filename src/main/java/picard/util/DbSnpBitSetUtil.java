@@ -24,12 +24,14 @@
 package picard.util;
 
 import htsjdk.samtools.SAMSequenceDictionary;
+import htsjdk.samtools.SAMSequenceRecord;
 import htsjdk.samtools.util.CloserUtil;
 import htsjdk.samtools.util.IntervalList;
 import htsjdk.samtools.util.Log;
 import htsjdk.samtools.util.ProgressLogger;
 import htsjdk.variant.variantcontext.VariantContext;
 import htsjdk.variant.vcf.VCFFileReader;
+import picard.PicardException;
 import picard.nio.PicardHtsPath;
 import picard.vcf.ByIntervalListVariantContextIterator;
 import picard.util.SequenceDictionaryUtils;
@@ -240,8 +242,17 @@ public class DbSnpBitSetUtil {
                 BitSet bits = bitset.sequenceToBitSet.get(kv.getContig());
                 if (bits == null) {
                     final int nBits;
-                    if (sequenceDictionary == null) nBits = kv.getEnd() + 1;
-                    else nBits = sequenceDictionary.getSequence(kv.getContig()).getSequenceLength() + 1;
+                    if (sequenceDictionary == null) {
+                        nBits = kv.getEnd() + 1;
+                    } else {
+                        final SAMSequenceRecord sequence = sequenceDictionary.getSequence(kv.getContig());
+                        if (sequence == null) {
+                            CloserUtil.close(variantReader);
+                            throw new PicardException("Contig " + kv.getContig() + " in dbSNP file "
+                                    + dbSnpFile.getRawInputString() + " is missing from the input sequence dictionary");
+                        }
+                        nBits = sequence.getSequenceLength() + 1;
+                    }
                     bits = new BitSet(nBits);
                     bitset.sequenceToBitSet.put(kv.getContig(), bits);
                 }

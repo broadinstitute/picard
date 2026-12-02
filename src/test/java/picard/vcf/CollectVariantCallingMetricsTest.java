@@ -27,11 +27,13 @@ package picard.vcf;
 import htsjdk.samtools.metrics.MetricsFile;
 import org.testng.Assert;
 import org.testng.annotations.Test;
+import picard.PicardException;
 import picard.nio.PicardHtsPath;
 
 import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.util.List;
 
 /**
@@ -41,6 +43,28 @@ import java.util.List;
  */
 public class CollectVariantCallingMetricsTest {
     private static final File TEST_DATA_DIR = new File("testdata/picard/vcf");
+
+    @Test
+    public void testMissingDbSnpContig() throws IOException {
+        final File input = File.createTempFile("calling-metrics-input", ".vcf");
+        final File dbSnp = File.createTempFile("calling-metrics-dbsnp", ".vcf");
+        input.deleteOnExit();
+        dbSnp.deleteOnExit();
+
+        final String header = "##fileformat=VCFv4.2\n"
+                + "##contig=<ID=known,length=100>\n"
+                + "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n";
+        Files.writeString(input.toPath(), header + "known\t1\t.\tA\tC\t.\tPASS\t.\n");
+        Files.writeString(dbSnp.toPath(), header + "unknown\t1\t.\tA\tC\t.\tPASS\t.\n");
+
+        final CollectVariantCallingMetrics program = new CollectVariantCallingMetrics();
+        program.INPUT = new PicardHtsPath(input);
+        program.DBSNP = new PicardHtsPath(dbSnp);
+        final PicardException error = Assert.expectThrows(PicardException.class, program::doWork);
+        Assert.assertTrue(error.getMessage().contains("unknown"), error.getMessage());
+        Assert.assertTrue(error.getMessage().contains(dbSnp.getName()), error.getMessage());
+        Assert.assertTrue(error.getMessage().contains("sequence dictionary"), error.getMessage());
+    }
 
     @Test
     public void testMetricsTiny() throws IOException {
