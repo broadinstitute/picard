@@ -367,6 +367,10 @@ static final String USAGE_DETAILS = "<p>This tool is used to design custom bait 
     protected String[] customCommandLineValidation() {
         final List<String> errors = new ArrayList<String>();
 
+        if (BAIT_OFFSET <= 0) {
+            errors.add("BAIT_OFFSET must be greater than zero.");
+        }
+
         final Pattern p = Pattern.compile("^[ACGTacgt]*$");
         if (LEFT_PRIMER != null && !p.matcher(LEFT_PRIMER).matches()) {
             errors.add("Left primer " + LEFT_PRIMER + " is not a valid primer sequence.");
