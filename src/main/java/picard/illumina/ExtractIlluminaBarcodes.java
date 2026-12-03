@@ -97,7 +97,7 @@ public class ExtractIlluminaBarcodes extends ExtractBarcodesProgram {
             "barcode (nonmultiplexed) and can be added directly as a string of text e.g. BARCODE=CAATAGCG.</p>" +
             "" +
             "<p>Data is output per lane/tile within the BaseCalls directory with the file name format of 's_{lane}_{tile}_barcode.txt'.  " +
-            "These files contain the following tab-separated columns:" +
+            "These files contain the following tab-separated columns:</p>" +
             "<ul> " +
             "<li>Read subsequence at barcode position</li>" +
             "<li>Y or N indicating if there was a barcode match</li>" +
@@ -105,9 +105,9 @@ public class ExtractIlluminaBarcodes extends ExtractBarcodesProgram {
             "<li>The number of mismatches if there was a barcode match</li>  " +
             "<li>The number of mismatches to the second best barcode if there was a barcode match</li>  " +
             "</ul>" +
-            "The two reported mismatch counts can be lower than the exact distances. Distance counting stops early " +
-            "when additional mismatches cannot change the match decision under MAX_MISMATCHES and MIN_MISMATCH_DELTA. " +
-            "If there is no match but we're close to the threshold of calling it a match, we output the barcode that would have been " +
+            "<p>The two reported mismatch counts can be lower than the exact distances. Distance counting stops early " +
+            "when additional mismatches cannot change the match decision under MAX_MISMATCHES and MIN_MISMATCH_DELTA.</p>" +
+            "<p>If there is no match but we're close to the threshold of calling it a match, we output the barcode that would have been " +
             "matched but in lower case.  Threshold values can be adjusted to accommodate barcode sequence mismatches from the reads." +
             "  The metrics file produced by the ExtractIlluminaBarcodes program indicates the number of matches (and mismatches)" +
             " between the barcode reads and the actual barcodes.  These metrics are provided both per-barcode and per lane and can be " +
