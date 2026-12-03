@@ -87,14 +87,9 @@ To switch Picard's HTSJDK dependency to a different released version:
 
 During development in Picard, it is sometimes necessary to build locally against an unreleased version or branch of HTSJDK. 
 
-* To build against an unreleased version of HTSJDK's master branch:
-    * Go to the [Broad artifactory](https://artifactory.broadinstitute.org/artifactory/simple/libs-snapshot-local/com/github/samtools/htsjdk/), where continuous snapshots of HTSJDK's master branch are published, and select the version you want to use. For example, `2.5.1-9-g5740ca1-SNAPSHOT`. You can search by tag or short git commit hash.
-    * In your Picard clone, run `./gradlew shadowJar -Dhtsjdk.version=VERSION`, where VERSION is the version of the HTSJDK master branch snapshot you want to use.
-    
-* To build against a version of HTSJDK that has *not* yet been merged into HTSJDK's master branch:
-    * Clone [HTSJDK](https://github.com/samtools/htsjdk/), and in your clone check out the tag or branch you want to build Picard with.
-    * Run `./gradlew install printVersion` in your htsjdk clone to install that version to your local maven repository. Take note of the version number that gets printed at the end.
-    * Switch back to your Picard clone, and run `./gradlew shadowJar -Dhtsjdk.version=VERSION`, where VERSION is the version of HTSJDK you installed to your local maven repository.
+1. Clone [HTSJDK](https://github.com/samtools/htsjdk/) and check out the commit or branch you want to use.
+2. In the HTSJDK clone, run `./gradlew publishHtsjdkPublicationToMavenLocal` to publish that build to your local Maven repository. Run `./gradlew -q printVersion` to get its version.
+3. In your Picard clone, run `./gradlew shadowJar -Dhtsjdk.version=VERSION`, replacing `VERSION` with the value printed by HTSJDK. Picard’s Gradle configuration includes the local Maven repository.
 
 #### Releasing Picard
 
