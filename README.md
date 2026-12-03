@@ -89,7 +89,7 @@ During development in Picard, it is sometimes necessary to build locally against
 
 1. Clone [HTSJDK](https://github.com/samtools/htsjdk/) and check out the commit or branch you want to use.
 2. In the HTSJDK clone, run `./gradlew publishHtsjdkPublicationToMavenLocal` to publish that build to your local Maven repository. Run `./gradlew -q printVersion` to get its version.
-3. In your Picard clone, run `./gradlew shadowJar -Dhtsjdk.version=VERSION`, replacing `VERSION` with the value printed by HTSJDK. Picard’s Gradle configuration includes the local Maven repository.
+3. In your Picard clone, run `./gradlew shadowJar -Dhtsjdk.version=VERSION`, replacing `VERSION` with the value printed by HTSJDK. Picard's Gradle configuration searches the remote repositories before the local Maven repository. Use a snapshot version that is unique to your build so an earlier repository does not supply an artifact with the same version.
 
 #### Releasing Picard
 
