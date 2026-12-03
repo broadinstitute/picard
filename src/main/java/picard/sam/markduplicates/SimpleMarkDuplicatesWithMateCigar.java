@@ -68,7 +68,7 @@ import java.util.Set;
 @ExperimentalFeature
 @CommandLineProgramProperties(
         summary = "Examines aligned records in the supplied SAM/BAM/CRAM file to locate duplicate molecules. " +
-                "All records are then written to the output file with the duplicate records flagged.",
+                "Input must be coordinate sorted. All records are then written to the output file with the duplicate records flagged.",
         oneLineSummary = "Examines aligned records in the supplied SAM or BAM file to locate duplicate molecules.",
         programGroup = ReadDataManipulationProgramGroup.class
 )

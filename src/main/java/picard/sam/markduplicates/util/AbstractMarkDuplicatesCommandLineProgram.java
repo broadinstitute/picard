@@ -66,7 +66,7 @@ public abstract class AbstractMarkDuplicatesCommandLineProgram extends AbstractO
     protected final PGTagArgumentCollection pgTagArgumentCollection = new PGTagArgumentCollection();
 
     @Argument(shortName = StandardOptionDefinitions.INPUT_SHORT_NAME,
-            doc = "One or more input SAM, BAM or CRAM files to analyze. Must be coordinate sorted.")
+            doc = "One or more input SAM, BAM or CRAM files to analyze. See the tool description for supported input sort orders and how they affect duplicate marking.")
     public List<String> INPUT;
 
     @Argument(shortName = StandardOptionDefinitions.OUTPUT_SHORT_NAME,

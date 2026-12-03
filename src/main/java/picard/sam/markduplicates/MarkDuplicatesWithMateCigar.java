@@ -67,7 +67,7 @@ public class MarkDuplicatesWithMateCigar extends AbstractMarkDuplicatesCommandLi
     static final String USAGE_SUMMARY = "Identifies duplicate reads, accounting for mate CIGAR.  ";
     static final String USAGE_DETAILS = "This tool locates and tags duplicate reads (both PCR and optical) in a BAM, SAM or CRAM file, where " +
             "duplicate reads are defined as originating from the same original fragment of DNA, taking into account the CIGAR string of " +
-            "read mates. <br /><br />" +
+            "read mates. Input must be coordinate sorted. <br /><br />" +
             "" +
             "It is intended as an improvement upon the original MarkDuplicates algorithm, from which it differs in several ways, including" +
             "differences in how it breaks ties. It may be the most effective duplicate marking program available, as it handles all cases " +
