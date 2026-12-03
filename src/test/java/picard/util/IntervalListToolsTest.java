@@ -48,7 +48,6 @@ import java.nio.file.Paths;
 import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
@@ -309,9 +308,7 @@ public class IntervalListToolsTest extends CommandLineProgramTest {
     }
 
     /**
-     * These are split out separately and private because the treatment of remainders causes different behavior whether
-     * scatter count is specified (as similated here) versus whether scatter *content* is specified, as in in the IntervalListTools
-     * integration tests
+     * Cases for distributed remainders with an explicit scatter count.
      * @return test cases with expected behavior for distributed remainder mode given a specified number of output lists
      */
     private static List<IntervalListScattererTest.Testcase> getRemainderTestcases() {
@@ -397,36 +394,68 @@ public class IntervalListToolsTest extends CommandLineProgramTest {
         }
     }
 
-    @Test
-    public void testScatterByContent() throws IOException {
+    @DataProvider
+    public Object[][] scatterContentCases() {
+        final Interval region = new Interval("chr1", 1, 10, false, "region");
+        final Interval a = new Interval("chr1", 1, 3, false, "A");
+        final Interval b = new Interval("chr1", 5, 10, false, "B");
+        final Interval c = new Interval("chr1", 15, 15, false, "C");
+        final Interval d = new Interval("chr1", 20, 26, false, "D");
+        final Interval e = new Interval("chr1", 30, 31, false, "E");
+        final List<Interval> intervals = List.of(a, b, c, d, e);
+        return new Object[][]{
+                // Ten bases and a content of three override the supplied count of two.
+                {IntervalListScatterMode.INTERVAL_SUBDIVISION, List.of(region), 3, 2,
+                        List.of(List.of(new Interval("chr1", 1, 3, false, "region")),
+                                List.of(new Interval("chr1", 4, 6, false, "region")),
+                                List.of(new Interval("chr1", 7, 10, false, "region")))},
+                // Five intervals at a content of two round to three outputs, with the remainder distributed.
+                {IntervalListScatterMode.INTERVAL_COUNT_WITH_DISTRIBUTED_REMAINDER, intervals, 2, null,
+                        List.of(List.of(a, b), List.of(c, d), List.of(e))},
+                {IntervalListScatterMode.INTERVAL_COUNT, intervals, 5, null, List.of(intervals)}
+        };
+    }
+
+    @Test(dataProvider = "scatterContentCases")
+    public void testScatterByContent(final IntervalListScatterMode mode, final List<Interval> inputIntervals,
+                                     final int content, final Integer count, final List<List<Interval>> expected)
+            throws IOException {
         final SAMFileHeader header = new SAMFileHeader();
         header.addSequence(new SAMSequenceRecord("chr1", 100));
         final IntervalList input = new IntervalList(header);
-        input.add(new Interval("chr1", 1, 10, false, "region"));
+        inputIntervals.forEach(input::add);
 
         final File dir = IOUtil.createTempDir("IntervalListTools_content").toFile();
         dirsToDelete.add(dir);
         final File inputFile = new File(dir, "input.interval_list");
         input.write(inputFile);
-        final File outputDir = new File(dir, "output");
-        Assert.assertTrue(outputDir.mkdir());
 
-        // Ten bases and a content of three request three scatters, overriding the supplied count of two.
-        Assert.assertEquals(runPicardCommandLine(Arrays.asList(
-                "INPUT=" + inputFile, "OUTPUT=" + outputDir, "SCATTER_COUNT=2", "SCATTER_CONTENT=3")), 0);
-        final String[] files = outputDir.list();
+        final boolean singleOutput = expected.size() == 1;
+        final File output = new File(dir, singleOutput ? "output.interval_list" : "output");
+        if (!singleOutput) {
+            Assert.assertTrue(output.mkdir());
+        }
+
+        final List<String> args = new ArrayList<>(List.of(
+                "INPUT=" + inputFile, "OUTPUT=" + output, "SUBDIVISION_MODE=" + mode, "SCATTER_CONTENT=" + content));
+        if (count != null) {
+            args.add("SCATTER_COUNT=" + count);
+        }
+        Assert.assertEquals(runPicardCommandLine(args), 0);
+
+        if (singleOutput) {
+            Assert.assertEquals(IntervalList.fromFile(output).getIntervals(), expected.get(0));
+            return;
+        }
+
+        final String[] files = output.list();
         Assert.assertNotNull(files);
         Arrays.sort(files);
-
-        final List<Interval> expected = Arrays.asList(
-                new Interval("chr1", 1, 3, false, "region"),
-                new Interval("chr1", 4, 6, false, "region"),
-                new Interval("chr1", 7, 10, false, "region"));
         Assert.assertEquals(files.length, expected.size());
         for (int i = 0; i < files.length; i++) {
-            final File scatterFile = new File(new File(outputDir, files[i]), "scattered.interval_list");
+            final File scatterFile = new File(new File(output, files[i]), "scattered.interval_list");
             Assert.assertEquals(IntervalList.fromFile(scatterFile).getIntervals(),
-                    Collections.singletonList(expected.get(i)), "Unexpected content in " + files[i]);
+                    expected.get(i), "Unexpected content in " + files[i]);
         }
     }
 
