@@ -49,7 +49,8 @@ import static picard.cmdline.StandardOptionDefinitions.MINIMUM_MAPPING_QUALITY_S
  * see the corresponding <a href='http://www.broadinstitute.org/gatk/guide/article?id=6331'>GATK Dictionary entry</a>.</p>
  *
  * <p>This tool requires an aligned SAM or BAM file as well as bait and target interval files in Picard interval_list format.
- * You should use the bait and interval files that correspond to the capture kit that was used to generate the capture
+ * Bait intervals describe where the hybrid-capture probes bind in the reference genome. Target intervals describe
+ * the regions those probes were designed to cover. Use the bait and target files for the kit used to generate the capture
  * libraries for sequencing, which can generally be obtained from the kit manufacturer. If the baits and target
  * intervals are provided in BED format, you can convert them to the Picard interval_list format using Picard's
  * <a href='http://broadinstitute.github.io/picard/command-line-overview.html#BedToIntervalList'>BedToInterval</a> tool.</p>
@@ -97,7 +98,8 @@ static final String USAGE_DETAILS = "<p>This tool takes a SAM/BAM file input and
 "see the corresponding <a href='http://www.broadinstitute.org/gatk/guide/article?id=6331'>GATK Dictionary entry</a>. </p> "+
 
 "<p>This tool requires an aligned SAM or BAM file as well as bait and target interval files in Picard interval_list format. " +
-"You should use the bait and interval files that correspond to the capture kit that was used to generate the capture " +
+"Bait intervals describe where the hybrid-capture probes bind in the reference genome. Target intervals describe " +
+"the regions those probes were designed to cover. Use the bait and target files for the kit used to generate the capture " +
 "libraries for sequencing, which can generally be obtained from the kit manufacturer. If the baits and target " +
 "intervals are provided in BED format, you can convert them to the Picard interval_list format using Picard's " +
 "<a href='http://broadinstitute.github.io/picard/command-line-overview.html#BedToIntervalList'>BedToInterval</a> tool. </p>" +
@@ -128,7 +130,7 @@ static final String USAGE_DETAILS = "<p>This tool takes a SAM/BAM file input and
 "<hr />"
 ;
 
-    @Argument(shortName = "BI", doc = "An interval list file that contains the locations of the baits used.", minElements=1)
+    @Argument(shortName = "BI", doc = "One or more interval lists giving the reference coordinates of the hybrid-capture probes used.", minElements=1)
     public List<File> BAIT_INTERVALS;
 
     @Argument(shortName = "N", doc = "Bait set name. If not provided it is inferred from the filename of the bait intervals.", optional = true)
