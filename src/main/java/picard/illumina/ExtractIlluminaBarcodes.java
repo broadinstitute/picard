@@ -105,6 +105,8 @@ public class ExtractIlluminaBarcodes extends ExtractBarcodesProgram {
             "<li>The number of mismatches if there was a barcode match</li>  " +
             "<li>The number of mismatches to the second best barcode if there was a barcode match</li>  " +
             "</ul>" +
+            "The two reported mismatch counts can be lower than the exact distances. Distance counting stops early " +
+            "when additional mismatches cannot change the match decision under MAX_MISMATCHES and MIN_MISMATCH_DELTA. " +
             "If there is no match but we're close to the threshold of calling it a match, we output the barcode that would have been " +
             "matched but in lower case.  Threshold values can be adjusted to accommodate barcode sequence mismatches from the reads." +
             "  The metrics file produced by the ExtractIlluminaBarcodes program indicates the number of matches (and mismatches)" +
