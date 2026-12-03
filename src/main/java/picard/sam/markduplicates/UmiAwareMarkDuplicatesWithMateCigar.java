@@ -84,7 +84,7 @@ public class UmiAwareMarkDuplicatesWithMateCigar extends SimpleMarkDuplicatesWit
     static final String USAGE_SUMMARY = "Identifies duplicate reads using information from read positions and UMIs. ";
     static final String USAGE_DETAILS = "<p>This tool locates and tags duplicate reads in a BAM or SAM file, where duplicate reads are" +
             "defined as originating from a single fragment of DNA. It is based on the {@link MarkDuplicatesWithMateCigar} tool, with added logic" +
-            "to leverage Unique Molecular Identifier (UMI) information.</p>" +
+            "to leverage Unique Molecular Identifier (UMI) information. Input must be coordinate sorted.</p>" +
             "<p>It makes use of the fact that duplicate sets with UMIs can be broken up into subsets based on" +
             "information contained in the UMI.  In addition to assuming that all members of a duplicate set must have the same start and end position, it imposes that" +
             "they must also have sufficiently similar UMIs. In this context, 'sufficiently similar' is parameterized by the command line" +
