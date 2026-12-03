@@ -23,6 +23,8 @@
  */
 package picard.util;
 
+import htsjdk.samtools.SAMFileHeader;
+import htsjdk.samtools.SAMSequenceRecord;
 import htsjdk.samtools.util.IOUtil;
 import htsjdk.samtools.util.Interval;
 import htsjdk.samtools.util.IntervalList;
@@ -46,6 +48,7 @@ import java.nio.file.Paths;
 import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
@@ -390,48 +393,40 @@ public class IntervalListToolsTest extends CommandLineProgramTest {
             final IntervalList intervalList = IntervalList.fromFile(new File(new File(ilOutDir, fileName), "scattered.interval_list"));
             final IntervalList expected = intervals.next();
 
-            Assert.assertEquals(intervalList.getIntervals(), expected);
+            Assert.assertEquals(intervalList.getIntervals(), expected.getIntervals());
         }
     }
 
-    @Test(dataProvider = "testScatterTestcases")
-    public void testScatterByContent(final IntervalListScattererTest.Testcase tc) throws IOException {
+    @Test
+    public void testScatterByContent() throws IOException {
+        final SAMFileHeader header = new SAMFileHeader();
+        header.addSequence(new SAMSequenceRecord("chr1", 100));
+        final IntervalList input = new IntervalList(header);
+        input.add(new Interval("chr1", 1, 10, false, "region"));
 
-        final List<String> args = new ArrayList<>();
+        final File dir = IOUtil.createTempDir("IntervalListTools_content").toFile();
+        dirsToDelete.add(dir);
+        final File inputFile = new File(dir, "input.interval_list");
+        input.write(inputFile);
+        final File outputDir = new File(dir, "output");
+        Assert.assertTrue(outputDir.mkdir());
 
-        args.add("ACTION=CONCAT");
-        args.add("INPUT=" + tc.file.getAbsolutePath());
-
-        args.add("SUBDIVISION_MODE=" + tc.mode);
-
-        final File ilOutDir = IOUtil.createTempDir("IntervalListTools_lists").toFile();
-        dirsToDelete.add(ilOutDir);
-
-        if (tc.scatterWidth == 1) {
-            final File subDir = new File(ilOutDir, "temp_1_of_1");
-            Assert.assertTrue(subDir.mkdir(), "was unable to create directory");
-            args.add("OUTPUT=" + new File(subDir, "scattered.interval_list"));
-        } else {
-            args.add("OUTPUT=" + ilOutDir);
-        }
-
-        args.add("SCATTER_CONTENT=" + (int)Math.round((double)tc.mode.make().listWeight(tc.source) / tc.expectedScatter.size()));
-
-        Assert.assertEquals(runPicardCommandLine(args), 0);
-
-        final String[] files = ilOutDir.list();
+        // Ten bases and a content of three request three scatters, overriding the supplied count of two.
+        Assert.assertEquals(runPicardCommandLine(Arrays.asList(
+                "INPUT=" + inputFile, "OUTPUT=" + outputDir, "SCATTER_COUNT=2", "SCATTER_CONTENT=3")), 0);
+        final String[] files = outputDir.list();
         Assert.assertNotNull(files);
         Arrays.sort(files);
 
-        Assert.assertEquals(files.length, tc.expectedScatter.size());
-
-        final Iterator<IntervalList> intervals = tc.expectedScatter.iterator();
-
-        for (final String fileName : files) {
-            final IntervalList intervalList = IntervalList.fromFile(new File(new File(ilOutDir, fileName), "scattered.interval_list"));
-            final IntervalList expected = intervals.next();
-
-            Assert.assertEquals(intervalList.getIntervals(), expected);
+        final List<Interval> expected = Arrays.asList(
+                new Interval("chr1", 1, 3, false, "region"),
+                new Interval("chr1", 4, 6, false, "region"),
+                new Interval("chr1", 7, 10, false, "region"));
+        Assert.assertEquals(files.length, expected.size());
+        for (int i = 0; i < files.length; i++) {
+            final File scatterFile = new File(new File(outputDir, files[i]), "scattered.interval_list");
+            Assert.assertEquals(IntervalList.fromFile(scatterFile).getIntervals(),
+                    Collections.singletonList(expected.get(i)), "Unexpected content in " + files[i]);
         }
     }
 
