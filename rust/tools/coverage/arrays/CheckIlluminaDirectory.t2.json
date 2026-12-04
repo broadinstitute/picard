@@ -1,0 +1,537 @@
+{
+  "tool": "CheckIlluminaDirectory",
+  "origin": "picard",
+  "t": 2,
+  "numeric_policy": "strict",
+  "arguments_total": 22,
+  "arguments_in_array": 9,
+  "arguments_excluded": 13,
+  "excluded": [
+    {
+      "argument": "--arguments_file",
+      "type": "List[File]",
+      "reason": "List[File] needs a fixture; declare one in the repository's fixtures file",
+      "held_at": null,
+      "source": "none"
+    },
+    {
+      "argument": "--COMPRESSION_LEVEL",
+      "type": "int",
+      "reason": "excluded by the repository: changes the deflate level of a written BAM. Varying it would make the output bytes differ for a reason that is not the tool's logic, and the deflate pin is asserted by its own suite (htsjdk-rs decision 0001)",
+      "held_at": null,
+      "source": "none"
+    },
+    {
+      "argument": "--CREATE_MD5_FILE",
+      "type": "boolean",
+      "reason": "excluded by the repository: writes a side file whose content is a hash of the output already compared",
+      "held_at": null,
+      "source": "none"
+    },
+    {
+      "argument": "--help",
+      "type": "boolean",
+      "reason": "excluded by the repository: prints usage and exits; the row would measure the argument parser, not the tool",
+      "held_at": null,
+      "source": "none"
+    },
+    {
+      "argument": "--MAX_RECORDS_IN_RAM",
+      "type": "Integer",
+      "reason": "excluded by the repository: spill threshold; it changes how much is buffered, not what is written, and lowering it on a 400-read corpus changes nothing at all",
+      "held_at": null,
+      "source": "none"
+    },
+    {
+      "argument": "--QUIET",
+      "type": "Boolean",
+      "reason": "excluded by the repository: suppresses the log on stderr; the compared output is stdout and the output file",
+      "held_at": null,
+      "source": "none"
+    },
+    {
+      "argument": "--REFERENCE_SEQUENCE",
+      "type": "PicardHtsPath",
+      "reason": "only one value available (fixture[0])",
+      "held_at": "/work/fixtures/ref.fasta",
+      "source": "fixture"
+    },
+    {
+      "argument": "--showHidden",
+      "type": "boolean",
+      "reason": "excluded by the repository: changes the usage text only",
+      "held_at": null,
+      "source": "none"
+    },
+    {
+      "argument": "--TMP_DIR",
+      "type": "List[File]",
+      "reason": "only one value available (fixture[0])",
+      "held_at": "/work/tmp",
+      "source": "fixture"
+    },
+    {
+      "argument": "--USE_JDK_DEFLATER",
+      "type": "Boolean",
+      "reason": "excluded by the repository: pinned true by the oracle contract; varying it would compare zlib output against GKL output and call the difference a divergence",
+      "held_at": null,
+      "source": "none"
+    },
+    {
+      "argument": "--USE_JDK_INFLATER",
+      "type": "Boolean",
+      "reason": "excluded by the repository: pinned true by the oracle contract, same reason",
+      "held_at": null,
+      "source": "none"
+    },
+    {
+      "argument": "--VERBOSITY",
+      "type": "LogLevel",
+      "reason": "excluded by the repository: log level on stderr, same reason",
+      "held_at": null,
+      "source": "none"
+    },
+    {
+      "argument": "--version",
+      "type": "boolean",
+      "reason": "excluded by the repository: prints the version and exits, same reason",
+      "held_at": null,
+      "source": "none"
+    }
+  ],
+  "rows": 17,
+  "tuples_total": 214,
+  "tuples_covered": 214,
+  "tuples_forbidden": 0,
+  "constraint_notes": [
+    "dropped constraint {'--FLOW_MODE': 'true'}: --FLOW_MODE is not an argument of this tool"
+  ],
+  "coverage": 1.0,
+  "array": [
+    {
+      "row": 0,
+      "labels": {
+        "--BASECALLS_DIR": "fixture[0]",
+        "--CREATE_INDEX": "true",
+        "--DATA_TYPES": "fixture[0]",
+        "--FAKE_FILES": "fixture[0]",
+        "--LANES": "fixture[0]",
+        "--LINK_LOCS": "fixture[0]",
+        "--READ_STRUCTURE": "fixture[0]",
+        "--TILE_NUMBERS": "fixture[0]",
+        "--VALIDATION_STRINGENCY": "STRICT"
+      },
+      "arguments": [
+        "--BASECALLS_DIR=/work/fixtures/ill_run/Data/Intensities/BaseCalls",
+        "--CREATE_INDEX=true",
+        "--DATA_TYPES=null",
+        "--FAKE_FILES=false",
+        "--LANES=1",
+        "--LINK_LOCS=false",
+        "--READ_STRUCTURE=4T",
+        "--TILE_NUMBERS=null",
+        "--VALIDATION_STRINGENCY=STRICT"
+      ]
+    },
+    {
+      "row": 1,
+      "labels": {
+        "--BASECALLS_DIR": "fixture[0]",
+        "--CREATE_INDEX": "false",
+        "--DATA_TYPES": "fixture[1]",
+        "--FAKE_FILES": "fixture[1]",
+        "--LANES": "fixture[1]",
+        "--LINK_LOCS": "fixture[1]",
+        "--READ_STRUCTURE": "fixture[1]",
+        "--TILE_NUMBERS": "fixture[1]",
+        "--VALIDATION_STRINGENCY": "LENIENT"
+      },
+      "arguments": [
+        "--BASECALLS_DIR=/work/fixtures/ill_run/Data/Intensities/BaseCalls",
+        "--CREATE_INDEX=false",
+        "--DATA_TYPES=Position",
+        "--FAKE_FILES=true",
+        "--LANES=2",
+        "--LINK_LOCS=true",
+        "--READ_STRUCTURE=2T2B",
+        "--TILE_NUMBERS=1101",
+        "--VALIDATION_STRINGENCY=LENIENT"
+      ]
+    },
+    {
+      "row": 2,
+      "labels": {
+        "--BASECALLS_DIR": "fixture[1]",
+        "--CREATE_INDEX": "true",
+        "--DATA_TYPES": "fixture[1]",
+        "--FAKE_FILES": "fixture[0]",
+        "--LANES": "fixture[1]",
+        "--LINK_LOCS": "fixture[0]",
+        "--READ_STRUCTURE": "fixture[2]",
+        "--TILE_NUMBERS": "fixture[2]",
+        "--VALIDATION_STRINGENCY": "SILENT"
+      },
+      "arguments": [
+        "--BASECALLS_DIR=/work/fixtures/ill_run24/Data/Intensities/BaseCalls",
+        "--CREATE_INDEX=true",
+        "--DATA_TYPES=Position",
+        "--FAKE_FILES=false",
+        "--LANES=2",
+        "--LINK_LOCS=false",
+        "--READ_STRUCTURE=8T",
+        "--TILE_NUMBERS=1102",
+        "--VALIDATION_STRINGENCY=SILENT"
+      ]
+    },
+    {
+      "row": 3,
+      "labels": {
+        "--BASECALLS_DIR": "fixture[1]",
+        "--CREATE_INDEX": "false",
+        "--DATA_TYPES": "fixture[0]",
+        "--FAKE_FILES": "fixture[1]",
+        "--LANES": "fixture[0]",
+        "--LINK_LOCS": "fixture[1]",
+        "--READ_STRUCTURE": "fixture[2]",
+        "--TILE_NUMBERS": "fixture[0]",
+        "--VALIDATION_STRINGENCY": "SILENT"
+      },
+      "arguments": [
+        "--BASECALLS_DIR=/work/fixtures/ill_run24/Data/Intensities/BaseCalls",
+        "--CREATE_INDEX=false",
+        "--DATA_TYPES=null",
+        "--FAKE_FILES=true",
+        "--LANES=1",
+        "--LINK_LOCS=true",
+        "--READ_STRUCTURE=8T",
+        "--TILE_NUMBERS=null",
+        "--VALIDATION_STRINGENCY=SILENT"
+      ]
+    },
+    {
+      "row": 4,
+      "labels": {
+        "--BASECALLS_DIR": "fixture[0]",
+        "--CREATE_INDEX": "true",
+        "--DATA_TYPES": "fixture[2]",
+        "--FAKE_FILES": "fixture[1]",
+        "--LANES": "fixture[0]",
+        "--LINK_LOCS": "fixture[0]",
+        "--READ_STRUCTURE": "fixture[1]",
+        "--TILE_NUMBERS": "fixture[2]",
+        "--VALIDATION_STRINGENCY": "LENIENT"
+      },
+      "arguments": [
+        "--BASECALLS_DIR=/work/fixtures/ill_run/Data/Intensities/BaseCalls",
+        "--CREATE_INDEX=true",
+        "--DATA_TYPES=BaseCalls QualityScores PF",
+        "--FAKE_FILES=true",
+        "--LANES=1",
+        "--LINK_LOCS=false",
+        "--READ_STRUCTURE=2T2B",
+        "--TILE_NUMBERS=1102",
+        "--VALIDATION_STRINGENCY=LENIENT"
+      ]
+    },
+    {
+      "row": 5,
+      "labels": {
+        "--BASECALLS_DIR": "fixture[1]",
+        "--CREATE_INDEX": "false",
+        "--DATA_TYPES": "fixture[2]",
+        "--FAKE_FILES": "fixture[0]",
+        "--LANES": "fixture[1]",
+        "--LINK_LOCS": "fixture[1]",
+        "--READ_STRUCTURE": "fixture[0]",
+        "--TILE_NUMBERS": "fixture[1]",
+        "--VALIDATION_STRINGENCY": "STRICT"
+      },
+      "arguments": [
+        "--BASECALLS_DIR=/work/fixtures/ill_run24/Data/Intensities/BaseCalls",
+        "--CREATE_INDEX=false",
+        "--DATA_TYPES=BaseCalls QualityScores PF",
+        "--FAKE_FILES=false",
+        "--LANES=2",
+        "--LINK_LOCS=true",
+        "--READ_STRUCTURE=4T",
+        "--TILE_NUMBERS=1101",
+        "--VALIDATION_STRINGENCY=STRICT"
+      ]
+    },
+    {
+      "row": 6,
+      "labels": {
+        "--BASECALLS_DIR": "fixture[1]",
+        "--CREATE_INDEX": "false",
+        "--DATA_TYPES": "fixture[0]",
+        "--FAKE_FILES": "fixture[0]",
+        "--LANES": "fixture[1]",
+        "--LINK_LOCS": "fixture[0]",
+        "--READ_STRUCTURE": "fixture[1]",
+        "--TILE_NUMBERS": "fixture[0]",
+        "--VALIDATION_STRINGENCY": "LENIENT"
+      },
+      "arguments": [
+        "--BASECALLS_DIR=/work/fixtures/ill_run24/Data/Intensities/BaseCalls",
+        "--CREATE_INDEX=false",
+        "--DATA_TYPES=null",
+        "--FAKE_FILES=false",
+        "--LANES=2",
+        "--LINK_LOCS=false",
+        "--READ_STRUCTURE=2T2B",
+        "--TILE_NUMBERS=null",
+        "--VALIDATION_STRINGENCY=LENIENT"
+      ]
+    },
+    {
+      "row": 7,
+      "labels": {
+        "--BASECALLS_DIR": "fixture[0]",
+        "--CREATE_INDEX": "true",
+        "--DATA_TYPES": "fixture[1]",
+        "--FAKE_FILES": "fixture[1]",
+        "--LANES": "fixture[0]",
+        "--LINK_LOCS": "fixture[0]",
+        "--READ_STRUCTURE": "fixture[0]",
+        "--TILE_NUMBERS": "fixture[1]",
+        "--VALIDATION_STRINGENCY": "STRICT"
+      },
+      "arguments": [
+        "--BASECALLS_DIR=/work/fixtures/ill_run/Data/Intensities/BaseCalls",
+        "--CREATE_INDEX=true",
+        "--DATA_TYPES=Position",
+        "--FAKE_FILES=true",
+        "--LANES=1",
+        "--LINK_LOCS=false",
+        "--READ_STRUCTURE=4T",
+        "--TILE_NUMBERS=1101",
+        "--VALIDATION_STRINGENCY=STRICT"
+      ]
+    },
+    {
+      "row": 8,
+      "labels": {
+        "--BASECALLS_DIR": "fixture[0]",
+        "--CREATE_INDEX": "true",
+        "--DATA_TYPES": "fixture[0]",
+        "--FAKE_FILES": "fixture[0]",
+        "--LANES": "fixture[0]",
+        "--LINK_LOCS": "fixture[1]",
+        "--READ_STRUCTURE": "fixture[0]",
+        "--TILE_NUMBERS": "fixture[2]",
+        "--VALIDATION_STRINGENCY": "STRICT"
+      },
+      "arguments": [
+        "--BASECALLS_DIR=/work/fixtures/ill_run/Data/Intensities/BaseCalls",
+        "--CREATE_INDEX=true",
+        "--DATA_TYPES=null",
+        "--FAKE_FILES=false",
+        "--LANES=1",
+        "--LINK_LOCS=true",
+        "--READ_STRUCTURE=4T",
+        "--TILE_NUMBERS=1102",
+        "--VALIDATION_STRINGENCY=STRICT"
+      ]
+    },
+    {
+      "row": 9,
+      "labels": {
+        "--BASECALLS_DIR": "fixture[0]",
+        "--CREATE_INDEX": "true",
+        "--DATA_TYPES": "fixture[2]",
+        "--FAKE_FILES": "fixture[0]",
+        "--LANES": "fixture[0]",
+        "--LINK_LOCS": "fixture[0]",
+        "--READ_STRUCTURE": "fixture[2]",
+        "--TILE_NUMBERS": "fixture[0]",
+        "--VALIDATION_STRINGENCY": "SILENT"
+      },
+      "arguments": [
+        "--BASECALLS_DIR=/work/fixtures/ill_run/Data/Intensities/BaseCalls",
+        "--CREATE_INDEX=true",
+        "--DATA_TYPES=BaseCalls QualityScores PF",
+        "--FAKE_FILES=false",
+        "--LANES=1",
+        "--LINK_LOCS=false",
+        "--READ_STRUCTURE=8T",
+        "--TILE_NUMBERS=null",
+        "--VALIDATION_STRINGENCY=SILENT"
+      ]
+    },
+    {
+      "row": 10,
+      "labels": {
+        "--BASECALLS_DIR": "fixture[0]",
+        "--CREATE_INDEX": "false",
+        "--DATA_TYPES": "fixture[0]",
+        "--FAKE_FILES": "fixture[0]",
+        "--LANES": "fixture[0]",
+        "--LINK_LOCS": "fixture[0]",
+        "--READ_STRUCTURE": "fixture[1]",
+        "--TILE_NUMBERS": "fixture[2]",
+        "--VALIDATION_STRINGENCY": "STRICT"
+      },
+      "arguments": [
+        "--BASECALLS_DIR=/work/fixtures/ill_run/Data/Intensities/BaseCalls",
+        "--CREATE_INDEX=false",
+        "--DATA_TYPES=null",
+        "--FAKE_FILES=false",
+        "--LANES=1",
+        "--LINK_LOCS=false",
+        "--READ_STRUCTURE=2T2B",
+        "--TILE_NUMBERS=1102",
+        "--VALIDATION_STRINGENCY=STRICT"
+      ]
+    },
+    {
+      "row": 11,
+      "labels": {
+        "--BASECALLS_DIR": "fixture[0]",
+        "--CREATE_INDEX": "true",
+        "--DATA_TYPES": "fixture[0]",
+        "--FAKE_FILES": "fixture[0]",
+        "--LANES": "fixture[0]",
+        "--LINK_LOCS": "fixture[0]",
+        "--READ_STRUCTURE": "fixture[2]",
+        "--TILE_NUMBERS": "fixture[1]",
+        "--VALIDATION_STRINGENCY": "STRICT"
+      },
+      "arguments": [
+        "--BASECALLS_DIR=/work/fixtures/ill_run/Data/Intensities/BaseCalls",
+        "--CREATE_INDEX=true",
+        "--DATA_TYPES=null",
+        "--FAKE_FILES=false",
+        "--LANES=1",
+        "--LINK_LOCS=false",
+        "--READ_STRUCTURE=8T",
+        "--TILE_NUMBERS=1101",
+        "--VALIDATION_STRINGENCY=STRICT"
+      ]
+    },
+    {
+      "row": 12,
+      "labels": {
+        "--BASECALLS_DIR": "fixture[0]",
+        "--CREATE_INDEX": "true",
+        "--DATA_TYPES": "fixture[1]",
+        "--FAKE_FILES": "fixture[0]",
+        "--LANES": "fixture[0]",
+        "--LINK_LOCS": "fixture[0]",
+        "--READ_STRUCTURE": "fixture[0]",
+        "--TILE_NUMBERS": "fixture[0]",
+        "--VALIDATION_STRINGENCY": "STRICT"
+      },
+      "arguments": [
+        "--BASECALLS_DIR=/work/fixtures/ill_run/Data/Intensities/BaseCalls",
+        "--CREATE_INDEX=true",
+        "--DATA_TYPES=Position",
+        "--FAKE_FILES=false",
+        "--LANES=1",
+        "--LINK_LOCS=false",
+        "--READ_STRUCTURE=4T",
+        "--TILE_NUMBERS=null",
+        "--VALIDATION_STRINGENCY=STRICT"
+      ]
+    },
+    {
+      "row": 13,
+      "labels": {
+        "--BASECALLS_DIR": "fixture[0]",
+        "--CREATE_INDEX": "true",
+        "--DATA_TYPES": "fixture[0]",
+        "--FAKE_FILES": "fixture[0]",
+        "--LANES": "fixture[0]",
+        "--LINK_LOCS": "fixture[0]",
+        "--READ_STRUCTURE": "fixture[0]",
+        "--TILE_NUMBERS": "fixture[0]",
+        "--VALIDATION_STRINGENCY": "LENIENT"
+      },
+      "arguments": [
+        "--BASECALLS_DIR=/work/fixtures/ill_run/Data/Intensities/BaseCalls",
+        "--CREATE_INDEX=true",
+        "--DATA_TYPES=null",
+        "--FAKE_FILES=false",
+        "--LANES=1",
+        "--LINK_LOCS=false",
+        "--READ_STRUCTURE=4T",
+        "--TILE_NUMBERS=null",
+        "--VALIDATION_STRINGENCY=LENIENT"
+      ]
+    },
+    {
+      "row": 14,
+      "labels": {
+        "--BASECALLS_DIR": "fixture[0]",
+        "--CREATE_INDEX": "true",
+        "--DATA_TYPES": "fixture[0]",
+        "--FAKE_FILES": "fixture[0]",
+        "--LANES": "fixture[0]",
+        "--LINK_LOCS": "fixture[0]",
+        "--READ_STRUCTURE": "fixture[0]",
+        "--TILE_NUMBERS": "fixture[1]",
+        "--VALIDATION_STRINGENCY": "SILENT"
+      },
+      "arguments": [
+        "--BASECALLS_DIR=/work/fixtures/ill_run/Data/Intensities/BaseCalls",
+        "--CREATE_INDEX=true",
+        "--DATA_TYPES=null",
+        "--FAKE_FILES=false",
+        "--LANES=1",
+        "--LINK_LOCS=false",
+        "--READ_STRUCTURE=4T",
+        "--TILE_NUMBERS=1101",
+        "--VALIDATION_STRINGENCY=SILENT"
+      ]
+    },
+    {
+      "row": 15,
+      "labels": {
+        "--BASECALLS_DIR": "fixture[0]",
+        "--CREATE_INDEX": "true",
+        "--DATA_TYPES": "fixture[0]",
+        "--FAKE_FILES": "fixture[0]",
+        "--LANES": "fixture[0]",
+        "--LINK_LOCS": "fixture[0]",
+        "--READ_STRUCTURE": "fixture[1]",
+        "--TILE_NUMBERS": "fixture[0]",
+        "--VALIDATION_STRINGENCY": "SILENT"
+      },
+      "arguments": [
+        "--BASECALLS_DIR=/work/fixtures/ill_run/Data/Intensities/BaseCalls",
+        "--CREATE_INDEX=true",
+        "--DATA_TYPES=null",
+        "--FAKE_FILES=false",
+        "--LANES=1",
+        "--LINK_LOCS=false",
+        "--READ_STRUCTURE=2T2B",
+        "--TILE_NUMBERS=null",
+        "--VALIDATION_STRINGENCY=SILENT"
+      ]
+    },
+    {
+      "row": 16,
+      "labels": {
+        "--BASECALLS_DIR": "fixture[0]",
+        "--CREATE_INDEX": "true",
+        "--DATA_TYPES": "fixture[0]",
+        "--FAKE_FILES": "fixture[0]",
+        "--LANES": "fixture[0]",
+        "--LINK_LOCS": "fixture[0]",
+        "--READ_STRUCTURE": "fixture[2]",
+        "--TILE_NUMBERS": "fixture[0]",
+        "--VALIDATION_STRINGENCY": "LENIENT"
+      },
+      "arguments": [
+        "--BASECALLS_DIR=/work/fixtures/ill_run/Data/Intensities/BaseCalls",
+        "--CREATE_INDEX=true",
+        "--DATA_TYPES=null",
+        "--FAKE_FILES=false",
+        "--LANES=1",
+        "--LINK_LOCS=false",
+        "--READ_STRUCTURE=8T",
+        "--TILE_NUMBERS=null",
+        "--VALIDATION_STRINGENCY=LENIENT"
+      ]
+    }
+  ]
+}

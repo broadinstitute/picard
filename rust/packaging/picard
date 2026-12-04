@@ -1,0 +1,20 @@
+#!/bin/sh
+# picard <Tool> [arguments]: the command line of bioconda's `picard` wrapper (and of
+# `java -jar picard.jar <Tool>`), with picard-rs's binary of that name underneath. JVM options the
+# wrapper accepts before the tool (-Xmx4g, -XX:..., -D...) mean nothing without a JVM and are dropped.
+while [ $# -gt 0 ]; do
+  case $1 in
+    -X* | -D*) echo "picard-rs: $1 is a JVM option, ignored: there is no JVM" >&2; shift ;;
+    *) break ;;
+  esac
+done
+here=$(dirname "$(readlink -f "$0" 2>/dev/null || echo "$0")")
+case ${1:-} in
+  "" | -h | --help | --list-commands)
+    echo "USAGE: picard <Tool> [arguments]; the tools are the binaries beside this script:" >&2
+    ls "$here" | grep -v '^picard$' >&2
+    exit 1 ;;
+esac
+tool=$1; shift
+if [ -x "$here/$tool" ]; then exec "$here/$tool" "$@"; fi
+exec "$tool" "$@"

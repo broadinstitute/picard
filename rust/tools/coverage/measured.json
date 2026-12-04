@@ -1,0 +1,1224 @@
+{
+  "$comment": [
+    "Produced by tools/coverage/measure.py from run_array.py's own summary, in the",
+    "pinned container on real x86-64. `share` is the fraction of the array's rows on",
+    "which the port answered exactly as the reference did, rejections included.",
+    "",
+    "It is not a byte-identity claim over the argument surface: an array covers pairs of",
+    "argument values, and `distinct_outputs` says how many of those pairs the corpus can",
+    "actually observe. A tool whose accepted rows all produce one output has an array",
+    "that covers its arguments without testing them."
+  ],
+  "tools": {
+    "AccumulateQualityYieldMetrics": {
+      "rows": 6,
+      "accepted": 6,
+      "rejected": 0,
+      "distinct_outputs": 2,
+      "distinct_rejections": 0,
+      "matched": 6,
+      "t": 2,
+      "share": 1.0
+    },
+    "AccumulateVariantCallingMetrics": {
+      "rows": 15,
+      "accepted": 12,
+      "rejected": 3,
+      "distinct_outputs": 4,
+      "distinct_rejections": 1,
+      "matched": 15,
+      "t": 2,
+      "share": 1.0
+    },
+    "AddCommentsToBam": {
+      "rows": 13,
+      "accepted": 10,
+      "rejected": 3,
+      "distinct_outputs": 6,
+      "distinct_rejections": 1,
+      "matched": 13,
+      "t": 2,
+      "share": 1.0
+    },
+    "AddOATag": {
+      "rows": 9,
+      "accepted": 9,
+      "rejected": 0,
+      "distinct_outputs": 4,
+      "distinct_rejections": 0,
+      "matched": 9,
+      "t": 2,
+      "share": 1.0
+    },
+    "AddOrReplaceReadGroups": {
+      "rows": 21,
+      "accepted": 13,
+      "rejected": 8,
+      "distinct_outputs": 13,
+      "distinct_rejections": 5,
+      "matched": 21,
+      "t": 2,
+      "share": 1.0
+    },
+    "BaitDesigner": {
+      "rows": 18,
+      "accepted": 14,
+      "rejected": 4,
+      "distinct_outputs": 14,
+      "distinct_rejections": 1,
+      "matched": 18,
+      "t": 2,
+      "share": 1.0
+    },
+    "BamIndexStats": {
+      "rows": 9,
+      "accepted": 3,
+      "rejected": 6,
+      "distinct_outputs": 1,
+      "distinct_rejections": 2,
+      "matched": 9,
+      "t": 2,
+      "share": 1.0
+    },
+    "BamToBfq": {
+      "rows": 17,
+      "accepted": 7,
+      "rejected": 10,
+      "distinct_outputs": 6,
+      "distinct_rejections": 5,
+      "matched": 17,
+      "t": 2,
+      "share": 1.0
+    },
+    "BedToIntervalList": {
+      "rows": 10,
+      "accepted": 10,
+      "rejected": 0,
+      "distinct_outputs": 4,
+      "distinct_rejections": 0,
+      "matched": 10,
+      "t": 2,
+      "share": 1.0
+    },
+    "BpmToNormalizationManifestCsv": {
+      "rows": 10,
+      "accepted": 4,
+      "rejected": 6,
+      "distinct_outputs": 2,
+      "distinct_rejections": 2,
+      "matched": 10,
+      "t": 2,
+      "share": 1.0
+    },
+    "BuildBamIndex": {
+      "rows": 18,
+      "accepted": 9,
+      "rejected": 9,
+      "distinct_outputs": 3,
+      "distinct_rejections": 2,
+      "matched": 18,
+      "t": 2,
+      "share": 1.0
+    },
+    "CalculateFingerprintMetrics": {
+      "rows": 19,
+      "accepted": 19,
+      "rejected": 0,
+      "distinct_outputs": 12,
+      "distinct_rejections": 0,
+      "matched": 19,
+      "t": 2,
+      "share": 1.0
+    },
+    "CalculateReadGroupChecksum": {
+      "rows": 6,
+      "accepted": 6,
+      "rejected": 0,
+      "distinct_outputs": 2,
+      "distinct_rejections": 0,
+      "matched": 6,
+      "t": 2,
+      "share": 1.0
+    },
+    "CheckDuplicateMarking": {
+      "rows": 13,
+      "accepted": 4,
+      "rejected": 9,
+      "distinct_outputs": 1,
+      "distinct_rejections": 4,
+      "matched": 13,
+      "t": 2,
+      "share": 1.0
+    },
+    "CheckFingerprint": {
+      "rows": 19,
+      "accepted": 8,
+      "rejected": 11,
+      "distinct_outputs": 8,
+      "distinct_rejections": 10,
+      "matched": 19,
+      "t": 2,
+      "share": 1.0
+    },
+    "CheckIlluminaDirectory": {
+      "rows": 17,
+      "accepted": 6,
+      "rejected": 11,
+      "distinct_outputs": 1,
+      "distinct_rejections": 7,
+      "matched": 17,
+      "t": 2,
+      "share": 1.0
+    },
+    "CheckTerminatorBlock": {
+      "rows": 12,
+      "accepted": 6,
+      "rejected": 6,
+      "distinct_outputs": 2,
+      "distinct_rejections": 1,
+      "matched": 12,
+      "t": 2,
+      "share": 1.0
+    },
+    "CleanSam": {
+      "rows": 9,
+      "accepted": 9,
+      "rejected": 0,
+      "distinct_outputs": 2,
+      "distinct_rejections": 0,
+      "matched": 9,
+      "t": 2,
+      "share": 1.0
+    },
+    "ClusterCrosscheckMetrics": {
+      "rows": 10,
+      "accepted": 10,
+      "rejected": 0,
+      "distinct_outputs": 5,
+      "distinct_rejections": 0,
+      "matched": 10,
+      "t": 2,
+      "share": 1.0
+    },
+    "CollectAlignmentSummaryMetrics": {
+      "rows": 20,
+      "accepted": 20,
+      "rejected": 0,
+      "distinct_outputs": 17,
+      "distinct_rejections": 0,
+      "matched": 20,
+      "t": 2,
+      "share": 1.0
+    },
+    "CollectArraysVariantCallingMetrics": {
+      "rows": 11,
+      "accepted": 6,
+      "rejected": 5,
+      "distinct_outputs": 3,
+      "distinct_rejections": 2,
+      "matched": 11,
+      "t": 2,
+      "share": 1.0
+    },
+    "CollectBaseDistributionByCycle": {
+      "rows": 12,
+      "accepted": 9,
+      "rejected": 3,
+      "distinct_outputs": 3,
+      "distinct_rejections": 2,
+      "matched": 12,
+      "t": 2,
+      "share": 1.0
+    },
+    "CollectDuplicateMetrics": {
+      "rows": 9,
+      "accepted": 6,
+      "rejected": 3,
+      "distinct_outputs": 4,
+      "distinct_rejections": 2,
+      "matched": 9,
+      "t": 2,
+      "share": 1.0
+    },
+    "CollectGcBiasMetrics": {
+      "rows": 27,
+      "accepted": 22,
+      "rejected": 5,
+      "distinct_outputs": 13,
+      "distinct_rejections": 3,
+      "matched": 27,
+      "t": 2,
+      "share": 1.0
+    },
+    "CollectHiSeqXPfFailMetrics": {
+      "rows": 12,
+      "accepted": 8,
+      "rejected": 4,
+      "distinct_outputs": 4,
+      "distinct_rejections": 1,
+      "matched": 12,
+      "t": 2,
+      "share": 1.0
+    },
+    "CollectHsMetrics": {
+      "rows": 17,
+      "accepted": 10,
+      "rejected": 7,
+      "distinct_outputs": 9,
+      "distinct_rejections": 3,
+      "matched": 17,
+      "t": 2,
+      "share": 1.0
+    },
+    "CollectIlluminaBasecallingMetrics": {
+      "rows": 14,
+      "accepted": 10,
+      "rejected": 4,
+      "distinct_outputs": 8,
+      "distinct_rejections": 2,
+      "matched": 14,
+      "t": 2,
+      "share": 1.0
+    },
+    "CollectIlluminaLaneMetrics": {
+      "rows": 14,
+      "accepted": 8,
+      "rejected": 6,
+      "distinct_outputs": 5,
+      "distinct_rejections": 4,
+      "matched": 14,
+      "t": 2,
+      "share": 1.0
+    },
+    "CollectIndependentReplicateMetrics": {
+      "rows": 14,
+      "accepted": 13,
+      "rejected": 1,
+      "distinct_outputs": 11,
+      "distinct_rejections": 1,
+      "matched": 14,
+      "t": 2,
+      "share": 1.0
+    },
+    "CollectInsertSizeMetrics": {
+      "rows": 22,
+      "accepted": 12,
+      "rejected": 10,
+      "distinct_outputs": 10,
+      "distinct_rejections": 3,
+      "matched": 22,
+      "t": 2,
+      "share": 1.0
+    },
+    "CollectJumpingLibraryMetrics": {
+      "rows": 15,
+      "accepted": 9,
+      "rejected": 6,
+      "distinct_outputs": 6,
+      "distinct_rejections": 1,
+      "matched": 15,
+      "t": 2,
+      "share": 1.0
+    },
+    "CollectMultipleMetrics": {
+      "rows": 16,
+      "accepted": 9,
+      "rejected": 7,
+      "distinct_outputs": 8,
+      "distinct_rejections": 3,
+      "matched": 16,
+      "t": 2,
+      "share": 1.0
+    },
+    "CollectOxoGMetrics": {
+      "rows": 18,
+      "accepted": 9,
+      "rejected": 9,
+      "distinct_outputs": 8,
+      "distinct_rejections": 5,
+      "matched": 18,
+      "t": 2,
+      "share": 1.0
+    },
+    "CollectQualityYieldMetrics": {
+      "rows": 10,
+      "accepted": 10,
+      "rejected": 0,
+      "distinct_outputs": 5,
+      "distinct_rejections": 0,
+      "matched": 10,
+      "t": 2,
+      "share": 1.0
+    },
+    "CollectQualityYieldMetricsFlow": {
+      "rows": 12,
+      "accepted": 8,
+      "rejected": 4,
+      "distinct_outputs": 8,
+      "distinct_rejections": 2,
+      "matched": 12,
+      "t": 2,
+      "share": 1.0
+    },
+    "CollectQualityYieldMetricsSNVQ": {
+      "rows": 12,
+      "accepted": 8,
+      "rejected": 4,
+      "distinct_outputs": 7,
+      "distinct_rejections": 2,
+      "matched": 12,
+      "t": 2,
+      "share": 1.0
+    },
+    "CollectRawWgsMetrics": {
+      "rows": 22,
+      "accepted": 16,
+      "rejected": 6,
+      "distinct_outputs": 14,
+      "distinct_rejections": 3,
+      "matched": 22,
+      "t": 2,
+      "share": 1.0
+    },
+    "CollectRnaSeqMetrics": {
+      "rows": 27,
+      "accepted": 18,
+      "rejected": 9,
+      "distinct_outputs": 14,
+      "distinct_rejections": 4,
+      "matched": 27,
+      "t": 2,
+      "share": 1.0
+    },
+    "CollectRrbsMetrics": {
+      "rows": 19,
+      "accepted": 10,
+      "rejected": 9,
+      "distinct_outputs": 9,
+      "distinct_rejections": 4,
+      "matched": 19,
+      "t": 2,
+      "share": 1.0
+    },
+    "CollectSamErrorMetrics": {
+      "rows": 28,
+      "accepted": 12,
+      "rejected": 16,
+      "distinct_outputs": 11,
+      "distinct_rejections": 6,
+      "matched": 28,
+      "t": 2,
+      "share": 1.0
+    },
+    "CollectSequencingArtifactMetrics": {
+      "rows": 19,
+      "accepted": 10,
+      "rejected": 9,
+      "distinct_outputs": 9,
+      "distinct_rejections": 4,
+      "matched": 19,
+      "t": 2,
+      "share": 1.0
+    },
+    "CollectTargetedPcrMetrics": {
+      "rows": 18,
+      "accepted": 14,
+      "rejected": 4,
+      "distinct_outputs": 10,
+      "distinct_rejections": 2,
+      "matched": 18,
+      "t": 2,
+      "share": 1.0
+    },
+    "CollectUmiPrevalenceMetrics": {
+      "rows": 10,
+      "accepted": 10,
+      "rejected": 0,
+      "distinct_outputs": 6,
+      "distinct_rejections": 0,
+      "matched": 10,
+      "t": 2,
+      "share": 1.0
+    },
+    "CollectVariantCallingMetrics": {
+      "rows": 10,
+      "accepted": 2,
+      "rejected": 8,
+      "distinct_outputs": 2,
+      "distinct_rejections": 2,
+      "matched": 10,
+      "t": 2,
+      "share": 1.0
+    },
+    "CollectWgsMetrics": {
+      "rows": 22,
+      "accepted": 16,
+      "rejected": 6,
+      "distinct_outputs": 14,
+      "distinct_rejections": 3,
+      "matched": 22,
+      "t": 2,
+      "share": 1.0
+    },
+    "CollectWgsMetricsWithNonZeroCoverage": {
+      "rows": 23,
+      "accepted": 18,
+      "rejected": 5,
+      "distinct_outputs": 18,
+      "distinct_rejections": 1,
+      "matched": 23,
+      "t": 2,
+      "share": 1.0
+    },
+    "CombineGenotypingArrayVcfs": {
+      "rows": 15,
+      "accepted": 9,
+      "rejected": 6,
+      "distinct_outputs": 3,
+      "distinct_rejections": 2,
+      "matched": 15,
+      "t": 2,
+      "share": 1.0
+    },
+    "CompareGtcFiles": {
+      "rows": 10,
+      "accepted": 4,
+      "rejected": 6,
+      "distinct_outputs": 1,
+      "distinct_rejections": 2,
+      "matched": 10,
+      "t": 2,
+      "share": 1.0
+    },
+    "CompareMetrics": {
+      "rows": 32,
+      "accepted": 6,
+      "rejected": 26,
+      "distinct_outputs": 3,
+      "distinct_rejections": 10,
+      "matched": 32,
+      "t": 2,
+      "share": 1.0
+    },
+    "CompareSAMs": {
+      "rows": 11,
+      "accepted": 7,
+      "rejected": 4,
+      "distinct_outputs": 3,
+      "distinct_rejections": 3,
+      "matched": 11,
+      "t": 2,
+      "share": 1.0
+    },
+    "ConvertHaplotypeDatabaseToVcf": {
+      "rows": 12,
+      "accepted": 9,
+      "rejected": 3,
+      "distinct_outputs": 3,
+      "distinct_rejections": 1,
+      "matched": 12,
+      "t": 2,
+      "share": 1.0
+    },
+    "ConvertSequencingArtifactToOxoG": {
+      "rows": 13,
+      "accepted": 5,
+      "rejected": 8,
+      "distinct_outputs": 3,
+      "distinct_rejections": 5,
+      "matched": 13,
+      "t": 2,
+      "share": 1.0
+    },
+    "CreateBafRegressMetricsFile": {
+      "rows": 9,
+      "accepted": 6,
+      "rejected": 3,
+      "distinct_outputs": 2,
+      "distinct_rejections": 1,
+      "matched": 9,
+      "t": 2,
+      "share": 1.0
+    },
+    "CreateExtendedIlluminaManifest": {
+      "rows": 13,
+      "accepted": 4,
+      "rejected": 9,
+      "distinct_outputs": 2,
+      "distinct_rejections": 5,
+      "matched": 13,
+      "t": 2,
+      "share": 1.0
+    },
+    "CreateSequenceDictionary": {
+      "rows": 10,
+      "accepted": 8,
+      "rejected": 2,
+      "distinct_outputs": 6,
+      "distinct_rejections": 1,
+      "matched": 10,
+      "t": 2,
+      "share": 1.0
+    },
+    "CreateVerifyIDIntensityContaminationMetricsFile": {
+      "rows": 9,
+      "accepted": 6,
+      "rejected": 3,
+      "distinct_outputs": 2,
+      "distinct_rejections": 1,
+      "matched": 9,
+      "t": 2,
+      "share": 1.0
+    },
+    "CrosscheckFingerprints": {
+      "rows": 24,
+      "accepted": 9,
+      "rejected": 15,
+      "distinct_outputs": 8,
+      "distinct_rejections": 14,
+      "matched": 24,
+      "t": 2,
+      "share": 1.0
+    },
+    "CrosscheckReadGroupFingerprints": {
+      "rows": 20,
+      "accepted": 7,
+      "rejected": 13,
+      "distinct_outputs": 6,
+      "distinct_rejections": 7,
+      "matched": 20,
+      "t": 2,
+      "share": 1.0
+    },
+    "DownsampleSam": {
+      "rows": 13,
+      "accepted": 13,
+      "rejected": 0,
+      "distinct_outputs": 8,
+      "distinct_rejections": 0,
+      "matched": 13,
+      "t": 2,
+      "share": 1.0
+    },
+    "EstimateLibraryComplexity": {
+      "rows": 14,
+      "accepted": 14,
+      "rejected": 0,
+      "distinct_outputs": 9,
+      "distinct_rejections": 0,
+      "matched": 14,
+      "t": 2,
+      "share": 1.0
+    },
+    "ExtractFingerprint": {
+      "rows": 15,
+      "accepted": 15,
+      "rejected": 0,
+      "distinct_outputs": 12,
+      "distinct_rejections": 0,
+      "matched": 15,
+      "t": 2,
+      "share": 1.0
+    },
+    "ExtractIlluminaBarcodes": {
+      "rows": 30,
+      "accepted": 17,
+      "rejected": 13,
+      "distinct_outputs": 16,
+      "distinct_rejections": 5,
+      "matched": 30,
+      "t": 2,
+      "share": 1.0
+    },
+    "ExtractSequences": {
+      "rows": 7,
+      "accepted": 7,
+      "rejected": 0,
+      "distinct_outputs": 4,
+      "distinct_rejections": 0,
+      "matched": 7,
+      "t": 2,
+      "share": 1.0
+    },
+    "FastqToSam": {
+      "rows": 21,
+      "accepted": 7,
+      "rejected": 14,
+      "distinct_outputs": 7,
+      "distinct_rejections": 4,
+      "matched": 21,
+      "t": 2,
+      "share": 1.0
+    },
+    "FifoBuffer": {
+      "rows": 10,
+      "accepted": 10,
+      "rejected": 0,
+      "distinct_outputs": 4,
+      "distinct_rejections": 0,
+      "matched": 10,
+      "t": 2,
+      "share": 1.0
+    },
+    "FilterSamReads": {
+      "rows": 26,
+      "accepted": 5,
+      "rejected": 21,
+      "distinct_outputs": 4,
+      "distinct_rejections": 18,
+      "matched": 26,
+      "t": 2,
+      "share": 1.0
+    },
+    "FilterVcf": {
+      "rows": 20,
+      "accepted": 13,
+      "rejected": 7,
+      "distinct_outputs": 12,
+      "distinct_rejections": 3,
+      "matched": 20,
+      "t": 2,
+      "share": 1.0
+    },
+    "FindMendelianViolations": {
+      "rows": 12,
+      "accepted": 5,
+      "rejected": 7,
+      "distinct_outputs": 2,
+      "distinct_rejections": 3,
+      "matched": 12,
+      "t": 2,
+      "share": 1.0
+    },
+    "FixMateInformation": {
+      "rows": 12,
+      "accepted": 7,
+      "rejected": 5,
+      "distinct_outputs": 4,
+      "distinct_rejections": 3,
+      "matched": 12,
+      "t": 2,
+      "share": 1.0
+    },
+    "FixVcfHeader": {
+      "rows": 21,
+      "accepted": 9,
+      "rejected": 12,
+      "distinct_outputs": 9,
+      "distinct_rejections": 5,
+      "matched": 21,
+      "t": 2,
+      "share": 1.0
+    },
+    "GatherBamFiles": {
+      "rows": 9,
+      "accepted": 9,
+      "rejected": 0,
+      "distinct_outputs": 2,
+      "distinct_rejections": 0,
+      "matched": 9,
+      "t": 2,
+      "share": 1.0
+    },
+    "GatherVcfs": {
+      "rows": 33,
+      "accepted": 16,
+      "rejected": 17,
+      "distinct_outputs": 7,
+      "distinct_rejections": 7,
+      "matched": 33,
+      "t": 2,
+      "share": 1.0
+    },
+    "GenotypeConcordance": {
+      "rows": 12,
+      "accepted": 8,
+      "rejected": 4,
+      "distinct_outputs": 6,
+      "distinct_rejections": 1,
+      "matched": 12,
+      "t": 2,
+      "share": 1.0
+    },
+    "GtcToVcf": {
+      "rows": 18,
+      "accepted": 13,
+      "rejected": 5,
+      "distinct_outputs": 9,
+      "distinct_rejections": 1,
+      "matched": 18,
+      "t": 2,
+      "share": 1.0
+    },
+    "IdentifyContaminant": {
+      "rows": 13,
+      "accepted": 13,
+      "rejected": 0,
+      "distinct_outputs": 11,
+      "distinct_rejections": 0,
+      "matched": 13,
+      "t": 2,
+      "share": 1.0
+    },
+    "IlluminaBasecallsToFastq": {
+      "rows": 30,
+      "accepted": 13,
+      "rejected": 17,
+      "distinct_outputs": 10,
+      "distinct_rejections": 8,
+      "matched": 30,
+      "t": 2,
+      "share": 1.0
+    },
+    "IlluminaBasecallsToSam": {
+      "rows": 31,
+      "accepted": 14,
+      "rejected": 17,
+      "distinct_outputs": 12,
+      "distinct_rejections": 9,
+      "matched": 31,
+      "t": 2,
+      "share": 1.0
+    },
+    "IntervalListToBed": {
+      "rows": 8,
+      "accepted": 8,
+      "rejected": 0,
+      "distinct_outputs": 5,
+      "distinct_rejections": 0,
+      "matched": 8,
+      "t": 2,
+      "share": 1.0
+    },
+    "IntervalListTools": {
+      "rows": 34,
+      "accepted": 16,
+      "rejected": 18,
+      "distinct_outputs": 12,
+      "distinct_rejections": 8,
+      "matched": 34,
+      "t": 2,
+      "share": 1.0
+    },
+    "LiftOverHaplotypeMap": {
+      "rows": 8,
+      "accepted": 5,
+      "rejected": 3,
+      "distinct_outputs": 3,
+      "distinct_rejections": 1,
+      "matched": 8,
+      "t": 2,
+      "share": 1.0
+    },
+    "LiftOverIntervalList": {
+      "rows": 10,
+      "accepted": 6,
+      "rejected": 4,
+      "distinct_outputs": 5,
+      "distinct_rejections": 1,
+      "matched": 10,
+      "t": 2,
+      "share": 1.0
+    },
+    "LiftoverVcf": {
+      "rows": 17,
+      "accepted": 16,
+      "rejected": 1,
+      "distinct_outputs": 16,
+      "distinct_rejections": 1,
+      "matched": 17,
+      "t": 2,
+      "share": 1.0
+    },
+    "MakeSitesOnlyVcf": {
+      "rows": 12,
+      "accepted": 8,
+      "rejected": 4,
+      "distinct_outputs": 5,
+      "distinct_rejections": 2,
+      "matched": 12,
+      "t": 2,
+      "share": 1.0
+    },
+    "MakeVcfSampleNameMap": {
+      "rows": 6,
+      "accepted": 3,
+      "rejected": 3,
+      "distinct_outputs": 1,
+      "distinct_rejections": 1,
+      "matched": 6,
+      "t": 2,
+      "share": 1.0
+    },
+    "MarkDuplicates": {
+      "rows": 47,
+      "accepted": 21,
+      "rejected": 26,
+      "distinct_outputs": 19,
+      "distinct_rejections": 9,
+      "matched": 47,
+      "t": 2,
+      "share": 1.0
+    },
+    "MarkDuplicatesWithMateCigar": {
+      "rows": 30,
+      "accepted": 6,
+      "rejected": 24,
+      "distinct_outputs": 5,
+      "distinct_rejections": 3,
+      "matched": 30,
+      "t": 2,
+      "share": 1.0
+    },
+    "MarkIlluminaAdapters": {
+      "rows": 28,
+      "accepted": 16,
+      "rejected": 12,
+      "distinct_outputs": 4,
+      "distinct_rejections": 2,
+      "matched": 28,
+      "t": 2,
+      "share": 1.0
+    },
+    "MeanQualityByCycle": {
+      "rows": 12,
+      "accepted": 9,
+      "rejected": 3,
+      "distinct_outputs": 3,
+      "distinct_rejections": 2,
+      "matched": 12,
+      "t": 2,
+      "share": 1.0
+    },
+    "MergeBamAlignment": {
+      "rows": 38,
+      "accepted": 23,
+      "rejected": 15,
+      "distinct_outputs": 21,
+      "distinct_rejections": 5,
+      "matched": 38,
+      "t": 2,
+      "share": 1.0
+    },
+    "MergePedIntoVcf": {
+      "rows": 19,
+      "accepted": 19,
+      "rejected": 0,
+      "distinct_outputs": 8,
+      "distinct_rejections": 0,
+      "matched": 19,
+      "t": 2,
+      "share": 1.0
+    },
+    "MergeSamFiles": {
+      "rows": 18,
+      "accepted": 1,
+      "rejected": 17,
+      "distinct_outputs": 1,
+      "distinct_rejections": 3,
+      "matched": 18,
+      "t": 2,
+      "share": 1.0
+    },
+    "MergeVcfs": {
+      "rows": 28,
+      "accepted": 17,
+      "rejected": 11,
+      "distinct_outputs": 13,
+      "distinct_rejections": 5,
+      "matched": 28,
+      "t": 2,
+      "share": 1.0
+    },
+    "NonNFastaSize": {
+      "rows": 7,
+      "accepted": 7,
+      "rejected": 0,
+      "distinct_outputs": 2,
+      "distinct_rejections": 0,
+      "matched": 7,
+      "t": 2,
+      "share": 1.0
+    },
+    "NormalizeFasta": {
+      "rows": 8,
+      "accepted": 8,
+      "rejected": 0,
+      "distinct_outputs": 5,
+      "distinct_rejections": 0,
+      "matched": 8,
+      "t": 2,
+      "share": 1.0
+    },
+    "PositionBasedDownsampleSam": {
+      "rows": 12,
+      "accepted": 12,
+      "rejected": 0,
+      "distinct_outputs": 4,
+      "distinct_rejections": 0,
+      "matched": 12,
+      "t": 2,
+      "share": 1.0
+    },
+    "QualityScoreDistribution": {
+      "rows": 15,
+      "accepted": 10,
+      "rejected": 5,
+      "distinct_outputs": 3,
+      "distinct_rejections": 2,
+      "matched": 15,
+      "t": 2,
+      "share": 1.0
+    },
+    "RenameSampleInVcf": {
+      "rows": 14,
+      "accepted": 8,
+      "rejected": 6,
+      "distinct_outputs": 7,
+      "distinct_rejections": 3,
+      "matched": 14,
+      "t": 2,
+      "share": 1.0
+    },
+    "ReorderSam": {
+      "rows": 10,
+      "accepted": 10,
+      "rejected": 0,
+      "distinct_outputs": 2,
+      "distinct_rejections": 0,
+      "matched": 10,
+      "t": 2,
+      "share": 1.0
+    },
+    "ReplaceSamHeader": {
+      "rows": 10,
+      "accepted": 2,
+      "rejected": 8,
+      "distinct_outputs": 1,
+      "distinct_rejections": 3,
+      "matched": 10,
+      "t": 2,
+      "share": 1.0
+    },
+    "RevertOriginalBaseQualitiesAndAddMateCigar": {
+      "rows": 15,
+      "accepted": 13,
+      "rejected": 2,
+      "distinct_outputs": 5,
+      "distinct_rejections": 1,
+      "matched": 15,
+      "t": 2,
+      "share": 1.0
+    },
+    "RevertSam": {
+      "rows": 21,
+      "accepted": 16,
+      "rejected": 5,
+      "distinct_outputs": 14,
+      "distinct_rejections": 3,
+      "matched": 21,
+      "t": 2,
+      "share": 1.0
+    },
+    "SamFormatConverter": {
+      "rows": 9,
+      "accepted": 7,
+      "rejected": 2,
+      "distinct_outputs": 2,
+      "distinct_rejections": 1,
+      "matched": 9,
+      "t": 2,
+      "share": 1.0
+    },
+    "SamToFastq": {
+      "rows": 19,
+      "accepted": 3,
+      "rejected": 16,
+      "distinct_outputs": 3,
+      "distinct_rejections": 7,
+      "matched": 19,
+      "t": 2,
+      "share": 1.0
+    },
+    "SamToFastqWithTags": {
+      "rows": 18,
+      "accepted": 2,
+      "rejected": 16,
+      "distinct_outputs": 2,
+      "distinct_rejections": 6,
+      "matched": 18,
+      "t": 2,
+      "share": 1.0
+    },
+    "ScatterIntervalsByNs": {
+      "rows": 10,
+      "accepted": 10,
+      "rejected": 0,
+      "distinct_outputs": 6,
+      "distinct_rejections": 0,
+      "matched": 10,
+      "t": 2,
+      "share": 1.0
+    },
+    "SetNmAndUqTags": {
+      "rows": 11,
+      "accepted": 8,
+      "rejected": 3,
+      "distinct_outputs": 4,
+      "distinct_rejections": 1,
+      "matched": 11,
+      "t": 2,
+      "share": 1.0
+    },
+    "SetNmMdAndUqTags": {
+      "rows": 11,
+      "accepted": 8,
+      "rejected": 3,
+      "distinct_outputs": 4,
+      "distinct_rejections": 1,
+      "matched": 11,
+      "t": 2,
+      "share": 1.0
+    },
+    "SimpleMarkDuplicatesWithMateCigar": {
+      "rows": 35,
+      "accepted": 9,
+      "rejected": 26,
+      "distinct_outputs": 7,
+      "distinct_rejections": 3,
+      "matched": 35,
+      "t": 2,
+      "share": 1.0
+    },
+    "SortGff": {
+      "rows": 14,
+      "accepted": 5,
+      "rejected": 9,
+      "distinct_outputs": 4,
+      "distinct_rejections": 3,
+      "matched": 14,
+      "t": 2,
+      "share": 1.0
+    },
+    "SortSam": {
+      "rows": 10,
+      "accepted": 7,
+      "rejected": 3,
+      "distinct_outputs": 2,
+      "distinct_rejections": 2,
+      "matched": 10,
+      "t": 2,
+      "share": 1.0
+    },
+    "SortVcf": {
+      "rows": 12,
+      "accepted": 7,
+      "rejected": 5,
+      "distinct_outputs": 5,
+      "distinct_rejections": 2,
+      "matched": 12,
+      "t": 2,
+      "share": 1.0
+    },
+    "SplitSamByLibrary": {
+      "rows": 9,
+      "accepted": 9,
+      "rejected": 0,
+      "distinct_outputs": 3,
+      "distinct_rejections": 0,
+      "matched": 9,
+      "t": 2,
+      "share": 1.0
+    },
+    "SplitSamByNumberOfReads": {
+      "rows": 13,
+      "accepted": 12,
+      "rejected": 1,
+      "distinct_outputs": 9,
+      "distinct_rejections": 1,
+      "matched": 13,
+      "t": 2,
+      "share": 1.0
+    },
+    "SplitVcfs": {
+      "rows": 25,
+      "accepted": 12,
+      "rejected": 13,
+      "distinct_outputs": 12,
+      "distinct_rejections": 9,
+      "matched": 25,
+      "t": 2,
+      "share": 1.0
+    },
+    "UmiAwareMarkDuplicatesWithMateCigar": {
+      "rows": 26,
+      "accepted": 16,
+      "rejected": 10,
+      "distinct_outputs": 13,
+      "distinct_rejections": 6,
+      "matched": 26,
+      "t": 2,
+      "share": 1.0
+    },
+    "UpdateVcfSequenceDictionary": {
+      "rows": 17,
+      "accepted": 11,
+      "rejected": 6,
+      "distinct_outputs": 5,
+      "distinct_rejections": 4,
+      "matched": 17,
+      "t": 2,
+      "share": 1.0
+    },
+    "ValidateSamFile": {
+      "rows": 15,
+      "accepted": 8,
+      "rejected": 7,
+      "distinct_outputs": 1,
+      "distinct_rejections": 7,
+      "matched": 15,
+      "t": 2,
+      "share": 1.0
+    },
+    "VcfFormatConverter": {
+      "rows": 16,
+      "accepted": 7,
+      "rejected": 9,
+      "distinct_outputs": 6,
+      "distinct_rejections": 5,
+      "matched": 16,
+      "t": 2,
+      "share": 1.0
+    },
+    "VcfToAdpc": {
+      "rows": 15,
+      "accepted": 12,
+      "rejected": 3,
+      "distinct_outputs": 7,
+      "distinct_rejections": 1,
+      "matched": 15,
+      "t": 2,
+      "share": 1.0
+    },
+    "VcfToIntervalList": {
+      "rows": 11,
+      "accepted": 8,
+      "rejected": 3,
+      "distinct_outputs": 6,
+      "distinct_rejections": 1,
+      "matched": 11,
+      "t": 2,
+      "share": 1.0
+    },
+    "ViewSam": {
+      "rows": 14,
+      "accepted": 5,
+      "rejected": 9,
+      "distinct_outputs": 4,
+      "distinct_rejections": 1,
+      "matched": 14,
+      "t": 2,
+      "share": 1.0
+    }
+  }
+}

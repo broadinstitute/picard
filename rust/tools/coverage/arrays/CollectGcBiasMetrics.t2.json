@@ -1,0 +1,956 @@
+{
+  "tool": "CollectGcBiasMetrics",
+  "origin": "picard",
+  "t": 2,
+  "numeric_policy": "strict",
+  "arguments_total": 26,
+  "arguments_in_array": 12,
+  "arguments_excluded": 14,
+  "excluded": [
+    {
+      "argument": "--arguments_file",
+      "type": "List[File]",
+      "reason": "List[File] needs a fixture; declare one in the repository's fixtures file",
+      "held_at": null,
+      "source": "none"
+    },
+    {
+      "argument": "--COMPRESSION_LEVEL",
+      "type": "int",
+      "reason": "excluded by the repository: changes the deflate level of a written BAM. Varying it would make the output bytes differ for a reason that is not the tool's logic, and the deflate pin is asserted by its own suite (htsjdk-rs decision 0001)",
+      "held_at": null,
+      "source": "none"
+    },
+    {
+      "argument": "--CREATE_MD5_FILE",
+      "type": "boolean",
+      "reason": "excluded by the repository: writes a side file whose content is a hash of the output already compared",
+      "held_at": null,
+      "source": "none"
+    },
+    {
+      "argument": "--help",
+      "type": "boolean",
+      "reason": "excluded by the repository: prints usage and exits; the row would measure the argument parser, not the tool",
+      "held_at": null,
+      "source": "none"
+    },
+    {
+      "argument": "--MAX_RECORDS_IN_RAM",
+      "type": "Integer",
+      "reason": "excluded by the repository: spill threshold; it changes how much is buffered, not what is written, and lowering it on a 400-read corpus changes nothing at all",
+      "held_at": null,
+      "source": "none"
+    },
+    {
+      "argument": "--OUTPUT",
+      "type": "File",
+      "reason": "only one value available (fixture[0])",
+      "held_at": "/work/out/output.txt",
+      "source": "fixture"
+    },
+    {
+      "argument": "--QUIET",
+      "type": "Boolean",
+      "reason": "excluded by the repository: suppresses the log on stderr; the compared output is stdout and the output file",
+      "held_at": null,
+      "source": "none"
+    },
+    {
+      "argument": "--REFERENCE_SEQUENCE",
+      "type": "PicardHtsPath",
+      "reason": "only one value available (fixture[0])",
+      "held_at": "/work/fixtures/ref.fasta",
+      "source": "fixture"
+    },
+    {
+      "argument": "--showHidden",
+      "type": "boolean",
+      "reason": "excluded by the repository: changes the usage text only",
+      "held_at": null,
+      "source": "none"
+    },
+    {
+      "argument": "--TMP_DIR",
+      "type": "List[File]",
+      "reason": "only one value available (fixture[0])",
+      "held_at": "/work/tmp",
+      "source": "fixture"
+    },
+    {
+      "argument": "--USE_JDK_DEFLATER",
+      "type": "Boolean",
+      "reason": "excluded by the repository: pinned true by the oracle contract; varying it would compare zlib output against GKL output and call the difference a divergence",
+      "held_at": null,
+      "source": "none"
+    },
+    {
+      "argument": "--USE_JDK_INFLATER",
+      "type": "Boolean",
+      "reason": "excluded by the repository: pinned true by the oracle contract, same reason",
+      "held_at": null,
+      "source": "none"
+    },
+    {
+      "argument": "--VERBOSITY",
+      "type": "LogLevel",
+      "reason": "excluded by the repository: log level on stderr, same reason",
+      "held_at": null,
+      "source": "none"
+    },
+    {
+      "argument": "--version",
+      "type": "boolean",
+      "reason": "excluded by the repository: prints the version and exits, same reason",
+      "held_at": null,
+      "source": "none"
+    }
+  ],
+  "rows": 27,
+  "tuples_total": 464,
+  "tuples_covered": 464,
+  "tuples_forbidden": 0,
+  "constraint_notes": [
+    "dropped constraint {'--FLOW_MODE': 'true'}: --FLOW_MODE is not an argument of this tool"
+  ],
+  "coverage": 1.0,
+  "array": [
+    {
+      "row": 0,
+      "labels": {
+        "--ALSO_IGNORE_DUPLICATES": "true",
+        "--ASSUME_SORTED": "true",
+        "--CHART_OUTPUT": "fixture[0]",
+        "--CREATE_INDEX": "true",
+        "--INPUT": "fixture[0]",
+        "--IS_BISULFITE_SEQUENCED": "true",
+        "--METRIC_ACCUMULATION_LEVEL": "fixture[0]",
+        "--MINIMUM_GENOME_FRACTION": "fixture[0]",
+        "--SCAN_WINDOW_SIZE": "fixture[0]",
+        "--STOP_AFTER": "fixture[0]",
+        "--SUMMARY_OUTPUT": "fixture[0]",
+        "--VALIDATION_STRINGENCY": "STRICT"
+      },
+      "arguments": [
+        "--ALSO_IGNORE_DUPLICATES=true",
+        "--ASSUME_SORTED=true",
+        "--CHART_OUTPUT=/work/out/chart.pdf",
+        "--CREATE_INDEX=true",
+        "--INPUT=/work/fixtures/small.bam",
+        "--IS_BISULFITE_SEQUENCED=true",
+        "--METRIC_ACCUMULATION_LEVEL=ALL_READS",
+        "--MINIMUM_GENOME_FRACTION=1.0E-5",
+        "--SCAN_WINDOW_SIZE=100",
+        "--STOP_AFTER=0",
+        "--SUMMARY_OUTPUT=/work/out/summary.txt",
+        "--VALIDATION_STRINGENCY=STRICT"
+      ]
+    },
+    {
+      "row": 1,
+      "labels": {
+        "--ALSO_IGNORE_DUPLICATES": "true",
+        "--ASSUME_SORTED": "false",
+        "--CHART_OUTPUT": "fixture[1]",
+        "--CREATE_INDEX": "false",
+        "--INPUT": "fixture[1]",
+        "--IS_BISULFITE_SEQUENCED": "false",
+        "--METRIC_ACCUMULATION_LEVEL": "fixture[1]",
+        "--MINIMUM_GENOME_FRACTION": "fixture[1]",
+        "--SCAN_WINDOW_SIZE": "fixture[1]",
+        "--STOP_AFTER": "fixture[1]",
+        "--SUMMARY_OUTPUT": "fixture[1]",
+        "--VALIDATION_STRINGENCY": "LENIENT"
+      },
+      "arguments": [
+        "--ALSO_IGNORE_DUPLICATES=true",
+        "--ASSUME_SORTED=false",
+        "--CHART_OUTPUT=/work/out/chart_other.pdf",
+        "--CREATE_INDEX=false",
+        "--INPUT=/work/fixtures/small.sam",
+        "--IS_BISULFITE_SEQUENCED=false",
+        "--METRIC_ACCUMULATION_LEVEL=SAMPLE LIBRARY",
+        "--MINIMUM_GENOME_FRACTION=0.05",
+        "--SCAN_WINDOW_SIZE=50",
+        "--STOP_AFTER=150",
+        "--SUMMARY_OUTPUT=/work/out/summary_b.txt",
+        "--VALIDATION_STRINGENCY=LENIENT"
+      ]
+    },
+    {
+      "row": 2,
+      "labels": {
+        "--ALSO_IGNORE_DUPLICATES": "false",
+        "--ASSUME_SORTED": "true",
+        "--CHART_OUTPUT": "fixture[1]",
+        "--CREATE_INDEX": "true",
+        "--INPUT": "fixture[2]",
+        "--IS_BISULFITE_SEQUENCED": "false",
+        "--METRIC_ACCUMULATION_LEVEL": "fixture[2]",
+        "--MINIMUM_GENOME_FRACTION": "fixture[0]",
+        "--SCAN_WINDOW_SIZE": "fixture[2]",
+        "--STOP_AFTER": "fixture[1]",
+        "--SUMMARY_OUTPUT": "fixture[0]",
+        "--VALIDATION_STRINGENCY": "SILENT"
+      },
+      "arguments": [
+        "--ALSO_IGNORE_DUPLICATES=false",
+        "--ASSUME_SORTED=true",
+        "--CHART_OUTPUT=/work/out/chart_other.pdf",
+        "--CREATE_INDEX=true",
+        "--INPUT=/work/fixtures/queryname.bam",
+        "--IS_BISULFITE_SEQUENCED=false",
+        "--METRIC_ACCUMULATION_LEVEL=READ_GROUP",
+        "--MINIMUM_GENOME_FRACTION=1.0E-5",
+        "--SCAN_WINDOW_SIZE=1500",
+        "--STOP_AFTER=150",
+        "--SUMMARY_OUTPUT=/work/out/summary.txt",
+        "--VALIDATION_STRINGENCY=SILENT"
+      ]
+    },
+    {
+      "row": 3,
+      "labels": {
+        "--ALSO_IGNORE_DUPLICATES": "false",
+        "--ASSUME_SORTED": "false",
+        "--CHART_OUTPUT": "fixture[0]",
+        "--CREATE_INDEX": "false",
+        "--INPUT": "fixture[3]",
+        "--IS_BISULFITE_SEQUENCED": "true",
+        "--METRIC_ACCUMULATION_LEVEL": "fixture[3]",
+        "--MINIMUM_GENOME_FRACTION": "fixture[1]",
+        "--SCAN_WINDOW_SIZE": "fixture[2]",
+        "--STOP_AFTER": "fixture[0]",
+        "--SUMMARY_OUTPUT": "fixture[1]",
+        "--VALIDATION_STRINGENCY": "SILENT"
+      },
+      "arguments": [
+        "--ALSO_IGNORE_DUPLICATES=false",
+        "--ASSUME_SORTED=false",
+        "--CHART_OUTPUT=/work/out/chart.pdf",
+        "--CREATE_INDEX=false",
+        "--INPUT=/work/fixtures/one_read_group.bam",
+        "--IS_BISULFITE_SEQUENCED=true",
+        "--METRIC_ACCUMULATION_LEVEL=null",
+        "--MINIMUM_GENOME_FRACTION=0.05",
+        "--SCAN_WINDOW_SIZE=1500",
+        "--STOP_AFTER=0",
+        "--SUMMARY_OUTPUT=/work/out/summary_b.txt",
+        "--VALIDATION_STRINGENCY=SILENT"
+      ]
+    },
+    {
+      "row": 4,
+      "labels": {
+        "--ALSO_IGNORE_DUPLICATES": "true",
+        "--ASSUME_SORTED": "true",
+        "--CHART_OUTPUT": "fixture[2]",
+        "--CREATE_INDEX": "false",
+        "--INPUT": "fixture[4]",
+        "--IS_BISULFITE_SEQUENCED": "true",
+        "--METRIC_ACCUMULATION_LEVEL": "fixture[2]",
+        "--MINIMUM_GENOME_FRACTION": "fixture[1]",
+        "--SCAN_WINDOW_SIZE": "fixture[0]",
+        "--STOP_AFTER": "fixture[1]",
+        "--SUMMARY_OUTPUT": "fixture[1]",
+        "--VALIDATION_STRINGENCY": "STRICT"
+      },
+      "arguments": [
+        "--ALSO_IGNORE_DUPLICATES=true",
+        "--ASSUME_SORTED=true",
+        "--CHART_OUTPUT=None",
+        "--CREATE_INDEX=false",
+        "--INPUT=/work/fixtures/unmapped.bam",
+        "--IS_BISULFITE_SEQUENCED=true",
+        "--METRIC_ACCUMULATION_LEVEL=READ_GROUP",
+        "--MINIMUM_GENOME_FRACTION=0.05",
+        "--SCAN_WINDOW_SIZE=100",
+        "--STOP_AFTER=150",
+        "--SUMMARY_OUTPUT=/work/out/summary_b.txt",
+        "--VALIDATION_STRINGENCY=STRICT"
+      ]
+    },
+    {
+      "row": 5,
+      "labels": {
+        "--ALSO_IGNORE_DUPLICATES": "false",
+        "--ASSUME_SORTED": "false",
+        "--CHART_OUTPUT": "fixture[2]",
+        "--CREATE_INDEX": "true",
+        "--INPUT": "fixture[0]",
+        "--IS_BISULFITE_SEQUENCED": "false",
+        "--METRIC_ACCUMULATION_LEVEL": "fixture[0]",
+        "--MINIMUM_GENOME_FRACTION": "fixture[1]",
+        "--SCAN_WINDOW_SIZE": "fixture[1]",
+        "--STOP_AFTER": "fixture[0]",
+        "--SUMMARY_OUTPUT": "fixture[0]",
+        "--VALIDATION_STRINGENCY": "LENIENT"
+      },
+      "arguments": [
+        "--ALSO_IGNORE_DUPLICATES=false",
+        "--ASSUME_SORTED=false",
+        "--CHART_OUTPUT=None",
+        "--CREATE_INDEX=true",
+        "--INPUT=/work/fixtures/small.bam",
+        "--IS_BISULFITE_SEQUENCED=false",
+        "--METRIC_ACCUMULATION_LEVEL=ALL_READS",
+        "--MINIMUM_GENOME_FRACTION=0.05",
+        "--SCAN_WINDOW_SIZE=50",
+        "--STOP_AFTER=0",
+        "--SUMMARY_OUTPUT=/work/out/summary.txt",
+        "--VALIDATION_STRINGENCY=LENIENT"
+      ]
+    },
+    {
+      "row": 6,
+      "labels": {
+        "--ALSO_IGNORE_DUPLICATES": "true",
+        "--ASSUME_SORTED": "false",
+        "--CHART_OUTPUT": "fixture[0]",
+        "--CREATE_INDEX": "false",
+        "--INPUT": "fixture[2]",
+        "--IS_BISULFITE_SEQUENCED": "true",
+        "--METRIC_ACCUMULATION_LEVEL": "fixture[1]",
+        "--MINIMUM_GENOME_FRACTION": "fixture[0]",
+        "--SCAN_WINDOW_SIZE": "fixture[1]",
+        "--STOP_AFTER": "fixture[0]",
+        "--SUMMARY_OUTPUT": "fixture[0]",
+        "--VALIDATION_STRINGENCY": "STRICT"
+      },
+      "arguments": [
+        "--ALSO_IGNORE_DUPLICATES=true",
+        "--ASSUME_SORTED=false",
+        "--CHART_OUTPUT=/work/out/chart.pdf",
+        "--CREATE_INDEX=false",
+        "--INPUT=/work/fixtures/queryname.bam",
+        "--IS_BISULFITE_SEQUENCED=true",
+        "--METRIC_ACCUMULATION_LEVEL=SAMPLE LIBRARY",
+        "--MINIMUM_GENOME_FRACTION=1.0E-5",
+        "--SCAN_WINDOW_SIZE=50",
+        "--STOP_AFTER=0",
+        "--SUMMARY_OUTPUT=/work/out/summary.txt",
+        "--VALIDATION_STRINGENCY=STRICT"
+      ]
+    },
+    {
+      "row": 7,
+      "labels": {
+        "--ALSO_IGNORE_DUPLICATES": "true",
+        "--ASSUME_SORTED": "true",
+        "--CHART_OUTPUT": "fixture[1]",
+        "--CREATE_INDEX": "true",
+        "--INPUT": "fixture[3]",
+        "--IS_BISULFITE_SEQUENCED": "true",
+        "--METRIC_ACCUMULATION_LEVEL": "fixture[3]",
+        "--MINIMUM_GENOME_FRACTION": "fixture[0]",
+        "--SCAN_WINDOW_SIZE": "fixture[0]",
+        "--STOP_AFTER": "fixture[1]",
+        "--SUMMARY_OUTPUT": "fixture[0]",
+        "--VALIDATION_STRINGENCY": "LENIENT"
+      },
+      "arguments": [
+        "--ALSO_IGNORE_DUPLICATES=true",
+        "--ASSUME_SORTED=true",
+        "--CHART_OUTPUT=/work/out/chart_other.pdf",
+        "--CREATE_INDEX=true",
+        "--INPUT=/work/fixtures/one_read_group.bam",
+        "--IS_BISULFITE_SEQUENCED=true",
+        "--METRIC_ACCUMULATION_LEVEL=null",
+        "--MINIMUM_GENOME_FRACTION=1.0E-5",
+        "--SCAN_WINDOW_SIZE=100",
+        "--STOP_AFTER=150",
+        "--SUMMARY_OUTPUT=/work/out/summary.txt",
+        "--VALIDATION_STRINGENCY=LENIENT"
+      ]
+    },
+    {
+      "row": 8,
+      "labels": {
+        "--ALSO_IGNORE_DUPLICATES": "false",
+        "--ASSUME_SORTED": "true",
+        "--CHART_OUTPUT": "fixture[0]",
+        "--CREATE_INDEX": "true",
+        "--INPUT": "fixture[1]",
+        "--IS_BISULFITE_SEQUENCED": "true",
+        "--METRIC_ACCUMULATION_LEVEL": "fixture[1]",
+        "--MINIMUM_GENOME_FRACTION": "fixture[0]",
+        "--SCAN_WINDOW_SIZE": "fixture[0]",
+        "--STOP_AFTER": "fixture[0]",
+        "--SUMMARY_OUTPUT": "fixture[1]",
+        "--VALIDATION_STRINGENCY": "SILENT"
+      },
+      "arguments": [
+        "--ALSO_IGNORE_DUPLICATES=false",
+        "--ASSUME_SORTED=true",
+        "--CHART_OUTPUT=/work/out/chart.pdf",
+        "--CREATE_INDEX=true",
+        "--INPUT=/work/fixtures/small.sam",
+        "--IS_BISULFITE_SEQUENCED=true",
+        "--METRIC_ACCUMULATION_LEVEL=SAMPLE LIBRARY",
+        "--MINIMUM_GENOME_FRACTION=1.0E-5",
+        "--SCAN_WINDOW_SIZE=100",
+        "--STOP_AFTER=0",
+        "--SUMMARY_OUTPUT=/work/out/summary_b.txt",
+        "--VALIDATION_STRINGENCY=SILENT"
+      ]
+    },
+    {
+      "row": 9,
+      "labels": {
+        "--ALSO_IGNORE_DUPLICATES": "false",
+        "--ASSUME_SORTED": "false",
+        "--CHART_OUTPUT": "fixture[0]",
+        "--CREATE_INDEX": "true",
+        "--INPUT": "fixture[4]",
+        "--IS_BISULFITE_SEQUENCED": "false",
+        "--METRIC_ACCUMULATION_LEVEL": "fixture[2]",
+        "--MINIMUM_GENOME_FRACTION": "fixture[0]",
+        "--SCAN_WINDOW_SIZE": "fixture[0]",
+        "--STOP_AFTER": "fixture[0]",
+        "--SUMMARY_OUTPUT": "fixture[0]",
+        "--VALIDATION_STRINGENCY": "LENIENT"
+      },
+      "arguments": [
+        "--ALSO_IGNORE_DUPLICATES=false",
+        "--ASSUME_SORTED=false",
+        "--CHART_OUTPUT=/work/out/chart.pdf",
+        "--CREATE_INDEX=true",
+        "--INPUT=/work/fixtures/unmapped.bam",
+        "--IS_BISULFITE_SEQUENCED=false",
+        "--METRIC_ACCUMULATION_LEVEL=READ_GROUP",
+        "--MINIMUM_GENOME_FRACTION=1.0E-5",
+        "--SCAN_WINDOW_SIZE=100",
+        "--STOP_AFTER=0",
+        "--SUMMARY_OUTPUT=/work/out/summary.txt",
+        "--VALIDATION_STRINGENCY=LENIENT"
+      ]
+    },
+    {
+      "row": 10,
+      "labels": {
+        "--ALSO_IGNORE_DUPLICATES": "true",
+        "--ASSUME_SORTED": "true",
+        "--CHART_OUTPUT": "fixture[1]",
+        "--CREATE_INDEX": "false",
+        "--INPUT": "fixture[0]",
+        "--IS_BISULFITE_SEQUENCED": "true",
+        "--METRIC_ACCUMULATION_LEVEL": "fixture[0]",
+        "--MINIMUM_GENOME_FRACTION": "fixture[0]",
+        "--SCAN_WINDOW_SIZE": "fixture[2]",
+        "--STOP_AFTER": "fixture[1]",
+        "--SUMMARY_OUTPUT": "fixture[1]",
+        "--VALIDATION_STRINGENCY": "SILENT"
+      },
+      "arguments": [
+        "--ALSO_IGNORE_DUPLICATES=true",
+        "--ASSUME_SORTED=true",
+        "--CHART_OUTPUT=/work/out/chart_other.pdf",
+        "--CREATE_INDEX=false",
+        "--INPUT=/work/fixtures/small.bam",
+        "--IS_BISULFITE_SEQUENCED=true",
+        "--METRIC_ACCUMULATION_LEVEL=ALL_READS",
+        "--MINIMUM_GENOME_FRACTION=1.0E-5",
+        "--SCAN_WINDOW_SIZE=1500",
+        "--STOP_AFTER=150",
+        "--SUMMARY_OUTPUT=/work/out/summary_b.txt",
+        "--VALIDATION_STRINGENCY=SILENT"
+      ]
+    },
+    {
+      "row": 11,
+      "labels": {
+        "--ALSO_IGNORE_DUPLICATES": "true",
+        "--ASSUME_SORTED": "true",
+        "--CHART_OUTPUT": "fixture[1]",
+        "--CREATE_INDEX": "true",
+        "--INPUT": "fixture[4]",
+        "--IS_BISULFITE_SEQUENCED": "true",
+        "--METRIC_ACCUMULATION_LEVEL": "fixture[0]",
+        "--MINIMUM_GENOME_FRACTION": "fixture[0]",
+        "--SCAN_WINDOW_SIZE": "fixture[1]",
+        "--STOP_AFTER": "fixture[0]",
+        "--SUMMARY_OUTPUT": "fixture[0]",
+        "--VALIDATION_STRINGENCY": "SILENT"
+      },
+      "arguments": [
+        "--ALSO_IGNORE_DUPLICATES=true",
+        "--ASSUME_SORTED=true",
+        "--CHART_OUTPUT=/work/out/chart_other.pdf",
+        "--CREATE_INDEX=true",
+        "--INPUT=/work/fixtures/unmapped.bam",
+        "--IS_BISULFITE_SEQUENCED=true",
+        "--METRIC_ACCUMULATION_LEVEL=ALL_READS",
+        "--MINIMUM_GENOME_FRACTION=1.0E-5",
+        "--SCAN_WINDOW_SIZE=50",
+        "--STOP_AFTER=0",
+        "--SUMMARY_OUTPUT=/work/out/summary.txt",
+        "--VALIDATION_STRINGENCY=SILENT"
+      ]
+    },
+    {
+      "row": 12,
+      "labels": {
+        "--ALSO_IGNORE_DUPLICATES": "false",
+        "--ASSUME_SORTED": "true",
+        "--CHART_OUTPUT": "fixture[2]",
+        "--CREATE_INDEX": "true",
+        "--INPUT": "fixture[1]",
+        "--IS_BISULFITE_SEQUENCED": "true",
+        "--METRIC_ACCUMULATION_LEVEL": "fixture[3]",
+        "--MINIMUM_GENOME_FRACTION": "fixture[0]",
+        "--SCAN_WINDOW_SIZE": "fixture[2]",
+        "--STOP_AFTER": "fixture[0]",
+        "--SUMMARY_OUTPUT": "fixture[0]",
+        "--VALIDATION_STRINGENCY": "STRICT"
+      },
+      "arguments": [
+        "--ALSO_IGNORE_DUPLICATES=false",
+        "--ASSUME_SORTED=true",
+        "--CHART_OUTPUT=None",
+        "--CREATE_INDEX=true",
+        "--INPUT=/work/fixtures/small.sam",
+        "--IS_BISULFITE_SEQUENCED=true",
+        "--METRIC_ACCUMULATION_LEVEL=null",
+        "--MINIMUM_GENOME_FRACTION=1.0E-5",
+        "--SCAN_WINDOW_SIZE=1500",
+        "--STOP_AFTER=0",
+        "--SUMMARY_OUTPUT=/work/out/summary.txt",
+        "--VALIDATION_STRINGENCY=STRICT"
+      ]
+    },
+    {
+      "row": 13,
+      "labels": {
+        "--ALSO_IGNORE_DUPLICATES": "true",
+        "--ASSUME_SORTED": "true",
+        "--CHART_OUTPUT": "fixture[2]",
+        "--CREATE_INDEX": "true",
+        "--INPUT": "fixture[2]",
+        "--IS_BISULFITE_SEQUENCED": "true",
+        "--METRIC_ACCUMULATION_LEVEL": "fixture[0]",
+        "--MINIMUM_GENOME_FRACTION": "fixture[1]",
+        "--SCAN_WINDOW_SIZE": "fixture[0]",
+        "--STOP_AFTER": "fixture[0]",
+        "--SUMMARY_OUTPUT": "fixture[1]",
+        "--VALIDATION_STRINGENCY": "LENIENT"
+      },
+      "arguments": [
+        "--ALSO_IGNORE_DUPLICATES=true",
+        "--ASSUME_SORTED=true",
+        "--CHART_OUTPUT=None",
+        "--CREATE_INDEX=true",
+        "--INPUT=/work/fixtures/queryname.bam",
+        "--IS_BISULFITE_SEQUENCED=true",
+        "--METRIC_ACCUMULATION_LEVEL=ALL_READS",
+        "--MINIMUM_GENOME_FRACTION=0.05",
+        "--SCAN_WINDOW_SIZE=100",
+        "--STOP_AFTER=0",
+        "--SUMMARY_OUTPUT=/work/out/summary_b.txt",
+        "--VALIDATION_STRINGENCY=LENIENT"
+      ]
+    },
+    {
+      "row": 14,
+      "labels": {
+        "--ALSO_IGNORE_DUPLICATES": "true",
+        "--ASSUME_SORTED": "true",
+        "--CHART_OUTPUT": "fixture[2]",
+        "--CREATE_INDEX": "true",
+        "--INPUT": "fixture[3]",
+        "--IS_BISULFITE_SEQUENCED": "false",
+        "--METRIC_ACCUMULATION_LEVEL": "fixture[1]",
+        "--MINIMUM_GENOME_FRACTION": "fixture[0]",
+        "--SCAN_WINDOW_SIZE": "fixture[1]",
+        "--STOP_AFTER": "fixture[0]",
+        "--SUMMARY_OUTPUT": "fixture[0]",
+        "--VALIDATION_STRINGENCY": "STRICT"
+      },
+      "arguments": [
+        "--ALSO_IGNORE_DUPLICATES=true",
+        "--ASSUME_SORTED=true",
+        "--CHART_OUTPUT=None",
+        "--CREATE_INDEX=true",
+        "--INPUT=/work/fixtures/one_read_group.bam",
+        "--IS_BISULFITE_SEQUENCED=false",
+        "--METRIC_ACCUMULATION_LEVEL=SAMPLE LIBRARY",
+        "--MINIMUM_GENOME_FRACTION=1.0E-5",
+        "--SCAN_WINDOW_SIZE=50",
+        "--STOP_AFTER=0",
+        "--SUMMARY_OUTPUT=/work/out/summary.txt",
+        "--VALIDATION_STRINGENCY=STRICT"
+      ]
+    },
+    {
+      "row": 15,
+      "labels": {
+        "--ALSO_IGNORE_DUPLICATES": "true",
+        "--ASSUME_SORTED": "true",
+        "--CHART_OUTPUT": "fixture[0]",
+        "--CREATE_INDEX": "true",
+        "--INPUT": "fixture[0]",
+        "--IS_BISULFITE_SEQUENCED": "true",
+        "--METRIC_ACCUMULATION_LEVEL": "fixture[1]",
+        "--MINIMUM_GENOME_FRACTION": "fixture[0]",
+        "--SCAN_WINDOW_SIZE": "fixture[2]",
+        "--STOP_AFTER": "fixture[0]",
+        "--SUMMARY_OUTPUT": "fixture[0]",
+        "--VALIDATION_STRINGENCY": "LENIENT"
+      },
+      "arguments": [
+        "--ALSO_IGNORE_DUPLICATES=true",
+        "--ASSUME_SORTED=true",
+        "--CHART_OUTPUT=/work/out/chart.pdf",
+        "--CREATE_INDEX=true",
+        "--INPUT=/work/fixtures/small.bam",
+        "--IS_BISULFITE_SEQUENCED=true",
+        "--METRIC_ACCUMULATION_LEVEL=SAMPLE LIBRARY",
+        "--MINIMUM_GENOME_FRACTION=1.0E-5",
+        "--SCAN_WINDOW_SIZE=1500",
+        "--STOP_AFTER=0",
+        "--SUMMARY_OUTPUT=/work/out/summary.txt",
+        "--VALIDATION_STRINGENCY=LENIENT"
+      ]
+    },
+    {
+      "row": 16,
+      "labels": {
+        "--ALSO_IGNORE_DUPLICATES": "true",
+        "--ASSUME_SORTED": "true",
+        "--CHART_OUTPUT": "fixture[1]",
+        "--CREATE_INDEX": "true",
+        "--INPUT": "fixture[0]",
+        "--IS_BISULFITE_SEQUENCED": "true",
+        "--METRIC_ACCUMULATION_LEVEL": "fixture[2]",
+        "--MINIMUM_GENOME_FRACTION": "fixture[0]",
+        "--SCAN_WINDOW_SIZE": "fixture[1]",
+        "--STOP_AFTER": "fixture[0]",
+        "--SUMMARY_OUTPUT": "fixture[0]",
+        "--VALIDATION_STRINGENCY": "STRICT"
+      },
+      "arguments": [
+        "--ALSO_IGNORE_DUPLICATES=true",
+        "--ASSUME_SORTED=true",
+        "--CHART_OUTPUT=/work/out/chart_other.pdf",
+        "--CREATE_INDEX=true",
+        "--INPUT=/work/fixtures/small.bam",
+        "--IS_BISULFITE_SEQUENCED=true",
+        "--METRIC_ACCUMULATION_LEVEL=READ_GROUP",
+        "--MINIMUM_GENOME_FRACTION=1.0E-5",
+        "--SCAN_WINDOW_SIZE=50",
+        "--STOP_AFTER=0",
+        "--SUMMARY_OUTPUT=/work/out/summary.txt",
+        "--VALIDATION_STRINGENCY=STRICT"
+      ]
+    },
+    {
+      "row": 17,
+      "labels": {
+        "--ALSO_IGNORE_DUPLICATES": "true",
+        "--ASSUME_SORTED": "true",
+        "--CHART_OUTPUT": "fixture[0]",
+        "--CREATE_INDEX": "true",
+        "--INPUT": "fixture[0]",
+        "--IS_BISULFITE_SEQUENCED": "false",
+        "--METRIC_ACCUMULATION_LEVEL": "fixture[3]",
+        "--MINIMUM_GENOME_FRACTION": "fixture[0]",
+        "--SCAN_WINDOW_SIZE": "fixture[1]",
+        "--STOP_AFTER": "fixture[0]",
+        "--SUMMARY_OUTPUT": "fixture[0]",
+        "--VALIDATION_STRINGENCY": "STRICT"
+      },
+      "arguments": [
+        "--ALSO_IGNORE_DUPLICATES=true",
+        "--ASSUME_SORTED=true",
+        "--CHART_OUTPUT=/work/out/chart.pdf",
+        "--CREATE_INDEX=true",
+        "--INPUT=/work/fixtures/small.bam",
+        "--IS_BISULFITE_SEQUENCED=false",
+        "--METRIC_ACCUMULATION_LEVEL=null",
+        "--MINIMUM_GENOME_FRACTION=1.0E-5",
+        "--SCAN_WINDOW_SIZE=50",
+        "--STOP_AFTER=0",
+        "--SUMMARY_OUTPUT=/work/out/summary.txt",
+        "--VALIDATION_STRINGENCY=STRICT"
+      ]
+    },
+    {
+      "row": 18,
+      "labels": {
+        "--ALSO_IGNORE_DUPLICATES": "true",
+        "--ASSUME_SORTED": "true",
+        "--CHART_OUTPUT": "fixture[0]",
+        "--CREATE_INDEX": "true",
+        "--INPUT": "fixture[1]",
+        "--IS_BISULFITE_SEQUENCED": "true",
+        "--METRIC_ACCUMULATION_LEVEL": "fixture[0]",
+        "--MINIMUM_GENOME_FRACTION": "fixture[0]",
+        "--SCAN_WINDOW_SIZE": "fixture[0]",
+        "--STOP_AFTER": "fixture[0]",
+        "--SUMMARY_OUTPUT": "fixture[0]",
+        "--VALIDATION_STRINGENCY": "STRICT"
+      },
+      "arguments": [
+        "--ALSO_IGNORE_DUPLICATES=true",
+        "--ASSUME_SORTED=true",
+        "--CHART_OUTPUT=/work/out/chart.pdf",
+        "--CREATE_INDEX=true",
+        "--INPUT=/work/fixtures/small.sam",
+        "--IS_BISULFITE_SEQUENCED=true",
+        "--METRIC_ACCUMULATION_LEVEL=ALL_READS",
+        "--MINIMUM_GENOME_FRACTION=1.0E-5",
+        "--SCAN_WINDOW_SIZE=100",
+        "--STOP_AFTER=0",
+        "--SUMMARY_OUTPUT=/work/out/summary.txt",
+        "--VALIDATION_STRINGENCY=STRICT"
+      ]
+    },
+    {
+      "row": 19,
+      "labels": {
+        "--ALSO_IGNORE_DUPLICATES": "true",
+        "--ASSUME_SORTED": "true",
+        "--CHART_OUTPUT": "fixture[0]",
+        "--CREATE_INDEX": "true",
+        "--INPUT": "fixture[1]",
+        "--IS_BISULFITE_SEQUENCED": "true",
+        "--METRIC_ACCUMULATION_LEVEL": "fixture[2]",
+        "--MINIMUM_GENOME_FRACTION": "fixture[0]",
+        "--SCAN_WINDOW_SIZE": "fixture[0]",
+        "--STOP_AFTER": "fixture[0]",
+        "--SUMMARY_OUTPUT": "fixture[0]",
+        "--VALIDATION_STRINGENCY": "STRICT"
+      },
+      "arguments": [
+        "--ALSO_IGNORE_DUPLICATES=true",
+        "--ASSUME_SORTED=true",
+        "--CHART_OUTPUT=/work/out/chart.pdf",
+        "--CREATE_INDEX=true",
+        "--INPUT=/work/fixtures/small.sam",
+        "--IS_BISULFITE_SEQUENCED=true",
+        "--METRIC_ACCUMULATION_LEVEL=READ_GROUP",
+        "--MINIMUM_GENOME_FRACTION=1.0E-5",
+        "--SCAN_WINDOW_SIZE=100",
+        "--STOP_AFTER=0",
+        "--SUMMARY_OUTPUT=/work/out/summary.txt",
+        "--VALIDATION_STRINGENCY=STRICT"
+      ]
+    },
+    {
+      "row": 20,
+      "labels": {
+        "--ALSO_IGNORE_DUPLICATES": "true",
+        "--ASSUME_SORTED": "true",
+        "--CHART_OUTPUT": "fixture[0]",
+        "--CREATE_INDEX": "true",
+        "--INPUT": "fixture[2]",
+        "--IS_BISULFITE_SEQUENCED": "true",
+        "--METRIC_ACCUMULATION_LEVEL": "fixture[3]",
+        "--MINIMUM_GENOME_FRACTION": "fixture[0]",
+        "--SCAN_WINDOW_SIZE": "fixture[0]",
+        "--STOP_AFTER": "fixture[0]",
+        "--SUMMARY_OUTPUT": "fixture[0]",
+        "--VALIDATION_STRINGENCY": "STRICT"
+      },
+      "arguments": [
+        "--ALSO_IGNORE_DUPLICATES=true",
+        "--ASSUME_SORTED=true",
+        "--CHART_OUTPUT=/work/out/chart.pdf",
+        "--CREATE_INDEX=true",
+        "--INPUT=/work/fixtures/queryname.bam",
+        "--IS_BISULFITE_SEQUENCED=true",
+        "--METRIC_ACCUMULATION_LEVEL=null",
+        "--MINIMUM_GENOME_FRACTION=1.0E-5",
+        "--SCAN_WINDOW_SIZE=100",
+        "--STOP_AFTER=0",
+        "--SUMMARY_OUTPUT=/work/out/summary.txt",
+        "--VALIDATION_STRINGENCY=STRICT"
+      ]
+    },
+    {
+      "row": 21,
+      "labels": {
+        "--ALSO_IGNORE_DUPLICATES": "true",
+        "--ASSUME_SORTED": "true",
+        "--CHART_OUTPUT": "fixture[0]",
+        "--CREATE_INDEX": "true",
+        "--INPUT": "fixture[3]",
+        "--IS_BISULFITE_SEQUENCED": "true",
+        "--METRIC_ACCUMULATION_LEVEL": "fixture[0]",
+        "--MINIMUM_GENOME_FRACTION": "fixture[0]",
+        "--SCAN_WINDOW_SIZE": "fixture[0]",
+        "--STOP_AFTER": "fixture[0]",
+        "--SUMMARY_OUTPUT": "fixture[0]",
+        "--VALIDATION_STRINGENCY": "STRICT"
+      },
+      "arguments": [
+        "--ALSO_IGNORE_DUPLICATES=true",
+        "--ASSUME_SORTED=true",
+        "--CHART_OUTPUT=/work/out/chart.pdf",
+        "--CREATE_INDEX=true",
+        "--INPUT=/work/fixtures/one_read_group.bam",
+        "--IS_BISULFITE_SEQUENCED=true",
+        "--METRIC_ACCUMULATION_LEVEL=ALL_READS",
+        "--MINIMUM_GENOME_FRACTION=1.0E-5",
+        "--SCAN_WINDOW_SIZE=100",
+        "--STOP_AFTER=0",
+        "--SUMMARY_OUTPUT=/work/out/summary.txt",
+        "--VALIDATION_STRINGENCY=STRICT"
+      ]
+    },
+    {
+      "row": 22,
+      "labels": {
+        "--ALSO_IGNORE_DUPLICATES": "true",
+        "--ASSUME_SORTED": "true",
+        "--CHART_OUTPUT": "fixture[0]",
+        "--CREATE_INDEX": "true",
+        "--INPUT": "fixture[3]",
+        "--IS_BISULFITE_SEQUENCED": "true",
+        "--METRIC_ACCUMULATION_LEVEL": "fixture[2]",
+        "--MINIMUM_GENOME_FRACTION": "fixture[0]",
+        "--SCAN_WINDOW_SIZE": "fixture[0]",
+        "--STOP_AFTER": "fixture[0]",
+        "--SUMMARY_OUTPUT": "fixture[0]",
+        "--VALIDATION_STRINGENCY": "STRICT"
+      },
+      "arguments": [
+        "--ALSO_IGNORE_DUPLICATES=true",
+        "--ASSUME_SORTED=true",
+        "--CHART_OUTPUT=/work/out/chart.pdf",
+        "--CREATE_INDEX=true",
+        "--INPUT=/work/fixtures/one_read_group.bam",
+        "--IS_BISULFITE_SEQUENCED=true",
+        "--METRIC_ACCUMULATION_LEVEL=READ_GROUP",
+        "--MINIMUM_GENOME_FRACTION=1.0E-5",
+        "--SCAN_WINDOW_SIZE=100",
+        "--STOP_AFTER=0",
+        "--SUMMARY_OUTPUT=/work/out/summary.txt",
+        "--VALIDATION_STRINGENCY=STRICT"
+      ]
+    },
+    {
+      "row": 23,
+      "labels": {
+        "--ALSO_IGNORE_DUPLICATES": "true",
+        "--ASSUME_SORTED": "true",
+        "--CHART_OUTPUT": "fixture[0]",
+        "--CREATE_INDEX": "true",
+        "--INPUT": "fixture[4]",
+        "--IS_BISULFITE_SEQUENCED": "true",
+        "--METRIC_ACCUMULATION_LEVEL": "fixture[1]",
+        "--MINIMUM_GENOME_FRACTION": "fixture[0]",
+        "--SCAN_WINDOW_SIZE": "fixture[2]",
+        "--STOP_AFTER": "fixture[0]",
+        "--SUMMARY_OUTPUT": "fixture[0]",
+        "--VALIDATION_STRINGENCY": "STRICT"
+      },
+      "arguments": [
+        "--ALSO_IGNORE_DUPLICATES=true",
+        "--ASSUME_SORTED=true",
+        "--CHART_OUTPUT=/work/out/chart.pdf",
+        "--CREATE_INDEX=true",
+        "--INPUT=/work/fixtures/unmapped.bam",
+        "--IS_BISULFITE_SEQUENCED=true",
+        "--METRIC_ACCUMULATION_LEVEL=SAMPLE LIBRARY",
+        "--MINIMUM_GENOME_FRACTION=1.0E-5",
+        "--SCAN_WINDOW_SIZE=1500",
+        "--STOP_AFTER=0",
+        "--SUMMARY_OUTPUT=/work/out/summary.txt",
+        "--VALIDATION_STRINGENCY=STRICT"
+      ]
+    },
+    {
+      "row": 24,
+      "labels": {
+        "--ALSO_IGNORE_DUPLICATES": "true",
+        "--ASSUME_SORTED": "true",
+        "--CHART_OUTPUT": "fixture[0]",
+        "--CREATE_INDEX": "true",
+        "--INPUT": "fixture[4]",
+        "--IS_BISULFITE_SEQUENCED": "true",
+        "--METRIC_ACCUMULATION_LEVEL": "fixture[3]",
+        "--MINIMUM_GENOME_FRACTION": "fixture[0]",
+        "--SCAN_WINDOW_SIZE": "fixture[0]",
+        "--STOP_AFTER": "fixture[0]",
+        "--SUMMARY_OUTPUT": "fixture[0]",
+        "--VALIDATION_STRINGENCY": "STRICT"
+      },
+      "arguments": [
+        "--ALSO_IGNORE_DUPLICATES=true",
+        "--ASSUME_SORTED=true",
+        "--CHART_OUTPUT=/work/out/chart.pdf",
+        "--CREATE_INDEX=true",
+        "--INPUT=/work/fixtures/unmapped.bam",
+        "--IS_BISULFITE_SEQUENCED=true",
+        "--METRIC_ACCUMULATION_LEVEL=null",
+        "--MINIMUM_GENOME_FRACTION=1.0E-5",
+        "--SCAN_WINDOW_SIZE=100",
+        "--STOP_AFTER=0",
+        "--SUMMARY_OUTPUT=/work/out/summary.txt",
+        "--VALIDATION_STRINGENCY=STRICT"
+      ]
+    },
+    {
+      "row": 25,
+      "labels": {
+        "--ALSO_IGNORE_DUPLICATES": "true",
+        "--ASSUME_SORTED": "true",
+        "--CHART_OUTPUT": "fixture[0]",
+        "--CREATE_INDEX": "true",
+        "--INPUT": "fixture[0]",
+        "--IS_BISULFITE_SEQUENCED": "true",
+        "--METRIC_ACCUMULATION_LEVEL": "fixture[0]",
+        "--MINIMUM_GENOME_FRACTION": "fixture[0]",
+        "--SCAN_WINDOW_SIZE": "fixture[0]",
+        "--STOP_AFTER": "fixture[1]",
+        "--SUMMARY_OUTPUT": "fixture[0]",
+        "--VALIDATION_STRINGENCY": "STRICT"
+      },
+      "arguments": [
+        "--ALSO_IGNORE_DUPLICATES=true",
+        "--ASSUME_SORTED=true",
+        "--CHART_OUTPUT=/work/out/chart.pdf",
+        "--CREATE_INDEX=true",
+        "--INPUT=/work/fixtures/small.bam",
+        "--IS_BISULFITE_SEQUENCED=true",
+        "--METRIC_ACCUMULATION_LEVEL=ALL_READS",
+        "--MINIMUM_GENOME_FRACTION=1.0E-5",
+        "--SCAN_WINDOW_SIZE=100",
+        "--STOP_AFTER=150",
+        "--SUMMARY_OUTPUT=/work/out/summary.txt",
+        "--VALIDATION_STRINGENCY=STRICT"
+      ]
+    },
+    {
+      "row": 26,
+      "labels": {
+        "--ALSO_IGNORE_DUPLICATES": "true",
+        "--ASSUME_SORTED": "true",
+        "--CHART_OUTPUT": "fixture[2]",
+        "--CREATE_INDEX": "true",
+        "--INPUT": "fixture[0]",
+        "--IS_BISULFITE_SEQUENCED": "true",
+        "--METRIC_ACCUMULATION_LEVEL": "fixture[0]",
+        "--MINIMUM_GENOME_FRACTION": "fixture[0]",
+        "--SCAN_WINDOW_SIZE": "fixture[0]",
+        "--STOP_AFTER": "fixture[0]",
+        "--SUMMARY_OUTPUT": "fixture[0]",
+        "--VALIDATION_STRINGENCY": "SILENT"
+      },
+      "arguments": [
+        "--ALSO_IGNORE_DUPLICATES=true",
+        "--ASSUME_SORTED=true",
+        "--CHART_OUTPUT=None",
+        "--CREATE_INDEX=true",
+        "--INPUT=/work/fixtures/small.bam",
+        "--IS_BISULFITE_SEQUENCED=true",
+        "--METRIC_ACCUMULATION_LEVEL=ALL_READS",
+        "--MINIMUM_GENOME_FRACTION=1.0E-5",
+        "--SCAN_WINDOW_SIZE=100",
+        "--STOP_AFTER=0",
+        "--SUMMARY_OUTPUT=/work/out/summary.txt",
+        "--VALIDATION_STRINGENCY=SILENT"
+      ]
+    }
+  ]
+}

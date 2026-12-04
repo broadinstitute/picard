@@ -1,0 +1,801 @@
+{
+  "tool": "CollectInsertSizeMetrics",
+  "origin": "picard",
+  "t": 2,
+  "numeric_policy": "strict",
+  "arguments_total": 26,
+  "arguments_in_array": 12,
+  "arguments_excluded": 14,
+  "excluded": [
+    {
+      "argument": "--arguments_file",
+      "type": "List[File]",
+      "reason": "List[File] needs a fixture; declare one in the repository's fixtures file",
+      "held_at": null,
+      "source": "none"
+    },
+    {
+      "argument": "--COMPRESSION_LEVEL",
+      "type": "int",
+      "reason": "excluded by the repository: changes the deflate level of a written BAM. Varying it would make the output bytes differ for a reason that is not the tool's logic, and the deflate pin is asserted by its own suite (htsjdk-rs decision 0001)",
+      "held_at": null,
+      "source": "none"
+    },
+    {
+      "argument": "--CREATE_MD5_FILE",
+      "type": "boolean",
+      "reason": "excluded by the repository: writes a side file whose content is a hash of the output already compared",
+      "held_at": null,
+      "source": "none"
+    },
+    {
+      "argument": "--help",
+      "type": "boolean",
+      "reason": "excluded by the repository: prints usage and exits; the row would measure the argument parser, not the tool",
+      "held_at": null,
+      "source": "none"
+    },
+    {
+      "argument": "--MAX_RECORDS_IN_RAM",
+      "type": "Integer",
+      "reason": "excluded by the repository: spill threshold; it changes how much is buffered, not what is written, and lowering it on a 400-read corpus changes nothing at all",
+      "held_at": null,
+      "source": "none"
+    },
+    {
+      "argument": "--OUTPUT",
+      "type": "File",
+      "reason": "only one value available (fixture[0])",
+      "held_at": "/work/out/output.txt",
+      "source": "fixture"
+    },
+    {
+      "argument": "--QUIET",
+      "type": "Boolean",
+      "reason": "excluded by the repository: suppresses the log on stderr; the compared output is stdout and the output file",
+      "held_at": null,
+      "source": "none"
+    },
+    {
+      "argument": "--REFERENCE_SEQUENCE",
+      "type": "PicardHtsPath",
+      "reason": "only one value available (fixture[0])",
+      "held_at": "/work/fixtures/ref.fasta",
+      "source": "fixture"
+    },
+    {
+      "argument": "--showHidden",
+      "type": "boolean",
+      "reason": "excluded by the repository: changes the usage text only",
+      "held_at": null,
+      "source": "none"
+    },
+    {
+      "argument": "--TMP_DIR",
+      "type": "List[File]",
+      "reason": "only one value available (fixture[0])",
+      "held_at": "/work/tmp",
+      "source": "fixture"
+    },
+    {
+      "argument": "--USE_JDK_DEFLATER",
+      "type": "Boolean",
+      "reason": "excluded by the repository: pinned true by the oracle contract; varying it would compare zlib output against GKL output and call the difference a divergence",
+      "held_at": null,
+      "source": "none"
+    },
+    {
+      "argument": "--USE_JDK_INFLATER",
+      "type": "Boolean",
+      "reason": "excluded by the repository: pinned true by the oracle contract, same reason",
+      "held_at": null,
+      "source": "none"
+    },
+    {
+      "argument": "--VERBOSITY",
+      "type": "LogLevel",
+      "reason": "excluded by the repository: log level on stderr, same reason",
+      "held_at": null,
+      "source": "none"
+    },
+    {
+      "argument": "--version",
+      "type": "boolean",
+      "reason": "excluded by the repository: prints the version and exits, same reason",
+      "held_at": null,
+      "source": "none"
+    }
+  ],
+  "rows": 22,
+  "tuples_total": 464,
+  "tuples_covered": 464,
+  "tuples_forbidden": 0,
+  "constraint_notes": [
+    "dropped constraint {'--FLOW_MODE': 'true'}: --FLOW_MODE is not an argument of this tool"
+  ],
+  "coverage": 1.0,
+  "array": [
+    {
+      "row": 0,
+      "labels": {
+        "--ASSUME_SORTED": "true",
+        "--CREATE_INDEX": "true",
+        "--DEVIATIONS": "fixture[0]",
+        "--HISTOGRAM_WIDTH": "fixture[0]",
+        "--Histogram_FILE": "fixture[0]",
+        "--INCLUDE_DUPLICATES": "true",
+        "--INPUT": "fixture[0]",
+        "--METRIC_ACCUMULATION_LEVEL": "fixture[0]",
+        "--MINIMUM_PCT": "fixture[0]",
+        "--MIN_HISTOGRAM_WIDTH": "fixture[0]",
+        "--STOP_AFTER": "fixture[0]",
+        "--VALIDATION_STRINGENCY": "STRICT"
+      },
+      "arguments": [
+        "--ASSUME_SORTED=true",
+        "--CREATE_INDEX=true",
+        "--DEVIATIONS=10.0",
+        "--HISTOGRAM_WIDTH=null",
+        "--Histogram_FILE=/work/out/histogram.pdf",
+        "--INCLUDE_DUPLICATES=true",
+        "--INPUT=/work/fixtures/small.bam",
+        "--METRIC_ACCUMULATION_LEVEL=ALL_READS",
+        "--MINIMUM_PCT=0.05",
+        "--MIN_HISTOGRAM_WIDTH=null",
+        "--STOP_AFTER=0",
+        "--VALIDATION_STRINGENCY=STRICT"
+      ]
+    },
+    {
+      "row": 1,
+      "labels": {
+        "--ASSUME_SORTED": "true",
+        "--CREATE_INDEX": "false",
+        "--DEVIATIONS": "fixture[1]",
+        "--HISTOGRAM_WIDTH": "fixture[1]",
+        "--Histogram_FILE": "fixture[1]",
+        "--INCLUDE_DUPLICATES": "false",
+        "--INPUT": "fixture[1]",
+        "--METRIC_ACCUMULATION_LEVEL": "fixture[1]",
+        "--MINIMUM_PCT": "fixture[1]",
+        "--MIN_HISTOGRAM_WIDTH": "fixture[1]",
+        "--STOP_AFTER": "fixture[1]",
+        "--VALIDATION_STRINGENCY": "LENIENT"
+      },
+      "arguments": [
+        "--ASSUME_SORTED=true",
+        "--CREATE_INDEX=false",
+        "--DEVIATIONS=2.0",
+        "--HISTOGRAM_WIDTH=300",
+        "--Histogram_FILE=/work/out/histogram_b.pdf",
+        "--INCLUDE_DUPLICATES=false",
+        "--INPUT=/work/fixtures/tiled.bam",
+        "--METRIC_ACCUMULATION_LEVEL=SAMPLE LIBRARY",
+        "--MINIMUM_PCT=0.5",
+        "--MIN_HISTOGRAM_WIDTH=800",
+        "--STOP_AFTER=50",
+        "--VALIDATION_STRINGENCY=LENIENT"
+      ]
+    },
+    {
+      "row": 2,
+      "labels": {
+        "--ASSUME_SORTED": "false",
+        "--CREATE_INDEX": "true",
+        "--DEVIATIONS": "fixture[1]",
+        "--HISTOGRAM_WIDTH": "fixture[0]",
+        "--Histogram_FILE": "fixture[2]",
+        "--INCLUDE_DUPLICATES": "false",
+        "--INPUT": "fixture[2]",
+        "--METRIC_ACCUMULATION_LEVEL": "fixture[2]",
+        "--MINIMUM_PCT": "fixture[2]",
+        "--MIN_HISTOGRAM_WIDTH": "fixture[0]",
+        "--STOP_AFTER": "fixture[1]",
+        "--VALIDATION_STRINGENCY": "SILENT"
+      },
+      "arguments": [
+        "--ASSUME_SORTED=false",
+        "--CREATE_INDEX=true",
+        "--DEVIATIONS=2.0",
+        "--HISTOGRAM_WIDTH=null",
+        "--Histogram_FILE=None",
+        "--INCLUDE_DUPLICATES=false",
+        "--INPUT=/work/fixtures/mate_cigar.bam",
+        "--METRIC_ACCUMULATION_LEVEL=READ_GROUP",
+        "--MINIMUM_PCT=0.0",
+        "--MIN_HISTOGRAM_WIDTH=null",
+        "--STOP_AFTER=50",
+        "--VALIDATION_STRINGENCY=SILENT"
+      ]
+    },
+    {
+      "row": 3,
+      "labels": {
+        "--ASSUME_SORTED": "false",
+        "--CREATE_INDEX": "false",
+        "--DEVIATIONS": "fixture[0]",
+        "--HISTOGRAM_WIDTH": "fixture[1]",
+        "--Histogram_FILE": "fixture[0]",
+        "--INCLUDE_DUPLICATES": "true",
+        "--INPUT": "fixture[3]",
+        "--METRIC_ACCUMULATION_LEVEL": "fixture[2]",
+        "--MINIMUM_PCT": "fixture[3]",
+        "--MIN_HISTOGRAM_WIDTH": "fixture[1]",
+        "--STOP_AFTER": "fixture[0]",
+        "--VALIDATION_STRINGENCY": "SILENT"
+      },
+      "arguments": [
+        "--ASSUME_SORTED=false",
+        "--CREATE_INDEX=false",
+        "--DEVIATIONS=10.0",
+        "--HISTOGRAM_WIDTH=300",
+        "--Histogram_FILE=/work/out/histogram.pdf",
+        "--INCLUDE_DUPLICATES=true",
+        "--INPUT=/work/fixtures/queryname.bam",
+        "--METRIC_ACCUMULATION_LEVEL=READ_GROUP",
+        "--MINIMUM_PCT=0.6",
+        "--MIN_HISTOGRAM_WIDTH=800",
+        "--STOP_AFTER=0",
+        "--VALIDATION_STRINGENCY=SILENT"
+      ]
+    },
+    {
+      "row": 4,
+      "labels": {
+        "--ASSUME_SORTED": "false",
+        "--CREATE_INDEX": "true",
+        "--DEVIATIONS": "fixture[0]",
+        "--HISTOGRAM_WIDTH": "fixture[1]",
+        "--Histogram_FILE": "fixture[1]",
+        "--INCLUDE_DUPLICATES": "true",
+        "--INPUT": "fixture[4]",
+        "--METRIC_ACCUMULATION_LEVEL": "fixture[1]",
+        "--MINIMUM_PCT": "fixture[2]",
+        "--MIN_HISTOGRAM_WIDTH": "fixture[0]",
+        "--STOP_AFTER": "fixture[0]",
+        "--VALIDATION_STRINGENCY": "LENIENT"
+      },
+      "arguments": [
+        "--ASSUME_SORTED=false",
+        "--CREATE_INDEX=true",
+        "--DEVIATIONS=10.0",
+        "--HISTOGRAM_WIDTH=300",
+        "--Histogram_FILE=/work/out/histogram_b.pdf",
+        "--INCLUDE_DUPLICATES=true",
+        "--INPUT=/work/fixtures/small.sam",
+        "--METRIC_ACCUMULATION_LEVEL=SAMPLE LIBRARY",
+        "--MINIMUM_PCT=0.0",
+        "--MIN_HISTOGRAM_WIDTH=null",
+        "--STOP_AFTER=0",
+        "--VALIDATION_STRINGENCY=LENIENT"
+      ]
+    },
+    {
+      "row": 5,
+      "labels": {
+        "--ASSUME_SORTED": "true",
+        "--CREATE_INDEX": "false",
+        "--DEVIATIONS": "fixture[0]",
+        "--HISTOGRAM_WIDTH": "fixture[0]",
+        "--Histogram_FILE": "fixture[1]",
+        "--INCLUDE_DUPLICATES": "true",
+        "--INPUT": "fixture[2]",
+        "--METRIC_ACCUMULATION_LEVEL": "fixture[0]",
+        "--MINIMUM_PCT": "fixture[3]",
+        "--MIN_HISTOGRAM_WIDTH": "fixture[1]",
+        "--STOP_AFTER": "fixture[1]",
+        "--VALIDATION_STRINGENCY": "STRICT"
+      },
+      "arguments": [
+        "--ASSUME_SORTED=true",
+        "--CREATE_INDEX=false",
+        "--DEVIATIONS=10.0",
+        "--HISTOGRAM_WIDTH=null",
+        "--Histogram_FILE=/work/out/histogram_b.pdf",
+        "--INCLUDE_DUPLICATES=true",
+        "--INPUT=/work/fixtures/mate_cigar.bam",
+        "--METRIC_ACCUMULATION_LEVEL=ALL_READS",
+        "--MINIMUM_PCT=0.6",
+        "--MIN_HISTOGRAM_WIDTH=800",
+        "--STOP_AFTER=50",
+        "--VALIDATION_STRINGENCY=STRICT"
+      ]
+    },
+    {
+      "row": 6,
+      "labels": {
+        "--ASSUME_SORTED": "true",
+        "--CREATE_INDEX": "false",
+        "--DEVIATIONS": "fixture[0]",
+        "--HISTOGRAM_WIDTH": "fixture[1]",
+        "--Histogram_FILE": "fixture[2]",
+        "--INCLUDE_DUPLICATES": "true",
+        "--INPUT": "fixture[0]",
+        "--METRIC_ACCUMULATION_LEVEL": "fixture[0]",
+        "--MINIMUM_PCT": "fixture[1]",
+        "--MIN_HISTOGRAM_WIDTH": "fixture[0]",
+        "--STOP_AFTER": "fixture[0]",
+        "--VALIDATION_STRINGENCY": "SILENT"
+      },
+      "arguments": [
+        "--ASSUME_SORTED=true",
+        "--CREATE_INDEX=false",
+        "--DEVIATIONS=10.0",
+        "--HISTOGRAM_WIDTH=300",
+        "--Histogram_FILE=None",
+        "--INCLUDE_DUPLICATES=true",
+        "--INPUT=/work/fixtures/small.bam",
+        "--METRIC_ACCUMULATION_LEVEL=ALL_READS",
+        "--MINIMUM_PCT=0.5",
+        "--MIN_HISTOGRAM_WIDTH=null",
+        "--STOP_AFTER=0",
+        "--VALIDATION_STRINGENCY=SILENT"
+      ]
+    },
+    {
+      "row": 7,
+      "labels": {
+        "--ASSUME_SORTED": "false",
+        "--CREATE_INDEX": "true",
+        "--DEVIATIONS": "fixture[1]",
+        "--HISTOGRAM_WIDTH": "fixture[0]",
+        "--Histogram_FILE": "fixture[0]",
+        "--INCLUDE_DUPLICATES": "true",
+        "--INPUT": "fixture[1]",
+        "--METRIC_ACCUMULATION_LEVEL": "fixture[0]",
+        "--MINIMUM_PCT": "fixture[1]",
+        "--MIN_HISTOGRAM_WIDTH": "fixture[0]",
+        "--STOP_AFTER": "fixture[0]",
+        "--VALIDATION_STRINGENCY": "STRICT"
+      },
+      "arguments": [
+        "--ASSUME_SORTED=false",
+        "--CREATE_INDEX=true",
+        "--DEVIATIONS=2.0",
+        "--HISTOGRAM_WIDTH=null",
+        "--Histogram_FILE=/work/out/histogram.pdf",
+        "--INCLUDE_DUPLICATES=true",
+        "--INPUT=/work/fixtures/tiled.bam",
+        "--METRIC_ACCUMULATION_LEVEL=ALL_READS",
+        "--MINIMUM_PCT=0.5",
+        "--MIN_HISTOGRAM_WIDTH=null",
+        "--STOP_AFTER=0",
+        "--VALIDATION_STRINGENCY=STRICT"
+      ]
+    },
+    {
+      "row": 8,
+      "labels": {
+        "--ASSUME_SORTED": "false",
+        "--CREATE_INDEX": "true",
+        "--DEVIATIONS": "fixture[0]",
+        "--HISTOGRAM_WIDTH": "fixture[1]",
+        "--Histogram_FILE": "fixture[0]",
+        "--INCLUDE_DUPLICATES": "false",
+        "--INPUT": "fixture[2]",
+        "--METRIC_ACCUMULATION_LEVEL": "fixture[1]",
+        "--MINIMUM_PCT": "fixture[0]",
+        "--MIN_HISTOGRAM_WIDTH": "fixture[1]",
+        "--STOP_AFTER": "fixture[1]",
+        "--VALIDATION_STRINGENCY": "STRICT"
+      },
+      "arguments": [
+        "--ASSUME_SORTED=false",
+        "--CREATE_INDEX=true",
+        "--DEVIATIONS=10.0",
+        "--HISTOGRAM_WIDTH=300",
+        "--Histogram_FILE=/work/out/histogram.pdf",
+        "--INCLUDE_DUPLICATES=false",
+        "--INPUT=/work/fixtures/mate_cigar.bam",
+        "--METRIC_ACCUMULATION_LEVEL=SAMPLE LIBRARY",
+        "--MINIMUM_PCT=0.05",
+        "--MIN_HISTOGRAM_WIDTH=800",
+        "--STOP_AFTER=50",
+        "--VALIDATION_STRINGENCY=STRICT"
+      ]
+    },
+    {
+      "row": 9,
+      "labels": {
+        "--ASSUME_SORTED": "true",
+        "--CREATE_INDEX": "true",
+        "--DEVIATIONS": "fixture[1]",
+        "--HISTOGRAM_WIDTH": "fixture[0]",
+        "--Histogram_FILE": "fixture[1]",
+        "--INCLUDE_DUPLICATES": "false",
+        "--INPUT": "fixture[3]",
+        "--METRIC_ACCUMULATION_LEVEL": "fixture[0]",
+        "--MINIMUM_PCT": "fixture[0]",
+        "--MIN_HISTOGRAM_WIDTH": "fixture[0]",
+        "--STOP_AFTER": "fixture[0]",
+        "--VALIDATION_STRINGENCY": "LENIENT"
+      },
+      "arguments": [
+        "--ASSUME_SORTED=true",
+        "--CREATE_INDEX=true",
+        "--DEVIATIONS=2.0",
+        "--HISTOGRAM_WIDTH=null",
+        "--Histogram_FILE=/work/out/histogram_b.pdf",
+        "--INCLUDE_DUPLICATES=false",
+        "--INPUT=/work/fixtures/queryname.bam",
+        "--METRIC_ACCUMULATION_LEVEL=ALL_READS",
+        "--MINIMUM_PCT=0.05",
+        "--MIN_HISTOGRAM_WIDTH=null",
+        "--STOP_AFTER=0",
+        "--VALIDATION_STRINGENCY=LENIENT"
+      ]
+    },
+    {
+      "row": 10,
+      "labels": {
+        "--ASSUME_SORTED": "true",
+        "--CREATE_INDEX": "false",
+        "--DEVIATIONS": "fixture[1]",
+        "--HISTOGRAM_WIDTH": "fixture[0]",
+        "--Histogram_FILE": "fixture[0]",
+        "--INCLUDE_DUPLICATES": "false",
+        "--INPUT": "fixture[4]",
+        "--METRIC_ACCUMULATION_LEVEL": "fixture[2]",
+        "--MINIMUM_PCT": "fixture[0]",
+        "--MIN_HISTOGRAM_WIDTH": "fixture[1]",
+        "--STOP_AFTER": "fixture[1]",
+        "--VALIDATION_STRINGENCY": "STRICT"
+      },
+      "arguments": [
+        "--ASSUME_SORTED=true",
+        "--CREATE_INDEX=false",
+        "--DEVIATIONS=2.0",
+        "--HISTOGRAM_WIDTH=null",
+        "--Histogram_FILE=/work/out/histogram.pdf",
+        "--INCLUDE_DUPLICATES=false",
+        "--INPUT=/work/fixtures/small.sam",
+        "--METRIC_ACCUMULATION_LEVEL=READ_GROUP",
+        "--MINIMUM_PCT=0.05",
+        "--MIN_HISTOGRAM_WIDTH=800",
+        "--STOP_AFTER=50",
+        "--VALIDATION_STRINGENCY=STRICT"
+      ]
+    },
+    {
+      "row": 11,
+      "labels": {
+        "--ASSUME_SORTED": "false",
+        "--CREATE_INDEX": "true",
+        "--DEVIATIONS": "fixture[1]",
+        "--HISTOGRAM_WIDTH": "fixture[0]",
+        "--Histogram_FILE": "fixture[1]",
+        "--INCLUDE_DUPLICATES": "false",
+        "--INPUT": "fixture[0]",
+        "--METRIC_ACCUMULATION_LEVEL": "fixture[2]",
+        "--MINIMUM_PCT": "fixture[3]",
+        "--MIN_HISTOGRAM_WIDTH": "fixture[1]",
+        "--STOP_AFTER": "fixture[1]",
+        "--VALIDATION_STRINGENCY": "LENIENT"
+      },
+      "arguments": [
+        "--ASSUME_SORTED=false",
+        "--CREATE_INDEX=true",
+        "--DEVIATIONS=2.0",
+        "--HISTOGRAM_WIDTH=null",
+        "--Histogram_FILE=/work/out/histogram_b.pdf",
+        "--INCLUDE_DUPLICATES=false",
+        "--INPUT=/work/fixtures/small.bam",
+        "--METRIC_ACCUMULATION_LEVEL=READ_GROUP",
+        "--MINIMUM_PCT=0.6",
+        "--MIN_HISTOGRAM_WIDTH=800",
+        "--STOP_AFTER=50",
+        "--VALIDATION_STRINGENCY=LENIENT"
+      ]
+    },
+    {
+      "row": 12,
+      "labels": {
+        "--ASSUME_SORTED": "true",
+        "--CREATE_INDEX": "true",
+        "--DEVIATIONS": "fixture[0]",
+        "--HISTOGRAM_WIDTH": "fixture[0]",
+        "--Histogram_FILE": "fixture[2]",
+        "--INCLUDE_DUPLICATES": "true",
+        "--INPUT": "fixture[1]",
+        "--METRIC_ACCUMULATION_LEVEL": "fixture[1]",
+        "--MINIMUM_PCT": "fixture[3]",
+        "--MIN_HISTOGRAM_WIDTH": "fixture[0]",
+        "--STOP_AFTER": "fixture[0]",
+        "--VALIDATION_STRINGENCY": "SILENT"
+      },
+      "arguments": [
+        "--ASSUME_SORTED=true",
+        "--CREATE_INDEX=true",
+        "--DEVIATIONS=10.0",
+        "--HISTOGRAM_WIDTH=null",
+        "--Histogram_FILE=None",
+        "--INCLUDE_DUPLICATES=true",
+        "--INPUT=/work/fixtures/tiled.bam",
+        "--METRIC_ACCUMULATION_LEVEL=SAMPLE LIBRARY",
+        "--MINIMUM_PCT=0.6",
+        "--MIN_HISTOGRAM_WIDTH=null",
+        "--STOP_AFTER=0",
+        "--VALIDATION_STRINGENCY=SILENT"
+      ]
+    },
+    {
+      "row": 13,
+      "labels": {
+        "--ASSUME_SORTED": "true",
+        "--CREATE_INDEX": "true",
+        "--DEVIATIONS": "fixture[0]",
+        "--HISTOGRAM_WIDTH": "fixture[0]",
+        "--Histogram_FILE": "fixture[2]",
+        "--INCLUDE_DUPLICATES": "true",
+        "--INPUT": "fixture[3]",
+        "--METRIC_ACCUMULATION_LEVEL": "fixture[1]",
+        "--MINIMUM_PCT": "fixture[0]",
+        "--MIN_HISTOGRAM_WIDTH": "fixture[1]",
+        "--STOP_AFTER": "fixture[1]",
+        "--VALIDATION_STRINGENCY": "STRICT"
+      },
+      "arguments": [
+        "--ASSUME_SORTED=true",
+        "--CREATE_INDEX=true",
+        "--DEVIATIONS=10.0",
+        "--HISTOGRAM_WIDTH=null",
+        "--Histogram_FILE=None",
+        "--INCLUDE_DUPLICATES=true",
+        "--INPUT=/work/fixtures/queryname.bam",
+        "--METRIC_ACCUMULATION_LEVEL=SAMPLE LIBRARY",
+        "--MINIMUM_PCT=0.05",
+        "--MIN_HISTOGRAM_WIDTH=800",
+        "--STOP_AFTER=50",
+        "--VALIDATION_STRINGENCY=STRICT"
+      ]
+    },
+    {
+      "row": 14,
+      "labels": {
+        "--ASSUME_SORTED": "true",
+        "--CREATE_INDEX": "true",
+        "--DEVIATIONS": "fixture[0]",
+        "--HISTOGRAM_WIDTH": "fixture[0]",
+        "--Histogram_FILE": "fixture[2]",
+        "--INCLUDE_DUPLICATES": "true",
+        "--INPUT": "fixture[4]",
+        "--METRIC_ACCUMULATION_LEVEL": "fixture[0]",
+        "--MINIMUM_PCT": "fixture[1]",
+        "--MIN_HISTOGRAM_WIDTH": "fixture[0]",
+        "--STOP_AFTER": "fixture[0]",
+        "--VALIDATION_STRINGENCY": "LENIENT"
+      },
+      "arguments": [
+        "--ASSUME_SORTED=true",
+        "--CREATE_INDEX=true",
+        "--DEVIATIONS=10.0",
+        "--HISTOGRAM_WIDTH=null",
+        "--Histogram_FILE=None",
+        "--INCLUDE_DUPLICATES=true",
+        "--INPUT=/work/fixtures/small.sam",
+        "--METRIC_ACCUMULATION_LEVEL=ALL_READS",
+        "--MINIMUM_PCT=0.5",
+        "--MIN_HISTOGRAM_WIDTH=null",
+        "--STOP_AFTER=0",
+        "--VALIDATION_STRINGENCY=LENIENT"
+      ]
+    },
+    {
+      "row": 15,
+      "labels": {
+        "--ASSUME_SORTED": "true",
+        "--CREATE_INDEX": "false",
+        "--DEVIATIONS": "fixture[0]",
+        "--HISTOGRAM_WIDTH": "fixture[0]",
+        "--Histogram_FILE": "fixture[0]",
+        "--INCLUDE_DUPLICATES": "true",
+        "--INPUT": "fixture[0]",
+        "--METRIC_ACCUMULATION_LEVEL": "fixture[1]",
+        "--MINIMUM_PCT": "fixture[2]",
+        "--MIN_HISTOGRAM_WIDTH": "fixture[1]",
+        "--STOP_AFTER": "fixture[0]",
+        "--VALIDATION_STRINGENCY": "STRICT"
+      },
+      "arguments": [
+        "--ASSUME_SORTED=true",
+        "--CREATE_INDEX=false",
+        "--DEVIATIONS=10.0",
+        "--HISTOGRAM_WIDTH=null",
+        "--Histogram_FILE=/work/out/histogram.pdf",
+        "--INCLUDE_DUPLICATES=true",
+        "--INPUT=/work/fixtures/small.bam",
+        "--METRIC_ACCUMULATION_LEVEL=SAMPLE LIBRARY",
+        "--MINIMUM_PCT=0.0",
+        "--MIN_HISTOGRAM_WIDTH=800",
+        "--STOP_AFTER=0",
+        "--VALIDATION_STRINGENCY=STRICT"
+      ]
+    },
+    {
+      "row": 16,
+      "labels": {
+        "--ASSUME_SORTED": "true",
+        "--CREATE_INDEX": "true",
+        "--DEVIATIONS": "fixture[0]",
+        "--HISTOGRAM_WIDTH": "fixture[0]",
+        "--Histogram_FILE": "fixture[1]",
+        "--INCLUDE_DUPLICATES": "true",
+        "--INPUT": "fixture[1]",
+        "--METRIC_ACCUMULATION_LEVEL": "fixture[2]",
+        "--MINIMUM_PCT": "fixture[0]",
+        "--MIN_HISTOGRAM_WIDTH": "fixture[0]",
+        "--STOP_AFTER": "fixture[0]",
+        "--VALIDATION_STRINGENCY": "SILENT"
+      },
+      "arguments": [
+        "--ASSUME_SORTED=true",
+        "--CREATE_INDEX=true",
+        "--DEVIATIONS=10.0",
+        "--HISTOGRAM_WIDTH=null",
+        "--Histogram_FILE=/work/out/histogram_b.pdf",
+        "--INCLUDE_DUPLICATES=true",
+        "--INPUT=/work/fixtures/tiled.bam",
+        "--METRIC_ACCUMULATION_LEVEL=READ_GROUP",
+        "--MINIMUM_PCT=0.05",
+        "--MIN_HISTOGRAM_WIDTH=null",
+        "--STOP_AFTER=0",
+        "--VALIDATION_STRINGENCY=SILENT"
+      ]
+    },
+    {
+      "row": 17,
+      "labels": {
+        "--ASSUME_SORTED": "true",
+        "--CREATE_INDEX": "true",
+        "--DEVIATIONS": "fixture[0]",
+        "--HISTOGRAM_WIDTH": "fixture[0]",
+        "--Histogram_FILE": "fixture[0]",
+        "--INCLUDE_DUPLICATES": "true",
+        "--INPUT": "fixture[1]",
+        "--METRIC_ACCUMULATION_LEVEL": "fixture[0]",
+        "--MINIMUM_PCT": "fixture[2]",
+        "--MIN_HISTOGRAM_WIDTH": "fixture[0]",
+        "--STOP_AFTER": "fixture[0]",
+        "--VALIDATION_STRINGENCY": "STRICT"
+      },
+      "arguments": [
+        "--ASSUME_SORTED=true",
+        "--CREATE_INDEX=true",
+        "--DEVIATIONS=10.0",
+        "--HISTOGRAM_WIDTH=null",
+        "--Histogram_FILE=/work/out/histogram.pdf",
+        "--INCLUDE_DUPLICATES=true",
+        "--INPUT=/work/fixtures/tiled.bam",
+        "--METRIC_ACCUMULATION_LEVEL=ALL_READS",
+        "--MINIMUM_PCT=0.0",
+        "--MIN_HISTOGRAM_WIDTH=null",
+        "--STOP_AFTER=0",
+        "--VALIDATION_STRINGENCY=STRICT"
+      ]
+    },
+    {
+      "row": 18,
+      "labels": {
+        "--ASSUME_SORTED": "true",
+        "--CREATE_INDEX": "true",
+        "--DEVIATIONS": "fixture[0]",
+        "--HISTOGRAM_WIDTH": "fixture[0]",
+        "--Histogram_FILE": "fixture[0]",
+        "--INCLUDE_DUPLICATES": "true",
+        "--INPUT": "fixture[2]",
+        "--METRIC_ACCUMULATION_LEVEL": "fixture[2]",
+        "--MINIMUM_PCT": "fixture[1]",
+        "--MIN_HISTOGRAM_WIDTH": "fixture[0]",
+        "--STOP_AFTER": "fixture[0]",
+        "--VALIDATION_STRINGENCY": "LENIENT"
+      },
+      "arguments": [
+        "--ASSUME_SORTED=true",
+        "--CREATE_INDEX=true",
+        "--DEVIATIONS=10.0",
+        "--HISTOGRAM_WIDTH=null",
+        "--Histogram_FILE=/work/out/histogram.pdf",
+        "--INCLUDE_DUPLICATES=true",
+        "--INPUT=/work/fixtures/mate_cigar.bam",
+        "--METRIC_ACCUMULATION_LEVEL=READ_GROUP",
+        "--MINIMUM_PCT=0.5",
+        "--MIN_HISTOGRAM_WIDTH=null",
+        "--STOP_AFTER=0",
+        "--VALIDATION_STRINGENCY=LENIENT"
+      ]
+    },
+    {
+      "row": 19,
+      "labels": {
+        "--ASSUME_SORTED": "true",
+        "--CREATE_INDEX": "true",
+        "--DEVIATIONS": "fixture[0]",
+        "--HISTOGRAM_WIDTH": "fixture[0]",
+        "--Histogram_FILE": "fixture[0]",
+        "--INCLUDE_DUPLICATES": "true",
+        "--INPUT": "fixture[3]",
+        "--METRIC_ACCUMULATION_LEVEL": "fixture[0]",
+        "--MINIMUM_PCT": "fixture[1]",
+        "--MIN_HISTOGRAM_WIDTH": "fixture[0]",
+        "--STOP_AFTER": "fixture[0]",
+        "--VALIDATION_STRINGENCY": "STRICT"
+      },
+      "arguments": [
+        "--ASSUME_SORTED=true",
+        "--CREATE_INDEX=true",
+        "--DEVIATIONS=10.0",
+        "--HISTOGRAM_WIDTH=null",
+        "--Histogram_FILE=/work/out/histogram.pdf",
+        "--INCLUDE_DUPLICATES=true",
+        "--INPUT=/work/fixtures/queryname.bam",
+        "--METRIC_ACCUMULATION_LEVEL=ALL_READS",
+        "--MINIMUM_PCT=0.5",
+        "--MIN_HISTOGRAM_WIDTH=null",
+        "--STOP_AFTER=0",
+        "--VALIDATION_STRINGENCY=STRICT"
+      ]
+    },
+    {
+      "row": 20,
+      "labels": {
+        "--ASSUME_SORTED": "true",
+        "--CREATE_INDEX": "true",
+        "--DEVIATIONS": "fixture[0]",
+        "--HISTOGRAM_WIDTH": "fixture[0]",
+        "--Histogram_FILE": "fixture[0]",
+        "--INCLUDE_DUPLICATES": "true",
+        "--INPUT": "fixture[3]",
+        "--METRIC_ACCUMULATION_LEVEL": "fixture[0]",
+        "--MINIMUM_PCT": "fixture[2]",
+        "--MIN_HISTOGRAM_WIDTH": "fixture[0]",
+        "--STOP_AFTER": "fixture[0]",
+        "--VALIDATION_STRINGENCY": "STRICT"
+      },
+      "arguments": [
+        "--ASSUME_SORTED=true",
+        "--CREATE_INDEX=true",
+        "--DEVIATIONS=10.0",
+        "--HISTOGRAM_WIDTH=null",
+        "--Histogram_FILE=/work/out/histogram.pdf",
+        "--INCLUDE_DUPLICATES=true",
+        "--INPUT=/work/fixtures/queryname.bam",
+        "--METRIC_ACCUMULATION_LEVEL=ALL_READS",
+        "--MINIMUM_PCT=0.0",
+        "--MIN_HISTOGRAM_WIDTH=null",
+        "--STOP_AFTER=0",
+        "--VALIDATION_STRINGENCY=STRICT"
+      ]
+    },
+    {
+      "row": 21,
+      "labels": {
+        "--ASSUME_SORTED": "true",
+        "--CREATE_INDEX": "true",
+        "--DEVIATIONS": "fixture[0]",
+        "--HISTOGRAM_WIDTH": "fixture[0]",
+        "--Histogram_FILE": "fixture[0]",
+        "--INCLUDE_DUPLICATES": "true",
+        "--INPUT": "fixture[4]",
+        "--METRIC_ACCUMULATION_LEVEL": "fixture[0]",
+        "--MINIMUM_PCT": "fixture[3]",
+        "--MIN_HISTOGRAM_WIDTH": "fixture[0]",
+        "--STOP_AFTER": "fixture[0]",
+        "--VALIDATION_STRINGENCY": "SILENT"
+      },
+      "arguments": [
+        "--ASSUME_SORTED=true",
+        "--CREATE_INDEX=true",
+        "--DEVIATIONS=10.0",
+        "--HISTOGRAM_WIDTH=null",
+        "--Histogram_FILE=/work/out/histogram.pdf",
+        "--INCLUDE_DUPLICATES=true",
+        "--INPUT=/work/fixtures/small.sam",
+        "--METRIC_ACCUMULATION_LEVEL=ALL_READS",
+        "--MINIMUM_PCT=0.6",
+        "--MIN_HISTOGRAM_WIDTH=null",
+        "--STOP_AFTER=0",
+        "--VALIDATION_STRINGENCY=SILENT"
+      ]
+    }
+  ]
+}

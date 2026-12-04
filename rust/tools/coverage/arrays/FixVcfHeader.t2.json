@@ -1,0 +1,553 @@
+{
+  "tool": "FixVcfHeader",
+  "origin": "picard",
+  "t": 2,
+  "numeric_policy": "strict",
+  "arguments_total": 20,
+  "arguments_in_array": 7,
+  "arguments_excluded": 13,
+  "excluded": [
+    {
+      "argument": "--arguments_file",
+      "type": "List[File]",
+      "reason": "List[File] needs a fixture; declare one in the repository's fixtures file",
+      "held_at": null,
+      "source": "none"
+    },
+    {
+      "argument": "--COMPRESSION_LEVEL",
+      "type": "int",
+      "reason": "excluded by the repository: changes the deflate level of a written BAM. Varying it would make the output bytes differ for a reason that is not the tool's logic, and the deflate pin is asserted by its own suite (htsjdk-rs decision 0001)",
+      "held_at": null,
+      "source": "none"
+    },
+    {
+      "argument": "--CREATE_MD5_FILE",
+      "type": "boolean",
+      "reason": "excluded by the repository: writes a side file whose content is a hash of the output already compared",
+      "held_at": null,
+      "source": "none"
+    },
+    {
+      "argument": "--help",
+      "type": "boolean",
+      "reason": "excluded by the repository: prints usage and exits; the row would measure the argument parser, not the tool",
+      "held_at": null,
+      "source": "none"
+    },
+    {
+      "argument": "--MAX_RECORDS_IN_RAM",
+      "type": "Integer",
+      "reason": "excluded by the repository: spill threshold; it changes how much is buffered, not what is written, and lowering it on a 400-read corpus changes nothing at all",
+      "held_at": null,
+      "source": "none"
+    },
+    {
+      "argument": "--QUIET",
+      "type": "Boolean",
+      "reason": "excluded by the repository: suppresses the log on stderr; the compared output is stdout and the output file",
+      "held_at": null,
+      "source": "none"
+    },
+    {
+      "argument": "--REFERENCE_SEQUENCE",
+      "type": "PicardHtsPath",
+      "reason": "only one value available (fixture[0])",
+      "held_at": "/work/fixtures/ref.fasta",
+      "source": "fixture"
+    },
+    {
+      "argument": "--showHidden",
+      "type": "boolean",
+      "reason": "excluded by the repository: changes the usage text only",
+      "held_at": null,
+      "source": "none"
+    },
+    {
+      "argument": "--TMP_DIR",
+      "type": "List[File]",
+      "reason": "only one value available (fixture[0])",
+      "held_at": "/work/tmp",
+      "source": "fixture"
+    },
+    {
+      "argument": "--USE_JDK_DEFLATER",
+      "type": "Boolean",
+      "reason": "excluded by the repository: pinned true by the oracle contract; varying it would compare zlib output against GKL output and call the difference a divergence",
+      "held_at": null,
+      "source": "none"
+    },
+    {
+      "argument": "--USE_JDK_INFLATER",
+      "type": "Boolean",
+      "reason": "excluded by the repository: pinned true by the oracle contract, same reason",
+      "held_at": null,
+      "source": "none"
+    },
+    {
+      "argument": "--VERBOSITY",
+      "type": "LogLevel",
+      "reason": "excluded by the repository: log level on stderr, same reason",
+      "held_at": null,
+      "source": "none"
+    },
+    {
+      "argument": "--version",
+      "type": "boolean",
+      "reason": "excluded by the repository: prints the version and exits, same reason",
+      "held_at": null,
+      "source": "none"
+    }
+  ],
+  "rows": 21,
+  "tuples_total": 152,
+  "tuples_covered": 152,
+  "tuples_forbidden": 0,
+  "constraint_notes": [
+    "dropped constraint {'--FLOW_MODE': 'true'}: --FLOW_MODE is not an argument of this tool"
+  ],
+  "coverage": 1.0,
+  "array": [
+    {
+      "row": 0,
+      "labels": {
+        "--CHECK_FIRST_N_RECORDS": "fixture[0]",
+        "--CREATE_INDEX": "true",
+        "--ENFORCE_SAME_SAMPLES": "true",
+        "--HEADER": "fixture[0]",
+        "--INPUT": "fixture[0]",
+        "--OUTPUT": "fixture[0]",
+        "--VALIDATION_STRINGENCY": "STRICT"
+      },
+      "arguments": [
+        "--CHECK_FIRST_N_RECORDS=-1",
+        "--CREATE_INDEX=true",
+        "--ENFORCE_SAME_SAMPLES=true",
+        "--HEADER=null",
+        "--INPUT=/work/fixtures/fix_missing.vcf",
+        "--OUTPUT=/work/out/output.vcf",
+        "--VALIDATION_STRINGENCY=STRICT"
+      ]
+    },
+    {
+      "row": 1,
+      "labels": {
+        "--CHECK_FIRST_N_RECORDS": "fixture[0]",
+        "--CREATE_INDEX": "false",
+        "--ENFORCE_SAME_SAMPLES": "false",
+        "--HEADER": "fixture[1]",
+        "--INPUT": "fixture[1]",
+        "--OUTPUT": "fixture[1]",
+        "--VALIDATION_STRINGENCY": "LENIENT"
+      },
+      "arguments": [
+        "--CHECK_FIRST_N_RECORDS=-1",
+        "--CREATE_INDEX=false",
+        "--ENFORCE_SAME_SAMPLES=false",
+        "--HEADER=/work/fixtures/fix_header.vcf",
+        "--INPUT=/work/fixtures/fix_missing_unsorted.vcf",
+        "--OUTPUT=/work/out/output.vcf.gz",
+        "--VALIDATION_STRINGENCY=LENIENT"
+      ]
+    },
+    {
+      "row": 2,
+      "labels": {
+        "--CHECK_FIRST_N_RECORDS": "fixture[1]",
+        "--CREATE_INDEX": "true",
+        "--ENFORCE_SAME_SAMPLES": "false",
+        "--HEADER": "fixture[2]",
+        "--INPUT": "fixture[2]",
+        "--OUTPUT": "fixture[0]",
+        "--VALIDATION_STRINGENCY": "SILENT"
+      },
+      "arguments": [
+        "--CHECK_FIRST_N_RECORDS=1",
+        "--CREATE_INDEX=true",
+        "--ENFORCE_SAME_SAMPLES=false",
+        "--HEADER=/work/fixtures/fix_header_swapped.vcf",
+        "--INPUT=/work/fixtures/vcf_sorted_samples.vcf",
+        "--OUTPUT=/work/out/output.vcf",
+        "--VALIDATION_STRINGENCY=SILENT"
+      ]
+    },
+    {
+      "row": 3,
+      "labels": {
+        "--CHECK_FIRST_N_RECORDS": "fixture[1]",
+        "--CREATE_INDEX": "false",
+        "--ENFORCE_SAME_SAMPLES": "true",
+        "--HEADER": "fixture[3]",
+        "--INPUT": "fixture[3]",
+        "--OUTPUT": "fixture[1]",
+        "--VALIDATION_STRINGENCY": "STRICT"
+      },
+      "arguments": [
+        "--CHECK_FIRST_N_RECORDS=1",
+        "--CREATE_INDEX=false",
+        "--ENFORCE_SAME_SAMPLES=true",
+        "--HEADER=/work/fixtures/vcf_one_sample.vcf",
+        "--INPUT=/work/fixtures/vcf_no_contigs.vcf",
+        "--OUTPUT=/work/out/output.vcf.gz",
+        "--VALIDATION_STRINGENCY=STRICT"
+      ]
+    },
+    {
+      "row": 4,
+      "labels": {
+        "--CHECK_FIRST_N_RECORDS": "fixture[0]",
+        "--CREATE_INDEX": "false",
+        "--ENFORCE_SAME_SAMPLES": "true",
+        "--HEADER": "fixture[2]",
+        "--INPUT": "fixture[2]",
+        "--OUTPUT": "fixture[1]",
+        "--VALIDATION_STRINGENCY": "SILENT"
+      },
+      "arguments": [
+        "--CHECK_FIRST_N_RECORDS=-1",
+        "--CREATE_INDEX=false",
+        "--ENFORCE_SAME_SAMPLES=true",
+        "--HEADER=/work/fixtures/fix_header_swapped.vcf",
+        "--INPUT=/work/fixtures/vcf_sorted_samples.vcf",
+        "--OUTPUT=/work/out/output.vcf.gz",
+        "--VALIDATION_STRINGENCY=SILENT"
+      ]
+    },
+    {
+      "row": 5,
+      "labels": {
+        "--CHECK_FIRST_N_RECORDS": "fixture[0]",
+        "--CREATE_INDEX": "true",
+        "--ENFORCE_SAME_SAMPLES": "false",
+        "--HEADER": "fixture[3]",
+        "--INPUT": "fixture[3]",
+        "--OUTPUT": "fixture[0]",
+        "--VALIDATION_STRINGENCY": "LENIENT"
+      },
+      "arguments": [
+        "--CHECK_FIRST_N_RECORDS=-1",
+        "--CREATE_INDEX=true",
+        "--ENFORCE_SAME_SAMPLES=false",
+        "--HEADER=/work/fixtures/vcf_one_sample.vcf",
+        "--INPUT=/work/fixtures/vcf_no_contigs.vcf",
+        "--OUTPUT=/work/out/output.vcf",
+        "--VALIDATION_STRINGENCY=LENIENT"
+      ]
+    },
+    {
+      "row": 6,
+      "labels": {
+        "--CHECK_FIRST_N_RECORDS": "fixture[1]",
+        "--CREATE_INDEX": "false",
+        "--ENFORCE_SAME_SAMPLES": "false",
+        "--HEADER": "fixture[0]",
+        "--INPUT": "fixture[0]",
+        "--OUTPUT": "fixture[1]",
+        "--VALIDATION_STRINGENCY": "LENIENT"
+      },
+      "arguments": [
+        "--CHECK_FIRST_N_RECORDS=1",
+        "--CREATE_INDEX=false",
+        "--ENFORCE_SAME_SAMPLES=false",
+        "--HEADER=null",
+        "--INPUT=/work/fixtures/fix_missing.vcf",
+        "--OUTPUT=/work/out/output.vcf.gz",
+        "--VALIDATION_STRINGENCY=LENIENT"
+      ]
+    },
+    {
+      "row": 7,
+      "labels": {
+        "--CHECK_FIRST_N_RECORDS": "fixture[1]",
+        "--CREATE_INDEX": "true",
+        "--ENFORCE_SAME_SAMPLES": "true",
+        "--HEADER": "fixture[1]",
+        "--INPUT": "fixture[1]",
+        "--OUTPUT": "fixture[0]",
+        "--VALIDATION_STRINGENCY": "STRICT"
+      },
+      "arguments": [
+        "--CHECK_FIRST_N_RECORDS=1",
+        "--CREATE_INDEX=true",
+        "--ENFORCE_SAME_SAMPLES=true",
+        "--HEADER=/work/fixtures/fix_header.vcf",
+        "--INPUT=/work/fixtures/fix_missing_unsorted.vcf",
+        "--OUTPUT=/work/out/output.vcf",
+        "--VALIDATION_STRINGENCY=STRICT"
+      ]
+    },
+    {
+      "row": 8,
+      "labels": {
+        "--CHECK_FIRST_N_RECORDS": "fixture[0]",
+        "--CREATE_INDEX": "false",
+        "--ENFORCE_SAME_SAMPLES": "true",
+        "--HEADER": "fixture[0]",
+        "--INPUT": "fixture[1]",
+        "--OUTPUT": "fixture[0]",
+        "--VALIDATION_STRINGENCY": "SILENT"
+      },
+      "arguments": [
+        "--CHECK_FIRST_N_RECORDS=-1",
+        "--CREATE_INDEX=false",
+        "--ENFORCE_SAME_SAMPLES=true",
+        "--HEADER=null",
+        "--INPUT=/work/fixtures/fix_missing_unsorted.vcf",
+        "--OUTPUT=/work/out/output.vcf",
+        "--VALIDATION_STRINGENCY=SILENT"
+      ]
+    },
+    {
+      "row": 9,
+      "labels": {
+        "--CHECK_FIRST_N_RECORDS": "fixture[0]",
+        "--CREATE_INDEX": "true",
+        "--ENFORCE_SAME_SAMPLES": "false",
+        "--HEADER": "fixture[0]",
+        "--INPUT": "fixture[2]",
+        "--OUTPUT": "fixture[0]",
+        "--VALIDATION_STRINGENCY": "STRICT"
+      },
+      "arguments": [
+        "--CHECK_FIRST_N_RECORDS=-1",
+        "--CREATE_INDEX=true",
+        "--ENFORCE_SAME_SAMPLES=false",
+        "--HEADER=null",
+        "--INPUT=/work/fixtures/vcf_sorted_samples.vcf",
+        "--OUTPUT=/work/out/output.vcf",
+        "--VALIDATION_STRINGENCY=STRICT"
+      ]
+    },
+    {
+      "row": 10,
+      "labels": {
+        "--CHECK_FIRST_N_RECORDS": "fixture[0]",
+        "--CREATE_INDEX": "true",
+        "--ENFORCE_SAME_SAMPLES": "true",
+        "--HEADER": "fixture[0]",
+        "--INPUT": "fixture[3]",
+        "--OUTPUT": "fixture[0]",
+        "--VALIDATION_STRINGENCY": "SILENT"
+      },
+      "arguments": [
+        "--CHECK_FIRST_N_RECORDS=-1",
+        "--CREATE_INDEX=true",
+        "--ENFORCE_SAME_SAMPLES=true",
+        "--HEADER=null",
+        "--INPUT=/work/fixtures/vcf_no_contigs.vcf",
+        "--OUTPUT=/work/out/output.vcf",
+        "--VALIDATION_STRINGENCY=SILENT"
+      ]
+    },
+    {
+      "row": 11,
+      "labels": {
+        "--CHECK_FIRST_N_RECORDS": "fixture[0]",
+        "--CREATE_INDEX": "true",
+        "--ENFORCE_SAME_SAMPLES": "true",
+        "--HEADER": "fixture[1]",
+        "--INPUT": "fixture[0]",
+        "--OUTPUT": "fixture[0]",
+        "--VALIDATION_STRINGENCY": "SILENT"
+      },
+      "arguments": [
+        "--CHECK_FIRST_N_RECORDS=-1",
+        "--CREATE_INDEX=true",
+        "--ENFORCE_SAME_SAMPLES=true",
+        "--HEADER=/work/fixtures/fix_header.vcf",
+        "--INPUT=/work/fixtures/fix_missing.vcf",
+        "--OUTPUT=/work/out/output.vcf",
+        "--VALIDATION_STRINGENCY=SILENT"
+      ]
+    },
+    {
+      "row": 12,
+      "labels": {
+        "--CHECK_FIRST_N_RECORDS": "fixture[0]",
+        "--CREATE_INDEX": "true",
+        "--ENFORCE_SAME_SAMPLES": "true",
+        "--HEADER": "fixture[1]",
+        "--INPUT": "fixture[2]",
+        "--OUTPUT": "fixture[0]",
+        "--VALIDATION_STRINGENCY": "LENIENT"
+      },
+      "arguments": [
+        "--CHECK_FIRST_N_RECORDS=-1",
+        "--CREATE_INDEX=true",
+        "--ENFORCE_SAME_SAMPLES=true",
+        "--HEADER=/work/fixtures/fix_header.vcf",
+        "--INPUT=/work/fixtures/vcf_sorted_samples.vcf",
+        "--OUTPUT=/work/out/output.vcf",
+        "--VALIDATION_STRINGENCY=LENIENT"
+      ]
+    },
+    {
+      "row": 13,
+      "labels": {
+        "--CHECK_FIRST_N_RECORDS": "fixture[0]",
+        "--CREATE_INDEX": "true",
+        "--ENFORCE_SAME_SAMPLES": "true",
+        "--HEADER": "fixture[1]",
+        "--INPUT": "fixture[3]",
+        "--OUTPUT": "fixture[0]",
+        "--VALIDATION_STRINGENCY": "STRICT"
+      },
+      "arguments": [
+        "--CHECK_FIRST_N_RECORDS=-1",
+        "--CREATE_INDEX=true",
+        "--ENFORCE_SAME_SAMPLES=true",
+        "--HEADER=/work/fixtures/fix_header.vcf",
+        "--INPUT=/work/fixtures/vcf_no_contigs.vcf",
+        "--OUTPUT=/work/out/output.vcf",
+        "--VALIDATION_STRINGENCY=STRICT"
+      ]
+    },
+    {
+      "row": 14,
+      "labels": {
+        "--CHECK_FIRST_N_RECORDS": "fixture[0]",
+        "--CREATE_INDEX": "true",
+        "--ENFORCE_SAME_SAMPLES": "true",
+        "--HEADER": "fixture[2]",
+        "--INPUT": "fixture[0]",
+        "--OUTPUT": "fixture[0]",
+        "--VALIDATION_STRINGENCY": "STRICT"
+      },
+      "arguments": [
+        "--CHECK_FIRST_N_RECORDS=-1",
+        "--CREATE_INDEX=true",
+        "--ENFORCE_SAME_SAMPLES=true",
+        "--HEADER=/work/fixtures/fix_header_swapped.vcf",
+        "--INPUT=/work/fixtures/fix_missing.vcf",
+        "--OUTPUT=/work/out/output.vcf",
+        "--VALIDATION_STRINGENCY=STRICT"
+      ]
+    },
+    {
+      "row": 15,
+      "labels": {
+        "--CHECK_FIRST_N_RECORDS": "fixture[0]",
+        "--CREATE_INDEX": "true",
+        "--ENFORCE_SAME_SAMPLES": "true",
+        "--HEADER": "fixture[2]",
+        "--INPUT": "fixture[1]",
+        "--OUTPUT": "fixture[0]",
+        "--VALIDATION_STRINGENCY": "LENIENT"
+      },
+      "arguments": [
+        "--CHECK_FIRST_N_RECORDS=-1",
+        "--CREATE_INDEX=true",
+        "--ENFORCE_SAME_SAMPLES=true",
+        "--HEADER=/work/fixtures/fix_header_swapped.vcf",
+        "--INPUT=/work/fixtures/fix_missing_unsorted.vcf",
+        "--OUTPUT=/work/out/output.vcf",
+        "--VALIDATION_STRINGENCY=LENIENT"
+      ]
+    },
+    {
+      "row": 16,
+      "labels": {
+        "--CHECK_FIRST_N_RECORDS": "fixture[0]",
+        "--CREATE_INDEX": "true",
+        "--ENFORCE_SAME_SAMPLES": "true",
+        "--HEADER": "fixture[2]",
+        "--INPUT": "fixture[3]",
+        "--OUTPUT": "fixture[0]",
+        "--VALIDATION_STRINGENCY": "STRICT"
+      },
+      "arguments": [
+        "--CHECK_FIRST_N_RECORDS=-1",
+        "--CREATE_INDEX=true",
+        "--ENFORCE_SAME_SAMPLES=true",
+        "--HEADER=/work/fixtures/fix_header_swapped.vcf",
+        "--INPUT=/work/fixtures/vcf_no_contigs.vcf",
+        "--OUTPUT=/work/out/output.vcf",
+        "--VALIDATION_STRINGENCY=STRICT"
+      ]
+    },
+    {
+      "row": 17,
+      "labels": {
+        "--CHECK_FIRST_N_RECORDS": "fixture[0]",
+        "--CREATE_INDEX": "true",
+        "--ENFORCE_SAME_SAMPLES": "true",
+        "--HEADER": "fixture[3]",
+        "--INPUT": "fixture[0]",
+        "--OUTPUT": "fixture[0]",
+        "--VALIDATION_STRINGENCY": "SILENT"
+      },
+      "arguments": [
+        "--CHECK_FIRST_N_RECORDS=-1",
+        "--CREATE_INDEX=true",
+        "--ENFORCE_SAME_SAMPLES=true",
+        "--HEADER=/work/fixtures/vcf_one_sample.vcf",
+        "--INPUT=/work/fixtures/fix_missing.vcf",
+        "--OUTPUT=/work/out/output.vcf",
+        "--VALIDATION_STRINGENCY=SILENT"
+      ]
+    },
+    {
+      "row": 18,
+      "labels": {
+        "--CHECK_FIRST_N_RECORDS": "fixture[0]",
+        "--CREATE_INDEX": "true",
+        "--ENFORCE_SAME_SAMPLES": "true",
+        "--HEADER": "fixture[3]",
+        "--INPUT": "fixture[1]",
+        "--OUTPUT": "fixture[0]",
+        "--VALIDATION_STRINGENCY": "STRICT"
+      },
+      "arguments": [
+        "--CHECK_FIRST_N_RECORDS=-1",
+        "--CREATE_INDEX=true",
+        "--ENFORCE_SAME_SAMPLES=true",
+        "--HEADER=/work/fixtures/vcf_one_sample.vcf",
+        "--INPUT=/work/fixtures/fix_missing_unsorted.vcf",
+        "--OUTPUT=/work/out/output.vcf",
+        "--VALIDATION_STRINGENCY=STRICT"
+      ]
+    },
+    {
+      "row": 19,
+      "labels": {
+        "--CHECK_FIRST_N_RECORDS": "fixture[0]",
+        "--CREATE_INDEX": "true",
+        "--ENFORCE_SAME_SAMPLES": "true",
+        "--HEADER": "fixture[3]",
+        "--INPUT": "fixture[2]",
+        "--OUTPUT": "fixture[0]",
+        "--VALIDATION_STRINGENCY": "STRICT"
+      },
+      "arguments": [
+        "--CHECK_FIRST_N_RECORDS=-1",
+        "--CREATE_INDEX=true",
+        "--ENFORCE_SAME_SAMPLES=true",
+        "--HEADER=/work/fixtures/vcf_one_sample.vcf",
+        "--INPUT=/work/fixtures/vcf_sorted_samples.vcf",
+        "--OUTPUT=/work/out/output.vcf",
+        "--VALIDATION_STRINGENCY=STRICT"
+      ]
+    },
+    {
+      "row": 20,
+      "labels": {
+        "--CHECK_FIRST_N_RECORDS": "fixture[0]",
+        "--CREATE_INDEX": "true",
+        "--ENFORCE_SAME_SAMPLES": "true",
+        "--HEADER": "fixture[0]",
+        "--INPUT": "fixture[0]",
+        "--OUTPUT": "fixture[1]",
+        "--VALIDATION_STRINGENCY": "STRICT"
+      },
+      "arguments": [
+        "--CHECK_FIRST_N_RECORDS=-1",
+        "--CREATE_INDEX=true",
+        "--ENFORCE_SAME_SAMPLES=true",
+        "--HEADER=null",
+        "--INPUT=/work/fixtures/fix_missing.vcf",
+        "--OUTPUT=/work/out/output.vcf.gz",
+        "--VALIDATION_STRINGENCY=STRICT"
+      ]
+    }
+  ]
+}

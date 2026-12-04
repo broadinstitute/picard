@@ -1,0 +1,11 @@
+# ReplaceSamHeader t=2 rows=10 from ReplaceSamHeader.t2.json
+row	0:CREATE_INDEX=true,HEADER=fixture[0],INPUT=fixture[0],VALIDATION_STRINGENCY=STRICT	EXIT=1 Exception in thread "main" htsjdk.samtools.SAMException: File exists but is not writable: /work/fixtures/small.bam
+row	1:CREATE_INDEX=true,HEADER=fixture[1],INPUT=fixture[1],VALIDATION_STRINGENCY=LENIENT	EXIT=1 Exception in thread "main" picard.PicardException: Sort orders of INPUT (coordinate) and HEADER (queryname) do not agree.
+row	2:CREATE_INDEX=false,HEADER=fixture[0],INPUT=fixture[1],VALIDATION_STRINGENCY=SILENT	BGZF-CONTENT sha256=0c60012a529f10d1a9b5bf1224e8b047a5a1511c93dcb8472e3c88b6f3e3a76e bytes=54847
+row	3:CREATE_INDEX=false,HEADER=fixture[1],INPUT=fixture[0],VALIDATION_STRINGENCY=STRICT	EXIT=1 Exception in thread "main" htsjdk.samtools.SAMException: File exists but is not writable: /work/fixtures/small.bam
+row	4:CREATE_INDEX=true,HEADER=fixture[0],INPUT=fixture[2],VALIDATION_STRINGENCY=LENIENT	EXIT=1 Exception in thread "main" htsjdk.samtools.SAMException: File exists but is not writable: /work/fixtures/queryname.bam
+row	5:CREATE_INDEX=false,HEADER=fixture[1],INPUT=fixture[2],VALIDATION_STRINGENCY=SILENT	EXIT=1 Exception in thread "main" htsjdk.samtools.SAMException: File exists but is not writable: /work/fixtures/queryname.bam
+row	6:CREATE_INDEX=true,HEADER=fixture[0],INPUT=fixture[0],VALIDATION_STRINGENCY=SILENT	EXIT=1 Exception in thread "main" htsjdk.samtools.SAMException: File exists but is not writable: /work/fixtures/small.bam
+row	7:CREATE_INDEX=false,HEADER=fixture[0],INPUT=fixture[0],VALIDATION_STRINGENCY=LENIENT	EXIT=1 Exception in thread "main" htsjdk.samtools.SAMException: File exists but is not writable: /work/fixtures/small.bam
+row	8:CREATE_INDEX=true,HEADER=fixture[0],INPUT=fixture[1],VALIDATION_STRINGENCY=STRICT	BGZF-CONTENT sha256=0c60012a529f10d1a9b5bf1224e8b047a5a1511c93dcb8472e3c88b6f3e3a76e bytes=54847
+row	9:CREATE_INDEX=true,HEADER=fixture[0],INPUT=fixture[2],VALIDATION_STRINGENCY=STRICT	EXIT=1 Exception in thread "main" htsjdk.samtools.SAMException: File exists but is not writable: /work/fixtures/queryname.bam
