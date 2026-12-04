@@ -1,0 +1,56 @@
+[package]
+name = "picard-analysis"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Port of Picard's analysis tools"
+
+[dependencies]
+picard-markduplicates = { path = "../picard-markduplicates" }
+htsjdk-bam.workspace = true
+htsjdk-metrics.workspace = true
+htsjdk-vcf.workspace = true
+htsjdk-tribble.workspace = true
+# Needed by the runnable binary, not only by the tests: reading a BAM means decompressing it.
+htsjdk-bgzf.workspace = true
+htsjdk-cram.workspace = true
+jmath.workspace = true
+# Multicore for the per-record transforms. The parallel map preserves order, so its output is
+# byte-identical to the serial one; this is where the port beats single-threaded Picard/GATK.
+rayon = "1"
+# Decoding allocates per record (name, bases, qualities, CIGAR, tags); the system allocator is the
+# slowest part of that on macOS and glibc alike.
+mimalloc = { version = "=0.1.52", default-features = false }
+# Pinned for the raw option indices in `MIMALLOC_OPTIONS` (lib.rs): they are mimalloc v3's, the C
+# version this release builds. `extended` declares `mi_option_set` and `mi_option_get`.
+libmimalloc-sys = { version = "=0.1.49", default-features = false, features = ["extended"] }
+# The hash maps that find a read's mate and a read's duplicate set. Never iterated, so the hasher's
+# per-process seed cannot reach an output; foldhash because SipHash, std's default, is built to
+# resist collision attacks rather than to be fast on short keys.
+foldhash = "0.2"
+# The chunking table, which keys each read end by the index of the first end of its group, so a
+# slot is two integers rather than the key's strings.
+hashbrown = { version = "0.17.1", default-features = false }
+# Whole-file BGZF inflation on every core, with libdeflate. Its libdeflater must resolve to the
+# libdeflate-sys htsjdk-bgzf already links (`links = "deflate"` admits one copy).
+noodles-bgzf = { version = "0.53", features = ["libdeflate"] }
+# The streaming inflater's own blocks (bam_stream::BlockInflater), with the same libdeflate.
+libdeflater = "1.26"
+# The sequence-dictionary M5 is an MD5 of the uppercased contig bases (SequenceUtil.calculateMD5).
+md-5 = "0.11"
+# `READ_NAME_REGEX` when it is not the default: a Java `Pattern` the parser `matches` a name against.
+regex = "1"
+# `JAVASCRIPT_FILE`: Picard runs the script on Nashorn, its bundled JavaScript engine; Boa is a
+# JavaScript engine in Rust, given the record as an object whose methods are the Java getters.
+boa_engine = "0.22"
+# `Started on:` is `java.util.Date.toString()` in the local zone, named the way `localtime_r` names it.
+libc = "0.2.190"
+# The command-line goldens every binary embeds, to refuse and to answer `--help` with Picard's own
+# text (`argument_check`), are gzip; so is the plain member `IOUtil.openGzipFileForWriting` writes (a
+# `.bfq`), through the same zlib the BGZF writer's JDK deflater uses.
+flate2 = { version = "1", default-features = false, features = ["zlib"] }
+
+[features]
+# The system allocator instead of mimalloc, to measure against it or where mimalloc misbehaves.
+system-allocator = []

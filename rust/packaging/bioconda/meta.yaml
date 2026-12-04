@@ -1,0 +1,63 @@
+# Draft bioconda recipe, kept here until it is submitted to bioconda-recipes (recipes/picard-rs/).
+# Before submitting: set the version and the sha256 of the release tarball, and run
+#   bioconda-utils build recipes config.yml --packages picard-rs
+{% set version = "0.3.0" %}
+
+package:
+  name: picard-rs
+  version: {{ version }}
+
+source:
+  url: https://github.com/IPNP-BIPN/picard-rs/archive/refs/tags/v{{ version }}.tar.gz
+  sha256: 0000000000000000000000000000000000000000000000000000000000000000  # set at submission
+
+build:
+  number: 0
+  # htsjdk-rs is a git dependency pinned by revision in Cargo.toml, fetched by cargo during the build.
+  run_exports:
+    - {{ pin_subpackage("picard-rs", max_pin="x.x") }}
+
+requirements:
+  build:
+    - {{ compiler('c') }}
+    - {{ compiler('cxx') }}
+    # Exactly 1.98.0: rustc 1.99 and 1.100 miscompile release builds.
+    - rust ==1.98.0
+    - cargo-bundle-licenses
+    - cmake
+    - make
+    - autoconf
+    - automake
+    - libtool
+    - nasm  # [x86_64]
+  host: []
+  run: []
+
+test:
+  commands:
+    - SortSam --version
+    - MarkDuplicates --version
+    - picard SortSam --version
+
+about:
+  home: https://github.com/IPNP-BIPN/picard-rs
+  license: MIT
+  license_file:
+    - LICENSE
+    - NOTICE
+    - THIRD-PARTY-NOTICES
+    # Every linked crate's licence, written by build.sh.
+    - THIRDPARTY.yml
+  summary: A Rust port of Picard 3.5.0 whose outputs are content-identical to Picard's
+  description: |
+    picard-rs is a reimplementation of Picard in Rust, not the official Picard. It installs one
+    binary per tool under the tool's name (SortSam, MarkDuplicates, ...) and a `picard` command
+    that dispatches to them, which conflicts with the picard package's own `picard` command.
+  dev_url: https://github.com/IPNP-BIPN/picard-rs
+
+extra:
+  # GitHub handles of the people who maintain the recipe, to be named at submission.
+  recipe-maintainers: []
+  additional-platforms:
+    - linux-aarch64
+    - osx-arm64

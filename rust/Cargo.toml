@@ -1,0 +1,39 @@
+[workspace]
+members = ["crates/*"]
+resolver = "2"
+
+[workspace.package]
+version = "0.2.0"
+edition = "2021"
+license = "MIT"
+repository = "https://github.com/IPNP-BIPN/picard-rs"
+
+# htsjdk-rs is pinned by revision, mirroring how Picard's build.gradle pins
+# htsjdkVersion = '5.0.0'. The pinned htsjdk-rs revision ports 5.0.0; decision 0013 records how the
+# 5.0.0 behaviours were first carried here, before htsjdk-rs moved. A floating dependency would let the I/O layer change under a
+# byte-identity claim without anything failing.
+[workspace.dependencies]
+htsjdk-bam = { git = "https://github.com/IPNP-BIPN/htsjdk-rs", rev = "df68f5f6c3fc46b5f1741407dd732f9e86add078" }
+# `gkl-igzip` because Picard's default deflater is Intel's GKL, which routes COMPRESSION_LEVEL 1
+# and 2 through ISA-L igzip rather than zlib. Without the feature those levels refuse rather than
+# answer with zlib's bytes.
+htsjdk-bgzf = { git = "https://github.com/IPNP-BIPN/htsjdk-rs", rev = "df68f5f6c3fc46b5f1741407dd732f9e86add078", features = ["gkl-igzip"] }
+# CRAM, read and written as htsjdk 5.0.0 does: Picard 3.5.0 writes CRAM 3.1.
+htsjdk-cram = { git = "https://github.com/IPNP-BIPN/htsjdk-rs", rev = "df68f5f6c3fc46b5f1741407dd732f9e86add078" }
+htsjdk-metrics = { git = "https://github.com/IPNP-BIPN/htsjdk-rs", rev = "df68f5f6c3fc46b5f1741407dd732f9e86add078" }
+htsjdk-vcf = { git = "https://github.com/IPNP-BIPN/htsjdk-rs", rev = "df68f5f6c3fc46b5f1741407dd732f9e86add078" }
+# The `.idx` a VCF writer indexing on the fly puts beside its output.
+htsjdk-tribble = { git = "https://github.com/IPNP-BIPN/htsjdk-rs", rev = "df68f5f6c3fc46b5f1741407dd732f9e86add078" }
+# jmath, for the Math.log10 that QualityUtil.getPhredScoreFromObsAndErrors runs through, and for
+# Math.round, which is not floor(x + 0.5): see htsjdk-rs PR 50.
+jmath = { git = "https://github.com/IPNP-BIPN/htsjdk-rs", rev = "df68f5f6c3fc46b5f1741407dd732f9e86add078" }
+
+# The published binaries: whole-program optimisation, because the hot paths cross from the tools
+# into htsjdk-rs on every record and only fat LTO with one codegen unit lets those calls inline.
+# Its own profile because it costs ~8 minutes per full build, and CI builds `release` in every job.
+[profile.dist]
+inherits = "release"
+lto = "fat"
+codegen-units = 1
+
+

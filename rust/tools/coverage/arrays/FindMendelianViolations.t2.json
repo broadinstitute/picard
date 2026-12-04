@@ -1,0 +1,539 @@
+{
+  "tool": "FindMendelianViolations",
+  "origin": "picard",
+  "t": 2,
+  "numeric_policy": "strict",
+  "arguments_total": 28,
+  "arguments_in_array": 14,
+  "arguments_excluded": 14,
+  "excluded": [
+    {
+      "argument": "--arguments_file",
+      "type": "List[File]",
+      "reason": "List[File] needs a fixture; declare one in the repository's fixtures file",
+      "held_at": null,
+      "source": "none"
+    },
+    {
+      "argument": "--COMPRESSION_LEVEL",
+      "type": "int",
+      "reason": "excluded by the repository: changes the deflate level of a written BAM. Varying it would make the output bytes differ for a reason that is not the tool's logic, and the deflate pin is asserted by its own suite (htsjdk-rs decision 0001)",
+      "held_at": null,
+      "source": "none"
+    },
+    {
+      "argument": "--CREATE_MD5_FILE",
+      "type": "boolean",
+      "reason": "excluded by the repository: writes a side file whose content is a hash of the output already compared",
+      "held_at": null,
+      "source": "none"
+    },
+    {
+      "argument": "--help",
+      "type": "boolean",
+      "reason": "excluded by the repository: prints usage and exits; the row would measure the argument parser, not the tool",
+      "held_at": null,
+      "source": "none"
+    },
+    {
+      "argument": "--MAX_RECORDS_IN_RAM",
+      "type": "Integer",
+      "reason": "excluded by the repository: spill threshold; it changes how much is buffered, not what is written, and lowering it on a 400-read corpus changes nothing at all",
+      "held_at": null,
+      "source": "none"
+    },
+    {
+      "argument": "--OUTPUT",
+      "type": "File",
+      "reason": "only one value available (fixture[0])",
+      "held_at": "/work/out/output.txt",
+      "source": "fixture"
+    },
+    {
+      "argument": "--QUIET",
+      "type": "Boolean",
+      "reason": "excluded by the repository: suppresses the log on stderr; the compared output is stdout and the output file",
+      "held_at": null,
+      "source": "none"
+    },
+    {
+      "argument": "--REFERENCE_SEQUENCE",
+      "type": "PicardHtsPath",
+      "reason": "only one value available (fixture[0])",
+      "held_at": "/work/fixtures/ref.fasta",
+      "source": "fixture"
+    },
+    {
+      "argument": "--showHidden",
+      "type": "boolean",
+      "reason": "excluded by the repository: changes the usage text only",
+      "held_at": null,
+      "source": "none"
+    },
+    {
+      "argument": "--TMP_DIR",
+      "type": "List[File]",
+      "reason": "only one value available (fixture[0])",
+      "held_at": "/work/tmp",
+      "source": "fixture"
+    },
+    {
+      "argument": "--USE_JDK_DEFLATER",
+      "type": "Boolean",
+      "reason": "excluded by the repository: pinned true by the oracle contract; varying it would compare zlib output against GKL output and call the difference a divergence",
+      "held_at": null,
+      "source": "none"
+    },
+    {
+      "argument": "--USE_JDK_INFLATER",
+      "type": "Boolean",
+      "reason": "excluded by the repository: pinned true by the oracle contract, same reason",
+      "held_at": null,
+      "source": "none"
+    },
+    {
+      "argument": "--VERBOSITY",
+      "type": "LogLevel",
+      "reason": "excluded by the repository: log level on stderr, same reason",
+      "held_at": null,
+      "source": "none"
+    },
+    {
+      "argument": "--version",
+      "type": "boolean",
+      "reason": "excluded by the repository: prints the version and exits, same reason",
+      "held_at": null,
+      "source": "none"
+    }
+  ],
+  "rows": 12,
+  "tuples_total": 390,
+  "tuples_covered": 390,
+  "tuples_forbidden": 0,
+  "constraint_notes": [
+    "dropped constraint {'--FLOW_MODE': 'true'}: --FLOW_MODE is not an argument of this tool"
+  ],
+  "coverage": 1.0,
+  "array": [
+    {
+      "row": 0,
+      "labels": {
+        "--CREATE_INDEX": "true",
+        "--FEMALE_CHROMS": "fixture[0]",
+        "--INPUT": "fixture[0]",
+        "--MALE_CHROMS": "fixture[0]",
+        "--MIN_DP": "fixture[0]",
+        "--MIN_GQ": "fixture[0]",
+        "--MIN_HET_FRACTION": "fixture[0]",
+        "--PSEUDO_AUTOSOMAL_REGIONS": "fixture[0]",
+        "--SKIP_CHROMS": "fixture[0]",
+        "--TAB_MODE": "true",
+        "--THREAD_COUNT": "fixture[0]",
+        "--TRIOS": "fixture[0]",
+        "--VALIDATION_STRINGENCY": "STRICT",
+        "--VCF_DIR": "fixture[0]"
+      },
+      "arguments": [
+        "--CREATE_INDEX=true",
+        "--FEMALE_CHROMS=<absent>",
+        "--INPUT=/work/fixtures/trio.vcf",
+        "--MALE_CHROMS=<absent>",
+        "--MIN_DP=0",
+        "--MIN_GQ=30",
+        "--MIN_HET_FRACTION=0.3",
+        "--PSEUDO_AUTOSOMAL_REGIONS=<absent>",
+        "--SKIP_CHROMS=<absent>",
+        "--TAB_MODE=true",
+        "--THREAD_COUNT=1",
+        "--TRIOS=/work/fixtures/trio.ped",
+        "--VALIDATION_STRINGENCY=STRICT",
+        "--VCF_DIR=<absent>"
+      ]
+    },
+    {
+      "row": 1,
+      "labels": {
+        "--CREATE_INDEX": "true",
+        "--FEMALE_CHROMS": "fixture[1]",
+        "--INPUT": "fixture[1]",
+        "--MALE_CHROMS": "fixture[1]",
+        "--MIN_DP": "fixture[1]",
+        "--MIN_GQ": "fixture[1]",
+        "--MIN_HET_FRACTION": "fixture[1]",
+        "--PSEUDO_AUTOSOMAL_REGIONS": "fixture[1]",
+        "--SKIP_CHROMS": "fixture[1]",
+        "--TAB_MODE": "false",
+        "--THREAD_COUNT": "fixture[1]",
+        "--TRIOS": "fixture[1]",
+        "--VALIDATION_STRINGENCY": "LENIENT",
+        "--VCF_DIR": "fixture[1]"
+      },
+      "arguments": [
+        "--CREATE_INDEX=true",
+        "--FEMALE_CHROMS=null chr1",
+        "--INPUT=/work/fixtures/vcf_unsorted_samples.vcf",
+        "--MALE_CHROMS=null chr1",
+        "--MIN_DP=10",
+        "--MIN_GQ=10",
+        "--MIN_HET_FRACTION=0.0",
+        "--PSEUDO_AUTOSOMAL_REGIONS=null chr1:1-500",
+        "--SKIP_CHROMS=null chr2",
+        "--TAB_MODE=false",
+        "--THREAD_COUNT=2",
+        "--TRIOS=/work/fixtures/trio_daughter.ped",
+        "--VALIDATION_STRINGENCY=LENIENT",
+        "--VCF_DIR=/work/out"
+      ]
+    },
+    {
+      "row": 2,
+      "labels": {
+        "--CREATE_INDEX": "false",
+        "--FEMALE_CHROMS": "fixture[0]",
+        "--INPUT": "fixture[1]",
+        "--MALE_CHROMS": "fixture[0]",
+        "--MIN_DP": "fixture[1]",
+        "--MIN_GQ": "fixture[0]",
+        "--MIN_HET_FRACTION": "fixture[1]",
+        "--PSEUDO_AUTOSOMAL_REGIONS": "fixture[0]",
+        "--SKIP_CHROMS": "fixture[1]",
+        "--TAB_MODE": "true",
+        "--THREAD_COUNT": "fixture[1]",
+        "--TRIOS": "fixture[0]",
+        "--VALIDATION_STRINGENCY": "SILENT",
+        "--VCF_DIR": "fixture[1]"
+      },
+      "arguments": [
+        "--CREATE_INDEX=false",
+        "--FEMALE_CHROMS=<absent>",
+        "--INPUT=/work/fixtures/vcf_unsorted_samples.vcf",
+        "--MALE_CHROMS=<absent>",
+        "--MIN_DP=10",
+        "--MIN_GQ=30",
+        "--MIN_HET_FRACTION=0.0",
+        "--PSEUDO_AUTOSOMAL_REGIONS=<absent>",
+        "--SKIP_CHROMS=null chr2",
+        "--TAB_MODE=true",
+        "--THREAD_COUNT=2",
+        "--TRIOS=/work/fixtures/trio.ped",
+        "--VALIDATION_STRINGENCY=SILENT",
+        "--VCF_DIR=/work/out"
+      ]
+    },
+    {
+      "row": 3,
+      "labels": {
+        "--CREATE_INDEX": "false",
+        "--FEMALE_CHROMS": "fixture[1]",
+        "--INPUT": "fixture[0]",
+        "--MALE_CHROMS": "fixture[1]",
+        "--MIN_DP": "fixture[0]",
+        "--MIN_GQ": "fixture[1]",
+        "--MIN_HET_FRACTION": "fixture[0]",
+        "--PSEUDO_AUTOSOMAL_REGIONS": "fixture[1]",
+        "--SKIP_CHROMS": "fixture[0]",
+        "--TAB_MODE": "false",
+        "--THREAD_COUNT": "fixture[0]",
+        "--TRIOS": "fixture[1]",
+        "--VALIDATION_STRINGENCY": "SILENT",
+        "--VCF_DIR": "fixture[0]"
+      },
+      "arguments": [
+        "--CREATE_INDEX=false",
+        "--FEMALE_CHROMS=null chr1",
+        "--INPUT=/work/fixtures/trio.vcf",
+        "--MALE_CHROMS=null chr1",
+        "--MIN_DP=0",
+        "--MIN_GQ=10",
+        "--MIN_HET_FRACTION=0.3",
+        "--PSEUDO_AUTOSOMAL_REGIONS=null chr1:1-500",
+        "--SKIP_CHROMS=<absent>",
+        "--TAB_MODE=false",
+        "--THREAD_COUNT=1",
+        "--TRIOS=/work/fixtures/trio_daughter.ped",
+        "--VALIDATION_STRINGENCY=SILENT",
+        "--VCF_DIR=<absent>"
+      ]
+    },
+    {
+      "row": 4,
+      "labels": {
+        "--CREATE_INDEX": "false",
+        "--FEMALE_CHROMS": "fixture[0]",
+        "--INPUT": "fixture[1]",
+        "--MALE_CHROMS": "fixture[1]",
+        "--MIN_DP": "fixture[0]",
+        "--MIN_GQ": "fixture[0]",
+        "--MIN_HET_FRACTION": "fixture[0]",
+        "--PSEUDO_AUTOSOMAL_REGIONS": "fixture[1]",
+        "--SKIP_CHROMS": "fixture[1]",
+        "--TAB_MODE": "true",
+        "--THREAD_COUNT": "fixture[0]",
+        "--TRIOS": "fixture[1]",
+        "--VALIDATION_STRINGENCY": "LENIENT",
+        "--VCF_DIR": "fixture[0]"
+      },
+      "arguments": [
+        "--CREATE_INDEX=false",
+        "--FEMALE_CHROMS=<absent>",
+        "--INPUT=/work/fixtures/vcf_unsorted_samples.vcf",
+        "--MALE_CHROMS=null chr1",
+        "--MIN_DP=0",
+        "--MIN_GQ=30",
+        "--MIN_HET_FRACTION=0.3",
+        "--PSEUDO_AUTOSOMAL_REGIONS=null chr1:1-500",
+        "--SKIP_CHROMS=null chr2",
+        "--TAB_MODE=true",
+        "--THREAD_COUNT=1",
+        "--TRIOS=/work/fixtures/trio_daughter.ped",
+        "--VALIDATION_STRINGENCY=LENIENT",
+        "--VCF_DIR=<absent>"
+      ]
+    },
+    {
+      "row": 5,
+      "labels": {
+        "--CREATE_INDEX": "true",
+        "--FEMALE_CHROMS": "fixture[1]",
+        "--INPUT": "fixture[0]",
+        "--MALE_CHROMS": "fixture[0]",
+        "--MIN_DP": "fixture[0]",
+        "--MIN_GQ": "fixture[0]",
+        "--MIN_HET_FRACTION": "fixture[1]",
+        "--PSEUDO_AUTOSOMAL_REGIONS": "fixture[0]",
+        "--SKIP_CHROMS": "fixture[0]",
+        "--TAB_MODE": "false",
+        "--THREAD_COUNT": "fixture[1]",
+        "--TRIOS": "fixture[0]",
+        "--VALIDATION_STRINGENCY": "LENIENT",
+        "--VCF_DIR": "fixture[1]"
+      },
+      "arguments": [
+        "--CREATE_INDEX=true",
+        "--FEMALE_CHROMS=null chr1",
+        "--INPUT=/work/fixtures/trio.vcf",
+        "--MALE_CHROMS=<absent>",
+        "--MIN_DP=0",
+        "--MIN_GQ=30",
+        "--MIN_HET_FRACTION=0.0",
+        "--PSEUDO_AUTOSOMAL_REGIONS=<absent>",
+        "--SKIP_CHROMS=<absent>",
+        "--TAB_MODE=false",
+        "--THREAD_COUNT=2",
+        "--TRIOS=/work/fixtures/trio.ped",
+        "--VALIDATION_STRINGENCY=LENIENT",
+        "--VCF_DIR=/work/out"
+      ]
+    },
+    {
+      "row": 6,
+      "labels": {
+        "--CREATE_INDEX": "false",
+        "--FEMALE_CHROMS": "fixture[1]",
+        "--INPUT": "fixture[0]",
+        "--MALE_CHROMS": "fixture[1]",
+        "--MIN_DP": "fixture[1]",
+        "--MIN_GQ": "fixture[0]",
+        "--MIN_HET_FRACTION": "fixture[0]",
+        "--PSEUDO_AUTOSOMAL_REGIONS": "fixture[0]",
+        "--SKIP_CHROMS": "fixture[0]",
+        "--TAB_MODE": "true",
+        "--THREAD_COUNT": "fixture[0]",
+        "--TRIOS": "fixture[0]",
+        "--VALIDATION_STRINGENCY": "STRICT",
+        "--VCF_DIR": "fixture[1]"
+      },
+      "arguments": [
+        "--CREATE_INDEX=false",
+        "--FEMALE_CHROMS=null chr1",
+        "--INPUT=/work/fixtures/trio.vcf",
+        "--MALE_CHROMS=null chr1",
+        "--MIN_DP=10",
+        "--MIN_GQ=30",
+        "--MIN_HET_FRACTION=0.3",
+        "--PSEUDO_AUTOSOMAL_REGIONS=<absent>",
+        "--SKIP_CHROMS=<absent>",
+        "--TAB_MODE=true",
+        "--THREAD_COUNT=1",
+        "--TRIOS=/work/fixtures/trio.ped",
+        "--VALIDATION_STRINGENCY=STRICT",
+        "--VCF_DIR=/work/out"
+      ]
+    },
+    {
+      "row": 7,
+      "labels": {
+        "--CREATE_INDEX": "true",
+        "--FEMALE_CHROMS": "fixture[0]",
+        "--INPUT": "fixture[1]",
+        "--MALE_CHROMS": "fixture[0]",
+        "--MIN_DP": "fixture[1]",
+        "--MIN_GQ": "fixture[1]",
+        "--MIN_HET_FRACTION": "fixture[0]",
+        "--PSEUDO_AUTOSOMAL_REGIONS": "fixture[0]",
+        "--SKIP_CHROMS": "fixture[0]",
+        "--TAB_MODE": "true",
+        "--THREAD_COUNT": "fixture[1]",
+        "--TRIOS": "fixture[1]",
+        "--VALIDATION_STRINGENCY": "STRICT",
+        "--VCF_DIR": "fixture[0]"
+      },
+      "arguments": [
+        "--CREATE_INDEX=true",
+        "--FEMALE_CHROMS=<absent>",
+        "--INPUT=/work/fixtures/vcf_unsorted_samples.vcf",
+        "--MALE_CHROMS=<absent>",
+        "--MIN_DP=10",
+        "--MIN_GQ=10",
+        "--MIN_HET_FRACTION=0.3",
+        "--PSEUDO_AUTOSOMAL_REGIONS=<absent>",
+        "--SKIP_CHROMS=<absent>",
+        "--TAB_MODE=true",
+        "--THREAD_COUNT=2",
+        "--TRIOS=/work/fixtures/trio_daughter.ped",
+        "--VALIDATION_STRINGENCY=STRICT",
+        "--VCF_DIR=<absent>"
+      ]
+    },
+    {
+      "row": 8,
+      "labels": {
+        "--CREATE_INDEX": "true",
+        "--FEMALE_CHROMS": "fixture[0]",
+        "--INPUT": "fixture[0]",
+        "--MALE_CHROMS": "fixture[0]",
+        "--MIN_DP": "fixture[0]",
+        "--MIN_GQ": "fixture[1]",
+        "--MIN_HET_FRACTION": "fixture[1]",
+        "--PSEUDO_AUTOSOMAL_REGIONS": "fixture[1]",
+        "--SKIP_CHROMS": "fixture[0]",
+        "--TAB_MODE": "true",
+        "--THREAD_COUNT": "fixture[0]",
+        "--TRIOS": "fixture[0]",
+        "--VALIDATION_STRINGENCY": "STRICT",
+        "--VCF_DIR": "fixture[0]"
+      },
+      "arguments": [
+        "--CREATE_INDEX=true",
+        "--FEMALE_CHROMS=<absent>",
+        "--INPUT=/work/fixtures/trio.vcf",
+        "--MALE_CHROMS=<absent>",
+        "--MIN_DP=0",
+        "--MIN_GQ=10",
+        "--MIN_HET_FRACTION=0.0",
+        "--PSEUDO_AUTOSOMAL_REGIONS=null chr1:1-500",
+        "--SKIP_CHROMS=<absent>",
+        "--TAB_MODE=true",
+        "--THREAD_COUNT=1",
+        "--TRIOS=/work/fixtures/trio.ped",
+        "--VALIDATION_STRINGENCY=STRICT",
+        "--VCF_DIR=<absent>"
+      ]
+    },
+    {
+      "row": 9,
+      "labels": {
+        "--CREATE_INDEX": "true",
+        "--FEMALE_CHROMS": "fixture[0]",
+        "--INPUT": "fixture[0]",
+        "--MALE_CHROMS": "fixture[0]",
+        "--MIN_DP": "fixture[0]",
+        "--MIN_GQ": "fixture[0]",
+        "--MIN_HET_FRACTION": "fixture[0]",
+        "--PSEUDO_AUTOSOMAL_REGIONS": "fixture[0]",
+        "--SKIP_CHROMS": "fixture[1]",
+        "--TAB_MODE": "true",
+        "--THREAD_COUNT": "fixture[0]",
+        "--TRIOS": "fixture[0]",
+        "--VALIDATION_STRINGENCY": "STRICT",
+        "--VCF_DIR": "fixture[0]"
+      },
+      "arguments": [
+        "--CREATE_INDEX=true",
+        "--FEMALE_CHROMS=<absent>",
+        "--INPUT=/work/fixtures/trio.vcf",
+        "--MALE_CHROMS=<absent>",
+        "--MIN_DP=0",
+        "--MIN_GQ=30",
+        "--MIN_HET_FRACTION=0.3",
+        "--PSEUDO_AUTOSOMAL_REGIONS=<absent>",
+        "--SKIP_CHROMS=null chr2",
+        "--TAB_MODE=true",
+        "--THREAD_COUNT=1",
+        "--TRIOS=/work/fixtures/trio.ped",
+        "--VALIDATION_STRINGENCY=STRICT",
+        "--VCF_DIR=<absent>"
+      ]
+    },
+    {
+      "row": 10,
+      "labels": {
+        "--CREATE_INDEX": "true",
+        "--FEMALE_CHROMS": "fixture[0]",
+        "--INPUT": "fixture[0]",
+        "--MALE_CHROMS": "fixture[0]",
+        "--MIN_DP": "fixture[0]",
+        "--MIN_GQ": "fixture[0]",
+        "--MIN_HET_FRACTION": "fixture[0]",
+        "--PSEUDO_AUTOSOMAL_REGIONS": "fixture[0]",
+        "--SKIP_CHROMS": "fixture[0]",
+        "--TAB_MODE": "false",
+        "--THREAD_COUNT": "fixture[0]",
+        "--TRIOS": "fixture[0]",
+        "--VALIDATION_STRINGENCY": "STRICT",
+        "--VCF_DIR": "fixture[0]"
+      },
+      "arguments": [
+        "--CREATE_INDEX=true",
+        "--FEMALE_CHROMS=<absent>",
+        "--INPUT=/work/fixtures/trio.vcf",
+        "--MALE_CHROMS=<absent>",
+        "--MIN_DP=0",
+        "--MIN_GQ=30",
+        "--MIN_HET_FRACTION=0.3",
+        "--PSEUDO_AUTOSOMAL_REGIONS=<absent>",
+        "--SKIP_CHROMS=<absent>",
+        "--TAB_MODE=false",
+        "--THREAD_COUNT=1",
+        "--TRIOS=/work/fixtures/trio.ped",
+        "--VALIDATION_STRINGENCY=STRICT",
+        "--VCF_DIR=<absent>"
+      ]
+    },
+    {
+      "row": 11,
+      "labels": {
+        "--CREATE_INDEX": "true",
+        "--FEMALE_CHROMS": "fixture[0]",
+        "--INPUT": "fixture[0]",
+        "--MALE_CHROMS": "fixture[0]",
+        "--MIN_DP": "fixture[0]",
+        "--MIN_GQ": "fixture[0]",
+        "--MIN_HET_FRACTION": "fixture[0]",
+        "--PSEUDO_AUTOSOMAL_REGIONS": "fixture[0]",
+        "--SKIP_CHROMS": "fixture[0]",
+        "--TAB_MODE": "true",
+        "--THREAD_COUNT": "fixture[0]",
+        "--TRIOS": "fixture[0]",
+        "--VALIDATION_STRINGENCY": "SILENT",
+        "--VCF_DIR": "fixture[0]"
+      },
+      "arguments": [
+        "--CREATE_INDEX=true",
+        "--FEMALE_CHROMS=<absent>",
+        "--INPUT=/work/fixtures/trio.vcf",
+        "--MALE_CHROMS=<absent>",
+        "--MIN_DP=0",
+        "--MIN_GQ=30",
+        "--MIN_HET_FRACTION=0.3",
+        "--PSEUDO_AUTOSOMAL_REGIONS=<absent>",
+        "--SKIP_CHROMS=<absent>",
+        "--TAB_MODE=true",
+        "--THREAD_COUNT=1",
+        "--TRIOS=/work/fixtures/trio.ped",
+        "--VALIDATION_STRINGENCY=SILENT",
+        "--VCF_DIR=<absent>"
+      ]
+    }
+  ]
+}

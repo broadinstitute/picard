@@ -1,0 +1,613 @@
+{
+  "tools": {
+    "AccumulateQualityYieldMetrics": {
+      "footprint": 391,
+      "footprint_parts": [
+        "CollectQualityYieldMetrics(314)"
+      ],
+      "lines": 77,
+      "machinery_from": [
+        "CollectQualityYieldMetrics:mergeable_base+single_pass"
+      ],
+      "path": "picard/src/main/java/picard/util/AccumulateQualityYieldMetrics.java",
+      "signals": [
+        "mergeable_base",
+        "single_pass"
+      ]
+    },
+    "AccumulateVariantCallingMetrics": {
+      "footprint": 482,
+      "footprint_parts": [
+        "CollectVariantCallingMetrics(346)"
+      ],
+      "lines": 136,
+      "machinery_from": [
+        "CollectVariantCallingMetrics:mergeable_base+needs_intervals"
+      ],
+      "path": "picard/src/main/java/picard/vcf/AccumulateVariantCallingMetrics.java",
+      "signals": [
+        "mergeable_base",
+        "needs_intervals"
+      ]
+    },
+    "CalculateFingerprintMetrics": {
+      "footprint": 362,
+      "footprint_parts": [
+        "FingerprintMetrics(122)"
+      ],
+      "lines": 240,
+      "machinery_from": [],
+      "path": "picard/src/main/java/picard/fingerprint/CalculateFingerprintMetrics.java",
+      "signals": []
+    },
+    "CheckFingerprint": {
+      "footprint": 589,
+      "footprint_parts": [
+        "FingerprintingDetailMetrics(73)",
+        "FingerprintingSummaryMetrics(82)"
+      ],
+      "lines": 434,
+      "machinery_from": [],
+      "path": "picard/src/main/java/picard/fingerprint/CheckFingerprint.java",
+      "signals": [
+        "needs_reference"
+      ]
+    },
+    "ClusterCrosscheckMetrics": {
+      "footprint": 188,
+      "footprint_parts": [],
+      "lines": 188,
+      "machinery_from": [],
+      "path": "picard/src/main/java/picard/fingerprint/ClusterCrosscheckMetrics.java",
+      "signals": []
+    },
+    "CollectAlignmentSummaryMetrics": {
+      "footprint": 978,
+      "footprint_parts": [
+        "AlignmentSummaryMetrics(233)",
+        "AlignmentSummaryMetricsCollector(500)"
+      ],
+      "lines": 245,
+      "machinery_from": [
+        "AlignmentSummaryMetricsCollector:multi_level"
+      ],
+      "path": "picard/src/main/java/picard/analysis/CollectAlignmentSummaryMetrics.java",
+      "signals": [
+        "histogram",
+        "multi_level",
+        "needs_r",
+        "needs_reference",
+        "single_pass"
+      ]
+    },
+    "CollectArraysVariantCallingMetrics": {
+      "footprint": 497,
+      "footprint_parts": [],
+      "lines": 497,
+      "machinery_from": [],
+      "path": "picard/src/main/java/picard/arrays/CollectArraysVariantCallingMetrics.java",
+      "signals": [
+        "mergeable_base"
+      ]
+    },
+    "CollectBaseDistributionByCycle": {
+      "footprint": 291,
+      "footprint_parts": [
+        "BaseDistributionByCycleMetrics(40)"
+      ],
+      "lines": 251,
+      "machinery_from": [],
+      "path": "picard/src/main/java/picard/analysis/CollectBaseDistributionByCycle.java",
+      "signals": [
+        "needs_r",
+        "single_pass"
+      ]
+    },
+    "CollectDuplicateMetrics": {
+      "footprint": 381,
+      "footprint_parts": [
+        "DuplicationMetrics(276)"
+      ],
+      "lines": 105,
+      "machinery_from": [
+        "DuplicationMetrics:histogram+mergeable_base"
+      ],
+      "path": "picard/src/main/java/picard/sam/markduplicates/CollectDuplicateMetrics.java",
+      "signals": [
+        "histogram",
+        "mergeable_base",
+        "single_pass"
+      ]
+    },
+    "CollectGcBiasMetrics": {
+      "footprint": 827,
+      "footprint_parts": [
+        "GcBiasDetailMetrics(69)",
+        "GcBiasMetrics(43)",
+        "GcBiasMetricsCollector(412)",
+        "GcBiasSummaryMetrics(84)"
+      ],
+      "lines": 219,
+      "machinery_from": [
+        "GcBiasMetricsCollector:multi_level"
+      ],
+      "path": "picard/src/main/java/picard/analysis/CollectGcBiasMetrics.java",
+      "signals": [
+        "multi_level",
+        "needs_r",
+        "needs_reference",
+        "single_pass"
+      ]
+    },
+    "CollectHiSeqXPfFailMetrics": {
+      "footprint": 566,
+      "footprint_parts": [],
+      "lines": 566,
+      "machinery_from": [],
+      "path": "picard/src/main/java/picard/illumina/quality/CollectHiSeqXPfFailMetrics.java",
+      "signals": []
+    },
+    "CollectIlluminaBasecallingMetrics": {
+      "footprint": 408,
+      "footprint_parts": [
+        "IlluminaBasecallingMetrics(87)"
+      ],
+      "lines": 321,
+      "machinery_from": [],
+      "path": "picard/src/main/java/picard/illumina/CollectIlluminaBasecallingMetrics.java",
+      "signals": [
+        "histogram"
+      ]
+    },
+    "CollectIlluminaLaneMetrics": {
+      "footprint": 334,
+      "footprint_parts": [
+        "IlluminaLaneMetrics(27)",
+        "IlluminaPhasingMetrics(75)"
+      ],
+      "lines": 232,
+      "machinery_from": [],
+      "path": "picard/src/main/java/picard/illumina/CollectIlluminaLaneMetrics.java",
+      "signals": []
+    },
+    "CollectIndependentReplicateMetrics": {
+      "footprint": 613,
+      "footprint_parts": [],
+      "lines": 613,
+      "machinery_from": [],
+      "path": "picard/src/main/java/picard/analysis/replicates/CollectIndependentReplicateMetrics.java",
+      "signals": [
+        "histogram",
+        "needs_reference"
+      ]
+    },
+    "CollectInsertSizeMetrics": {
+      "footprint": 526,
+      "footprint_parts": [
+        "InsertSizeMetrics(102)",
+        "InsertSizeMetricsCollector(233)"
+      ],
+      "lines": 191,
+      "machinery_from": [
+        "InsertSizeMetricsCollector:histogram+multi_level"
+      ],
+      "path": "picard/src/main/java/picard/analysis/CollectInsertSizeMetrics.java",
+      "signals": [
+        "histogram",
+        "multi_level",
+        "needs_r",
+        "single_pass"
+      ]
+    },
+    "CollectJumpingLibraryMetrics": {
+      "footprint": 668,
+      "footprint_parts": [
+        "DuplicationMetrics(276)",
+        "JumpingLibraryMetrics(128)"
+      ],
+      "lines": 264,
+      "machinery_from": [
+        "DuplicationMetrics:mergeable_base"
+      ],
+      "path": "picard/src/main/java/picard/analysis/CollectJumpingLibraryMetrics.java",
+      "signals": [
+        "histogram",
+        "mergeable_base",
+        "needs_reference"
+      ]
+    },
+    "CollectOxoGMetrics": {
+      "footprint": 510,
+      "footprint_parts": [],
+      "lines": 510,
+      "machinery_from": [],
+      "path": "picard/src/main/java/picard/analysis/CollectOxoGMetrics.java",
+      "signals": [
+        "needs_intervals",
+        "needs_reference"
+      ]
+    },
+    "CollectQualityYieldMetrics": {
+      "footprint": 314,
+      "footprint_parts": [],
+      "lines": 314,
+      "machinery_from": [],
+      "path": "picard/src/main/java/picard/analysis/CollectQualityYieldMetrics.java",
+      "signals": [
+        "mergeable_base",
+        "single_pass"
+      ]
+    },
+    "CollectQualityYieldMetricsFlow": {
+      "footprint": 390,
+      "footprint_parts": [],
+      "lines": 390,
+      "machinery_from": [],
+      "path": "picard/src/main/java/picard/analysis/CollectQualityYieldMetricsFlow.java",
+      "signals": [
+        "histogram",
+        "mergeable_base",
+        "single_pass"
+      ]
+    },
+    "CollectQualityYieldMetricsSNVQ": {
+      "footprint": 549,
+      "footprint_parts": [],
+      "lines": 549,
+      "machinery_from": [],
+      "path": "picard/src/main/java/picard/analysis/CollectQualityYieldMetricsSNVQ.java",
+      "signals": [
+        "histogram",
+        "mergeable_base",
+        "single_pass"
+      ]
+    },
+    "CollectRnaSeqMetrics": {
+      "footprint": 879,
+      "footprint_parts": [
+        "RnaSeqMetrics(148)",
+        "RnaSeqMetricsCollector(516)"
+      ],
+      "lines": 215,
+      "machinery_from": [
+        "RnaSeqMetricsCollector:multi_level"
+      ],
+      "path": "picard/src/main/java/picard/analysis/CollectRnaSeqMetrics.java",
+      "signals": [
+        "histogram",
+        "multi_level",
+        "needs_intervals",
+        "needs_r",
+        "single_pass"
+      ]
+    },
+    "CollectRrbsMetrics": {
+      "footprint": 1051,
+      "footprint_parts": [
+        "MultiLevelCollector(341)",
+        "RrbsCpgDetailMetrics(47)",
+        "RrbsMetrics(59)",
+        "RrbsMetricsCollector(311)",
+        "RrbsSummaryMetrics(62)"
+      ],
+      "lines": 231,
+      "machinery_from": [
+        "RrbsMetricsCollector:histogram"
+      ],
+      "path": "picard/src/main/java/picard/analysis/CollectRrbsMetrics.java",
+      "signals": [
+        "histogram",
+        "multi_level",
+        "needs_r",
+        "needs_reference"
+      ]
+    },
+    "CollectSamErrorMetrics": {
+      "footprint": 823,
+      "footprint_parts": [],
+      "lines": 823,
+      "machinery_from": [],
+      "path": "picard/src/main/java/picard/sam/SamErrorMetric/CollectSamErrorMetrics.java",
+      "signals": [
+        "needs_intervals",
+        "needs_reference"
+      ]
+    },
+    "CollectSequencingArtifactMetrics": {
+      "footprint": 725,
+      "footprint_parts": [
+        "ErrorSummaryMetrics(39)",
+        "SequencingArtifactMetrics(305)"
+      ],
+      "lines": 381,
+      "machinery_from": [
+        "ErrorSummaryMetrics:mergeable_base"
+      ],
+      "path": "picard/src/main/java/picard/analysis/artifacts/CollectSequencingArtifactMetrics.java",
+      "signals": [
+        "mergeable_base",
+        "needs_intervals",
+        "single_pass"
+      ]
+    },
+    "CollectUmiPrevalenceMetrics": {
+      "footprint": 212,
+      "footprint_parts": [],
+      "lines": 212,
+      "machinery_from": [],
+      "path": "picard/src/main/java/picard/analysis/CollectUmiPrevalenceMetrics.java",
+      "signals": [
+        "histogram",
+        "needs_reference"
+      ]
+    },
+    "CollectVariantCallingMetrics": {
+      "footprint": 346,
+      "footprint_parts": [],
+      "lines": 346,
+      "machinery_from": [],
+      "path": "picard/src/main/java/picard/vcf/CollectVariantCallingMetrics.java",
+      "signals": [
+        "mergeable_base",
+        "needs_intervals"
+      ]
+    },
+    "CollectWgsMetrics": {
+      "footprint": 1259,
+      "footprint_parts": [
+        "AbstractWgsMetricsCollector(221)",
+        "FastWgsMetricsCollector(195)",
+        "TheoreticalSensitivityMetrics(52)",
+        "WgsMetrics(343)"
+      ],
+      "lines": 448,
+      "machinery_from": [
+        "WgsMetrics:mergeable_base"
+      ],
+      "path": "picard/src/main/java/picard/analysis/CollectWgsMetrics.java",
+      "signals": [
+        "histogram",
+        "mergeable_base",
+        "needs_intervals",
+        "needs_reference"
+      ]
+    },
+    "CollectWgsMetricsWithNonZeroCoverage": {
+      "footprint": 1057,
+      "footprint_parts": [
+        "CollectWgsMetrics(448)",
+        "WgsMetrics(343)"
+      ],
+      "lines": 266,
+      "machinery_from": [
+        "CollectWgsMetrics:needs_reference",
+        "WgsMetrics:mergeable_base"
+      ],
+      "path": "picard/src/main/java/picard/analysis/CollectWgsMetricsWithNonZeroCoverage.java",
+      "signals": [
+        "histogram",
+        "mergeable_base",
+        "needs_intervals",
+        "needs_r",
+        "needs_reference"
+      ]
+    },
+    "CompareMetrics": {
+      "footprint": 437,
+      "footprint_parts": [],
+      "lines": 437,
+      "machinery_from": [],
+      "path": "picard/src/main/java/picard/analysis/CompareMetrics.java",
+      "signals": []
+    },
+    "ConvertSequencingArtifactToOxoG": {
+      "footprint": 1438,
+      "footprint_parts": [
+        "CollectOxoGMetrics(510)",
+        "CollectSequencingArtifactMetrics(381)",
+        "SequencingArtifactMetrics(305)"
+      ],
+      "lines": 242,
+      "machinery_from": [
+        "CollectOxoGMetrics:needs_intervals",
+        "CollectSequencingArtifactMetrics:single_pass"
+      ],
+      "path": "picard/src/main/java/picard/analysis/artifacts/ConvertSequencingArtifactToOxoG.java",
+      "signals": [
+        "needs_intervals",
+        "needs_reference",
+        "single_pass"
+      ]
+    },
+    "CreateBafRegressMetricsFile": {
+      "footprint": 171,
+      "footprint_parts": [
+        "BafRegressMetrics(57)"
+      ],
+      "lines": 114,
+      "machinery_from": [],
+      "path": "picard/src/main/java/picard/arrays/CreateBafRegressMetricsFile.java",
+      "signals": []
+    },
+    "CreateVerifyIDIntensityContaminationMetricsFile": {
+      "footprint": 138,
+      "footprint_parts": [
+        "VerifyIDIntensityContaminationMetrics(20)"
+      ],
+      "lines": 118,
+      "machinery_from": [],
+      "path": "picard/src/main/java/picard/arrays/CreateVerifyIDIntensityContaminationMetricsFile.java",
+      "signals": []
+    },
+    "CrosscheckFingerprints": {
+      "footprint": 1262,
+      "footprint_parts": [
+        "ClusterCrosscheckMetrics(188)"
+      ],
+      "lines": 1074,
+      "machinery_from": [],
+      "path": "picard/src/main/java/picard/fingerprint/CrosscheckFingerprints.java",
+      "signals": [
+        "needs_reference"
+      ]
+    },
+    "DownsampleSam": {
+      "footprint": 643,
+      "footprint_parts": [
+        "CollectQualityYieldMetrics(314)"
+      ],
+      "lines": 329,
+      "machinery_from": [
+        "CollectQualityYieldMetrics:mergeable_base+single_pass"
+      ],
+      "path": "picard/src/main/java/picard/sam/DownsampleSam.java",
+      "signals": [
+        "mergeable_base",
+        "needs_reference",
+        "single_pass"
+      ]
+    },
+    "EstimateLibraryComplexity": {
+      "footprint": 952,
+      "footprint_parts": [
+        "DuplicationMetrics(276)"
+      ],
+      "lines": 676,
+      "machinery_from": [
+        "DuplicationMetrics:mergeable_base"
+      ],
+      "path": "picard/src/main/java/picard/sam/markduplicates/EstimateLibraryComplexity.java",
+      "signals": [
+        "histogram",
+        "mergeable_base",
+        "needs_reference"
+      ]
+    },
+    "FindMendelianViolations": {
+      "footprint": 441,
+      "footprint_parts": [
+        "MendelianViolationMetrics(89)"
+      ],
+      "lines": 352,
+      "machinery_from": [
+        "MendelianViolationMetrics:mergeable_base"
+      ],
+      "path": "picard/src/main/java/picard/vcf/MendelianViolations/FindMendelianViolations.java",
+      "signals": [
+        "mergeable_base",
+        "needs_intervals"
+      ]
+    },
+    "GenotypeConcordance": {
+      "footprint": 1240,
+      "footprint_parts": [
+        "GenotypeConcordanceContingencyMetrics(64)",
+        "GenotypeConcordanceDetailMetrics(43)",
+        "GenotypeConcordanceSummaryMetrics(93)"
+      ],
+      "lines": 1040,
+      "machinery_from": [],
+      "path": "picard/src/main/java/picard/vcf/GenotypeConcordance.java",
+      "signals": [
+        "needs_intervals"
+      ]
+    },
+    "MarkDuplicates": {
+      "footprint": 1323,
+      "footprint_parts": [
+        "DuplicationMetrics(276)"
+      ],
+      "lines": 1047,
+      "machinery_from": [
+        "DuplicationMetrics:histogram+mergeable_base"
+      ],
+      "path": "picard/src/main/java/picard/sam/markduplicates/MarkDuplicates.java",
+      "signals": [
+        "histogram",
+        "mergeable_base",
+        "needs_reference"
+      ]
+    },
+    "MarkDuplicatesWithMateCigar": {
+      "footprint": 428,
+      "footprint_parts": [
+        "CollectInsertSizeMetrics(191)"
+      ],
+      "lines": 237,
+      "machinery_from": [
+        "CollectInsertSizeMetrics:needs_r+single_pass"
+      ],
+      "path": "picard/src/main/java/picard/sam/markduplicates/MarkDuplicatesWithMateCigar.java",
+      "signals": [
+        "histogram",
+        "needs_r",
+        "needs_reference",
+        "single_pass"
+      ]
+    },
+    "MarkIlluminaAdapters": {
+      "footprint": 257,
+      "footprint_parts": [],
+      "lines": 257,
+      "machinery_from": [],
+      "path": "picard/src/main/java/picard/illumina/MarkIlluminaAdapters.java",
+      "signals": [
+        "histogram",
+        "needs_reference"
+      ]
+    },
+    "MeanQualityByCycle": {
+      "footprint": 154,
+      "footprint_parts": [],
+      "lines": 154,
+      "machinery_from": [],
+      "path": "picard/src/main/java/picard/analysis/MeanQualityByCycle.java",
+      "signals": [
+        "needs_r",
+        "single_pass"
+      ]
+    },
+    "QualityScoreDistribution": {
+      "footprint": 176,
+      "footprint_parts": [],
+      "lines": 176,
+      "machinery_from": [],
+      "path": "picard/src/main/java/picard/analysis/QualityScoreDistribution.java",
+      "signals": [
+        "histogram",
+        "needs_r",
+        "single_pass"
+      ]
+    },
+    "SimpleMarkDuplicatesWithMateCigar": {
+      "footprint": 512,
+      "footprint_parts": [
+        "DuplicationMetrics(276)"
+      ],
+      "lines": 236,
+      "machinery_from": [
+        "DuplicationMetrics:histogram+mergeable_base"
+      ],
+      "path": "picard/src/main/java/picard/sam/markduplicates/SimpleMarkDuplicatesWithMateCigar.java",
+      "signals": [
+        "histogram",
+        "mergeable_base",
+        "needs_reference"
+      ]
+    },
+    "UmiAwareMarkDuplicatesWithMateCigar": {
+      "footprint": 314,
+      "footprint_parts": [
+        "UmiMetrics(156)"
+      ],
+      "lines": 158,
+      "machinery_from": [
+        "UmiMetrics:histogram"
+      ],
+      "path": "picard/src/main/java/picard/sam/markduplicates/UmiAwareMarkDuplicatesWithMateCigar.java",
+      "signals": [
+        "histogram"
+      ]
+    }
+  }
+}

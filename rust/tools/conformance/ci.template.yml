@@ -1,0 +1,515 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# A new push to a PR cancels its older run. On main a running run finishes, and only the newest queued one waits.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  guard:
+    name: Repository invariants
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: LICENSE and README state the same licence
+        # picard-rs is MIT because Picard is MIT. gatk-rs is Apache 2.0. Getting these crossed
+        # is easy and consequential, so it is checked rather than remembered.
+        run: |
+          grep -q "MIT License" LICENSE || { echo "LICENSE is not MIT"; exit 1; }
+          grep -q "MIT, matching Picard" README.md || { echo "README licence claim changed"; exit 1; }
+          grep -qi "not the official Picard" README.md || { echo "attribution notice missing"; exit 1; }
+          echo "licence and attribution consistent"
+
+      - name: Goldens live in exactly one place
+        # They were committed twice, under tools/metrics-conformance/ and under the crate's
+        # tests/data/, with nothing keeping the two in sync. A corpus that exists twice is a
+        # corpus that can disagree with itself, and the CI comparison would have kept passing
+        # against the stale copy.
+        run: |
+          strays=$(ls tools/metrics-conformance/*.txt.gz 2>/dev/null || true)
+          if [ -n "$strays" ]; then
+            echo "goldens duplicated outside crates/picard-analysis/tests/data:"
+            echo "$strays"
+            exit 1
+          fi
+          echo "one copy of each golden"
+
+      - name: The workflow matches the conformance manifest
+        # The oracle jobs are generated from tools/conformance/manifest.json. Editing the YAML by
+        # hand is how the old file grew to 1556 lines of drifted copies of one comparator, so a
+        # hand edit fails here instead of surviving unnoticed.
+        run: python3 tools/conformance/generate_ci.py --check
+
+      - name: A file already explained does not lose its explanations
+        # docs/COMMENTING.md. The guard is a ratchet, not a floor for the whole tree: it fails only
+        # when a file on tools/audit/commented.txt drops below the density it was recorded at, so
+        # the remaining files are a measured list rather than a feeling.
+        run: |
+          python3 tools/audit/comment_density.py --check
+          python3 tools/audit/comment_density.py --self-test
+
+      - name: No merge conflict survived into a tracked file
+        # A conflicted `tools/coverage/fixtures.json` was committed and merged: nothing parses that
+        # file in CI -- the arrays are generated from it beforehand and committed -- so the markers
+        # rode all the way to main. Two lines here would have caught it.
+        run: |
+          if git grep -Iln -e '^<<<<<<< ' -e '^>>>>>>> ' -- . ':!*.md' ; then
+            echo "a conflict marker is committed above"
+            exit 1
+          fi
+          python3 -c "import json; json.load(open('tools/coverage/fixtures.json'))"
+          python3 -c "import json; json.load(open('tools/conformance/manifest.json'))"
+          echo "no conflict markers, and the two JSON files parse"
+
+      - name: Every committed golden belongs to a declared suite
+        # A golden that no suite regenerates is a golden nothing checks: it can only ever be
+        # compared against itself. Thirteen of them were in exactly that state before the manifest
+        # existed (docs/decisions/0008), so the condition is now an invariant rather than a habit.
+        run: python3 tools/conformance/audit_goldens.py
+
+      - name: The option table is the one the header-lines golden records
+        # `tool_options.rs` is generated from the golden's decl rows, and the command line every
+        # metrics file and @PG carries is built from it, so an edit by hand or a re-frozen golden
+        # left ungenerated would change those lines with nothing else failing first.
+        run: python3 tools/headerlines-conformance/generate.py --check
+
+  determinism:
+    name: "Determinism: same input, different environment"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: nasm, which gkl-igzip needs to build
+        # The htsjdk-bgzf `gkl-igzip` feature assembles ISA-L, so every job that compiles the
+        # workspace needs an assembler; see the deflater job for why the feature stays on.
+        run: |
+          sudo apt-get update -qq || echo "apt refresh incomplete; the install below is the gate"
+          sudo apt-get install -y -qq nasm
+          nasm -v
+
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.98.0"
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Build the pinned oracle image
+        run: docker build --platform linux/amd64 -t picard-rs-oracle:3.5.0 tools/oracle
+
+      - run: cargo build --release --bin CollectAlignmentSummaryMetrics --bin AddOATag
+
+      - name: Build the fixture corpus
+        run: |
+          mkdir -p target/fixtures
+          docker run --rm --platform linux/amd64 -v "$PWD/tools/coverage":/harness:ro \
+            -v "$PWD/target/fixtures":/out -w /work picard-rs-oracle:3.5.0 \
+            'cp /harness/*.java . && javac -cp "$ORACLE_CP" -d . *.java \
+             && java -Dsamjdk.try_use_intel_deflater=false -Dsamjdk.use_libdeflate=false -cp ".:$ORACLE_CP" MakeFixtures /out'
+
+      - name: The same input twice, under three environments, is the same bytes
+        # A byte-identity claim that only holds in one environment is not a byte-identity claim.
+        # LC_ALL is the interesting one: htsjdk-rs decision 0011 established that metrics number
+        # formatting is locale-dependent in the reference, and the oracle pins en_US for that
+        # reason. The port must not have acquired the same dependency, so it is run under fr_FR,
+        # where a locale-sensitive formatter would write "0,333333".
+        run: |
+          set -eux
+          B=target/release/CollectAlignmentSummaryMetrics
+          F=target/fixtures
+          $B I=$F/small.bam O=/tmp/run1.txt R=$F/ref.fasta
+          $B I=$F/small.bam O=/tmp/run2.txt R=$F/ref.fasta
+          TMPDIR=/tmp/other-tmp LC_ALL=fr_FR.UTF-8 $B I=$F/small.bam O=/tmp/run3.txt R=$F/ref.fasta
+          mkdir -p /tmp/other-tmp
+          JAVA_TOOL_OPTIONS=-Xmx256m $B I=$F/small.bam O=/tmp/run4.txt R=$F/ref.fasta
+          for f in /tmp/run2.txt /tmp/run3.txt /tmp/run4.txt; do
+            diff <(grep -v '^# ' /tmp/run1.txt) <(grep -v '^# ' $f) \
+              || { echo "the port is not deterministic across environments: $f"; exit 1; }
+          done
+          echo "four runs, three environments, identical"
+
+  deflater:
+    name: "COMPRESSION_LEVEL and USE_JDK_DEFLATER: the BAM Picard writes"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: nasm, which is what makes GKL's igzip exact rather than merely valid
+        # GKL routes levels 0 to 2 through ISA-L igzip. Without an assembler ISA-L falls back to
+        # its readable C, which is valid deflate but not GKL's, and `gkl-deflate` refuses those
+        # levels rather than guess. The refresh may fail on a third-party apt source; the install
+        # is the gate.
+        run: |
+          sudo apt-get update -qq || echo "apt refresh incomplete; the install below is the gate"
+          sudo apt-get install -y -qq nasm
+          nasm -v
+
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.98.0"
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Build the pinned oracle image
+        run: docker build --platform linux/amd64 -t picard-rs-oracle:3.5.0 tools/oracle
+
+      - run: cargo build --release --bin SortSam --bin AddCommentsToBam --bin GatherBamFiles
+
+      - name: Build the fixture corpus
+        run: |
+          mkdir -p target/fixtures
+          docker run --rm --platform linux/amd64 -v "$PWD/tools/coverage":/harness:ro \
+            -v "$PWD/target/fixtures":/out -w /work picard-rs-oracle:3.5.0 \
+            'cp /harness/*.java . && javac -cp "$ORACLE_CP" -d . *.java \
+             && java -Dsamjdk.try_use_intel_deflater=false -Dsamjdk.use_libdeflate=false -cp ".:$ORACLE_CP" MakeFixtures /out'
+
+      - name: The same command line writes the same BAM, at every level and with either deflater
+        # Picard's CommandLineProgram installs Intel's GKL unless USE_JDK_DEFLATER=true, and sets
+        # every BGZF writer's level from COMPRESSION_LEVEL. With USE_JDK_DEFLATER htsjdk 5 picks
+        # libdeflate. The whole file is compared, framing included, so this is the deflater and the
+        # level and nothing else. SortSam writes through the BAM writer, AddCommentsToBam through
+        # the block-copy reheader and GatherBamFiles through the gather, which re-compress only the
+        # blocks they rewrite. Both sides run from the same directory layout, so a row's arguments
+        # are the same words on each; AddCommentsToBam refuses an input it cannot write, so it is
+        # given a copy.
+        #
+        # The port's BAM writer deflates with libdeflate whatever USE_JDK_DEFLATER says: what it
+        # reproduces of a BAM is what the file inflates to, not Picard's compressed bytes. The rows
+        # where Picard's BAM writer deflates with GKL are therefore compared inflated.
+        run: |
+          set -eu
+          mkdir -p target/deflater
+          cp target/fixtures/small.bam target/deflater/comments_in.bam
+          F=fixtures
+          inflated=" sort sort_l1 sort_l2 sort_l3 sort_l9 "
+          rows=(
+            "sort|SortSam|I=$F/queryname.bam SORT_ORDER=coordinate"
+            "sort_l0|SortSam|I=$F/queryname.bam SORT_ORDER=coordinate COMPRESSION_LEVEL=0"
+            "sort_l1|SortSam|I=$F/queryname.bam SORT_ORDER=coordinate COMPRESSION_LEVEL=1"
+            "sort_l2|SortSam|I=$F/queryname.bam SORT_ORDER=coordinate COMPRESSION_LEVEL=2"
+            "sort_l3|SortSam|I=$F/queryname.bam SORT_ORDER=coordinate COMPRESSION_LEVEL=3"
+            "sort_l9|SortSam|I=$F/queryname.bam SORT_ORDER=coordinate COMPRESSION_LEVEL=9"
+            "sort_jdk|SortSam|I=$F/queryname.bam SORT_ORDER=coordinate USE_JDK_DEFLATER=true"
+            "sort_jdk1|SortSam|I=$F/queryname.bam SORT_ORDER=coordinate USE_JDK_DEFLATER=true COMPRESSION_LEVEL=1"
+            "sort_jdk9|SortSam|I=$F/queryname.bam SORT_ORDER=coordinate USE_JDK_DEFLATER=true COMPRESSION_LEVEL=9"
+            "comments|AddCommentsToBam|I=deflater/comments_in.bam C=one C=two"
+            "comments_jdk|AddCommentsToBam|I=deflater/comments_in.bam C=one USE_JDK_DEFLATER=true COMPRESSION_LEVEL=2"
+            "gather|GatherBamFiles|I=$F/small.bam I=$F/small.bam"
+            "gather_jdk|GatherBamFiles|I=$F/small.bam I=$F/small.bam USE_JDK_DEFLATER=true COMPRESSION_LEVEL=7"
+          )
+          script="cd /work"
+          for row in "${rows[@]}"; do
+            IFS="|" read -r name tool args <<< "$row"
+            script+=" && java -jar \$PICARD_JAR $tool $args O=deflater/picard_$name.bam >/dev/null 2>&1"
+            (cd target && "release/$tool" $args O=deflater/port_$name.bam) \
+              || echo "the port refused $name"
+          done
+          docker run --rm --platform linux/amd64 -v "$PWD/target/fixtures":/work/fixtures:ro \
+            -v "$PWD/target/deflater":/work/deflater picard-rs-oracle:3.5.0 "$script"
+          failed=0
+          for row in "${rows[@]}"; do
+            name="${row%%|*}"
+            test -s "target/deflater/picard_$name.bam" || { echo "Picard wrote nothing for $name"; failed=1; continue; }
+            test -s "target/deflater/port_$name.bam" || { echo "the port wrote nothing for $name"; failed=1; continue; }
+            if [[ "$inflated" == *" $name "* ]]; then
+              how="identical once inflated"
+              cmp -s <(gzip -dc "target/deflater/picard_$name.bam") <(gzip -dc "target/deflater/port_$name.bam") || how=
+            else
+              how="identical"
+              cmp -s "target/deflater/picard_$name.bam" "target/deflater/port_$name.bam" || how=
+            fi
+            if [ -n "$how" ]; then echo "$name: $how"; else echo "$name: DIFFERS"; failed=1; fi
+          done
+          # The inflated comparison has to be able to fail: the unsorted input is not the sorted output.
+          if cmp -s <(gzip -dc target/fixtures/queryname.bam) <(gzip -dc target/deflater/port_sort.bam); then
+            echo "the inflated comparison cannot tell two BAMs apart"; failed=1
+          fi
+          exit $failed
+
+  fuzz:
+    name: "Differential fuzzing, seeded from the covering arrays (shard ${{ matrix.shard }}/8)"
+    # The arrays cover pairs of argument values; this measures which of Picard's branches those
+    # pairs reach, mutates one argument at a time to reach more, and replays every case it keeps
+    # against the port. The number goes to tools/fuzz/measured.json, frozen from these jobs'
+    # artefacts (`run_fuzz.py --merge`) like every other measurement; a divergence is evidence for
+    # a finding, not a red build, so a shard fails only when it cannot fuzz anything at all.
+    needs: oracle-image
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/cache/restore@v4
+        with:
+          path: /tmp/oracle-image.tar
+          key: picard-rs-oracle-${{ hashFiles('tools/oracle/**') }}
+
+      - name: Load the oracle image
+        # The Actions cache is capped and evicts: an image stored at the start of a run can be gone
+        # by the time a shard that waited hours for a runner asks for it. Rebuild it then.
+        run: |
+          if [ -f /tmp/oracle-image.tar ]; then
+            docker load -i /tmp/oracle-image.tar
+          else
+            docker build --platform linux/amd64 -t picard-rs-oracle:3.5.0 tools/oracle
+          fi
+
+      - name: nasm, which gkl-igzip needs to build
+        # The htsjdk-bgzf `gkl-igzip` feature assembles ISA-L, so every job that compiles the
+        # workspace needs an assembler; see the deflater job for why the feature stays on.
+        run: |
+          sudo apt-get update -qq || echo "apt refresh incomplete; the install below is the gate"
+          sudo apt-get install -y -qq nasm
+          nasm -v
+
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.98.0"
+
+      - uses: Swatinem/rust-cache@v2
+
+      - run: cargo build --release --bins
+
+      - name: Fuzz the reference and replay against the port
+        run: python3 tools/fuzz/run_fuzz.py --shard ${{ matrix.shard }}/8 --iterations 30 --port-dir target/release
+
+      - name: Publish the findings
+        # Findings are evidence, not goldens: they say what the reference did and where the port
+        # differs. They are published rather than committed (decision 0008); `measured.json` is
+        # what gets committed, merged from all eight.
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fuzz-findings-${{ matrix.shard }}
+          path: tools/fuzz/findings/
+          if-no-files-found: ignore
+
+# {{COVERAGE_JOB}}
+
+  test:
+    name: Test on real x86-64
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: nasm, which gkl-igzip needs to build
+        # The htsjdk-bgzf `gkl-igzip` feature assembles ISA-L, so every job that compiles the
+        # workspace needs an assembler; see the deflater job for why the feature stays on.
+        run: |
+          sudo apt-get update -qq || echo "apt refresh incomplete; the install below is the gate"
+          sudo apt-get install -y -qq nasm
+          nasm -v
+
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          # Pinned; must match rust-toolchain.toml.
+          toolchain: "1.98.0"
+          components: rustfmt, clippy
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Every ported symbol comes from a licence-compatible source
+        # htsjdk-rs decision 0014: a transcription of GPL2-only HotSpot source was published in
+        # an MIT crate and found eleven commits later by reading module headers. The same guard
+        # runs here before picard-rs ports a symbol whose source is not obviously in the pinned
+        # clones.
+        run: python3 tools/audit/provenance.py crates
+
+      - run: cargo fmt --all -- --check
+      - run: cargo clippy --workspace --all-targets -- -D warnings
+      - run: cargo test --workspace --release
+
+      - name: htsjdk-rs is pinned by revision, not by branch
+        # Picard's build.gradle pins htsjdkVersion. A floating dependency would let the I/O
+        # layer change under a byte-identity claim without anything failing.
+        run: |
+          if grep -E 'htsjdk-[a-z]+ = \{ git' Cargo.toml | grep -qv 'rev = "'; then
+            echo "an htsjdk-rs dependency is not pinned to a revision"
+            exit 1
+          fi
+          grep -c 'rev = "' Cargo.toml
+
+# {{ORACLE_JOBS}}
+
+  benchmark:
+    name: "Throughput against Picard, on real x86-64"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: nasm, which gkl-igzip needs to build
+        # The htsjdk-bgzf `gkl-igzip` feature assembles ISA-L, so every job that compiles the
+        # workspace needs an assembler; see the deflater job for why the feature stays on.
+        run: |
+          sudo apt-get update -qq || echo "apt refresh incomplete; the install below is the gate"
+          sudo apt-get install -y -qq nasm
+          nasm -v
+
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.98.0"
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Build the pinned oracle image
+        run: docker build -t picard-rs-oracle:3.5.0 tools/oracle
+
+      - name: Generate the benchmark corpus
+        run: |
+          mkdir -p target/benchmark
+          docker run --rm -v "$PWD/tools/benchmark":/harness:ro \
+            -v "$PWD/target/benchmark":/out -w /work picard-rs-oracle:3.5.0 \
+            'cp /harness/MakeBenchmarkBam.java . && javac -cp $PICARD_JAR -d . MakeBenchmarkBam.java \
+             && java -cp .:$PICARD_JAR MakeBenchmarkBam 2000000 /out/bench'
+          ls -la target/benchmark/bench.bam
+
+      - name: Build the port
+        run: cargo build --release --bin CollectAlignmentSummaryMetrics --bin AddOATag --bin SortSam
+
+      - name: Time both, on the same hardware, neither emulated
+        # The runner is real x86-64, so this is the authoritative figure; the numbers in
+        # decision 0004 come from an emulated container and say so.
+        run: |
+          cp target/release/CollectAlignmentSummaryMetrics target/benchmark/
+          cat > target/benchmark/bench.sh <<'INNER'
+          cd /out
+          TIMEFORMAT='%3R'
+          echo "jvm_startup_floor_s"
+          for i in 1 2; do { time java -jar $PICARD_JAR CollectAlignmentSummaryMetrics --version >/dev/null 2>&1 ; } 2>&1; done
+          echo "picard_gkl_default_s"
+          for i in 1 2 3; do { time java -jar $PICARD_JAR CollectAlignmentSummaryMetrics I=bench.bam O=/out/picard.txt R=bench.fasta >/dev/null 2>&1 ; } 2>&1; done
+          echo "rust_s"
+          for i in 1 2 3; do { time /out/CollectAlignmentSummaryMetrics I=bench.bam O=/out/rust.txt R=bench.fasta >/dev/null 2>&1 ; } 2>&1; done
+          echo "rust_phases"
+          PICARD_RS_TIMING=1 /out/CollectAlignmentSummaryMetrics I=bench.bam O=/out/rust.txt R=bench.fasta
+          INNER
+          docker run --rm -v "$PWD/target/benchmark":/out -w /out picard-rs-oracle:3.5.0 'bash /out/bench.sh'
+
+      - name: The fast output is also the identical output
+        # A throughput number for output that does not match is worthless, so the two are
+        # asserted in the same job rather than in separate ones that could drift.
+        run: |
+          python3 - <<'PY'
+          import sys
+          def body(path):
+              return ''.join(l for l in open(path)
+                             if not l.startswith('# CollectAlignmentSummaryMetrics')
+                             and not l.startswith('# Started on:'))
+          picard = body('target/benchmark/picard.txt')
+          rust = body('target/benchmark/rust.txt')
+          print("byte-identical over 2,000,000 reads:", picard == rust)
+          if picard != rust:
+              for i, (a, b) in enumerate(zip(picard.split('\n'), rust.split('\n'))):
+                  if a != b:
+                      print(f"line {i}\n  picard: {a[:200]}\n  ours  : {b[:200]}")
+                      break
+              sys.exit(1)
+          PY
+
+      - name: "Multicore: time AddOATag, single thread vs all cores vs Picard"
+        # The metrics collector's fold is serial (float non-associativity, decision 0005). AddOATag
+        # is a pure per-record transform, so it fans across cores; this measures that. rust_1t pins
+        # RAYON_NUM_THREADS=1 to expose the single-thread floor, rust_nt leaves rayon on all cores,
+        # and the gap between them is the multicore win, isolated from the Rust-vs-JVM baseline.
+        run: |
+          cp target/release/AddOATag target/benchmark/
+          cat > target/benchmark/oabench.sh <<'INNER'
+          cd /out
+          TIMEFORMAT='%3R'
+          echo "picard_addoatag_s"
+          for i in 1 2 3; do { time java -jar $PICARD_JAR AddOATag I=bench.bam O=/out/picard_oa.sam VALIDATION_STRINGENCY=SILENT >/dev/null 2>&1 ; } 2>&1; done
+          echo "rust_1t_s"
+          for i in 1 2 3; do { time env RAYON_NUM_THREADS=1 /out/AddOATag I=bench.bam O=/out/rust_oa.sam >/dev/null 2>&1 ; } 2>&1; done
+          echo "rust_nt_s"
+          for i in 1 2 3; do { time /out/AddOATag I=bench.bam O=/out/rust_oa.sam >/dev/null 2>&1 ; } 2>&1; done
+          # The whole-program numbers above are I/O-bound; these phase lines isolate the transform
+          # itself, where the add_oa step is the only thing rayon parallelizes. Compare add_oa across
+          # the two: that ratio is the multicore speedup on the work, before decode/encode/write dilute
+          # it end to end.
+          echo "rust_1t_phases"
+          PICARD_RS_TIMING=1 RAYON_NUM_THREADS=1 /out/AddOATag I=bench.bam O=/out/rust_oa.sam
+          echo "rust_nt_phases"
+          PICARD_RS_TIMING=1 /out/AddOATag I=bench.bam O=/out/rust_oa.sam
+          INNER
+          docker run --rm -v "$PWD/target/benchmark":/out -w /out picard-rs-oracle:3.5.0 'bash /out/oabench.sh'
+
+      - name: The parallel AddOATag output is byte-identical to Picard
+        # AddOATag adds no @PG and no timestamp and preserves the coordinate order, so the whole SAM
+        # is compared raw over the 2,000,000-read benchmark.
+        run: |
+          python3 - <<'PY'
+          import sys
+          picard = open('target/benchmark/picard_oa.sam', 'rb').read()
+          rust = open('target/benchmark/rust_oa.sam', 'rb').read()
+          print("AddOATag byte-identical over 2,000,000 reads:", picard == rust)
+          if picard != rust:
+              pl, rl = picard.split(b'\n'), rust.split(b'\n')
+              for i, (a, b) in enumerate(zip(pl, rl)):
+                  if a != b:
+                      print(f"line {i}\n  picard: {a[:200]}\n  ours  : {b[:200]}")
+                      break
+              print(f"lines: picard={len(pl)} rust={len(rl)}")
+              sys.exit(1)
+          PY
+
+      - name: "Sort: time SortSam on a name-grouped BAM, single thread vs all cores vs Picard"
+        # An aligner hands over reads grouped by name, so the input is the benchmark BAM in
+        # Picard's queryname order, made outside the timing. Sorting it by coordinate reads,
+        # validates, sorts, spills (MAX_RECORDS_IN_RAM's default of 500,000 makes three runs) and
+        # deflates every record; rust_1t pins RAYON_NUM_THREADS=1, rust_nt leaves rayon on every
+        # core of the runner (decision 0014).
+        run: |
+          cp target/release/SortSam target/benchmark/
+          cat > target/benchmark/sortbench.sh <<'INNER'
+          cd /out
+          TIMEFORMAT='%3R'
+          java -jar $PICARD_JAR SortSam I=bench.bam O=/out/queryname.bam SORT_ORDER=queryname >/dev/null 2>&1
+          echo "cores $(nproc)"
+          echo "picard_sortsam_s"
+          for i in 1 2 3; do { time java -jar $PICARD_JAR SortSam I=queryname.bam O=/out/picard_sorted.bam SORT_ORDER=coordinate >/dev/null 2>&1 ; } 2>&1; done
+          echo "rust_sortsam_1t_s"
+          for i in 1 2 3; do { time env RAYON_NUM_THREADS=1 /out/SortSam I=queryname.bam O=/out/rust_sorted_1t.bam SORT_ORDER=coordinate >/dev/null 2>&1 ; } 2>&1; done
+          echo "rust_sortsam_nt_s"
+          for i in 1 2 3; do { time /out/SortSam I=queryname.bam O=/out/rust_sorted.bam SORT_ORDER=coordinate >/dev/null 2>&1 ; } 2>&1; done
+          INNER
+          docker run --rm -v "$PWD/target/benchmark":/out -w /out picard-rs-oracle:3.5.0 'bash /out/sortbench.sh'
+
+      - name: The SortSam output inflates to Picard's BAM, on one core and on all of them
+        # SortSam adds no @PG and no timestamp, so the whole inflated BAM is compared: the header,
+        # every record and the order of the records equal under the comparator. The deflated bytes
+        # are not: the port's BAM writer uses libdeflate where Picard uses Intel's GKL.
+        run: |
+          python3 - <<'PY'
+          import gzip, sys
+
+          def first_difference(a, b):
+              """The inflated offset where two BGZF files stop agreeing, or None."""
+              at = 0
+              with gzip.open(a) as fa, gzip.open(b) as fb:
+                  while True:
+                      ca, cb = fa.read(1 << 24), fb.read(1 << 24)
+                      if ca != cb:
+                          return at + next((i for i, (x, y) in enumerate(zip(ca, cb)) if x != y),
+                                           min(len(ca), len(cb)))
+                      if not ca:
+                          return None
+                      at += len(ca)
+
+          ok = True
+          for name in ('rust_sorted_1t.bam', 'rust_sorted.bam'):
+              at = first_difference('target/benchmark/picard_sorted.bam', f'target/benchmark/{name}')
+              print(f"SortSam {name} inflates to Picard's BAM over 2,000,000 reads:", at is None)
+              if at is not None:
+                  ok = False
+                  print(f"  first difference at inflated byte {at}")
+          sys.exit(0 if ok else 1)
+          PY
