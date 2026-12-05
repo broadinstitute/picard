@@ -209,14 +209,6 @@ static final String USAGE_DETAILS = "<p>This tool collects metrics about the fra
         final ProgressLogger progress = new ProgressLogger(log, 10000000, "Processed", "loci");
         final ReferenceSequenceFileWalker refWalker = new ReferenceSequenceFileWalker(REFERENCE_SEQUENCE);
         final SamReader in = getSamReader();
-        final IntervalList intervals = getIntervalsToExamine();
-        if (USE_FAST_ALGORITHM && INTERVALS != null) {
-            final List<Interval> mergedIntervals = intervals.uniqued().getIntervals();
-            if (mergedIntervals.stream().map(Interval::getContig).distinct().count() < mergedIntervals.size()) {
-                log.warn("Using the regular algorithm because a contig has multiple disjoint intervals.");
-                USE_FAST_ALGORITHM = false;
-            }
-        }
         final AbstractLocusIterator iterator = getLocusIterator(in);
 
         // Verify the sequence dictionaries match
@@ -245,7 +237,7 @@ static final String USAGE_DETAILS = "<p>This tool collects metrics about the fra
         iterator.setMappingQualityScoreCutoff(0); // Handled separately because we want to count bases
         iterator.setIncludeNonPfReads(false);
 
-        final AbstractWgsMetricsCollector<?> collector = getCollector(COVERAGE_CAP, intervals);
+        final AbstractWgsMetricsCollector<?> collector = getCollector(COVERAGE_CAP, getIntervalsToExamine());
         final WgsMetricsProcessor processor = getWgsMetricsProcessor(progress, refWalker, iterator, collector);
         processor.processFile();
 
@@ -386,10 +378,14 @@ static final String USAGE_DETAILS = "<p>This tool collects metrics about the fra
      * otherwise default algorithm is used and {@link htsjdk.samtools.util.SamLocusIterator} is returned.
      */
     protected AbstractLocusIterator getLocusIterator(final SamReader in) {
+        final IntervalList intervals = INTERVALS == null ? null : IntervalList.fromFile(INTERVALS);
         if (USE_FAST_ALGORITHM) {
-            return (INTERVALS != null) ? new EdgeReadIterator(in, IntervalList.fromFile(INTERVALS)) : new EdgeReadIterator(in);
+            if (!hasDisjointIntervals(intervals)) {
+                return intervals == null ? new EdgeReadIterator(in) : new EdgeReadIterator(in, intervals);
+            }
+            log.warn("Using the regular algorithm because a contig has multiple disjoint intervals.");
         }
-        SamLocusIterator iterator = (INTERVALS != null) ? new SamLocusIterator(in, IntervalList.fromFile(INTERVALS)) : new SamLocusIterator(in);
+        SamLocusIterator iterator = intervals == null ? new SamLocusIterator(in) : new SamLocusIterator(in, intervals);
         iterator.setMaxReadsToAccumulatePerLocus(LOCUS_ACCUMULATION_CAP);
         iterator.setEmitUncoveredLoci(true);
         iterator.setQualityScoreCutoff(0);
@@ -405,8 +401,17 @@ static final String USAGE_DETAILS = "<p>This tool collects metrics about the fra
      * otherwise default algorithm is used and {@link picard.analysis.CollectWgsMetrics.WgsMetricsCollector} is returned.
      */
     protected AbstractWgsMetricsCollector getCollector(final int coverageCap, final IntervalList intervals) {
-        return USE_FAST_ALGORITHM ? new FastWgsMetricsCollector(this, coverageCap, intervals) :
-                new WgsMetricsCollector(this, coverageCap, intervals);
+        return USE_FAST_ALGORITHM && !hasDisjointIntervals(intervals)
+                ? new FastWgsMetricsCollector(this, coverageCap, intervals)
+                : new WgsMetricsCollector(this, coverageCap, intervals);
+    }
+
+    private static boolean hasDisjointIntervals(final IntervalList intervals) {
+        if (intervals == null) {
+            return false;
+        }
+        final List<Interval> mergedIntervals = intervals.uniqued().getIntervals();
+        return mergedIntervals.stream().map(Interval::getContig).distinct().count() < mergedIntervals.size();
     }
 
     protected static class WgsMetricsCollector extends AbstractWgsMetricsCollector<SamLocusIterator.RecordAndOffset> {
