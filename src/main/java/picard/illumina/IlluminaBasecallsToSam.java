@@ -114,6 +114,13 @@ public class IlluminaBasecallsToSam extends ExtractBarcodesProgram {
             "AACAATGG\tSA_AACAATGG.bam\tSA_AACAATGG\tLN_AACAATGG\n" +
             "N\tSA_non_indexed.bam\tSA_non_indexed\tLN_NNNNNNNN\n " +
             "" +
+            "<p>Use BARCODE_1, BARCODE_2, and further numbered columns when READ_STRUCTURE has multiple sample indexes. " +
+            "Use the same index sequences and read order as for barcode extraction:</p>" +
+            "<pre>BARCODE_1\tBARCODE_2\tOUTPUT\tSAMPLE_ALIAS\tLIBRARY_NAME\n" +
+            "AAAA\tCCCC\tsample1.bam\tsample1\tlibrary1\n" +
+            "GGGG\tTTTT\tsample2.bam\tsample2\tlibrary2\n" +
+            "N\tN\tunmatched.bam\tunmatched\tunmatched</pre>" +
+            "<p>The single row with N in the barcode columns receives unmatched reads.</p>" +
             "<p>The BARCODES_DIR file is produced by the " +
             "<a href='http://broadinstitute.github.io/picard/command-line-overview.html#ExtractIlluminaBarcodes'>ExtractIlluminaBarcodes</a> " +
             "tool for each lane of a flow cell.</p>  " +
