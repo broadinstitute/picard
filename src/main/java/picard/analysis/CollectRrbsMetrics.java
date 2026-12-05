@@ -82,6 +82,11 @@ public class CollectRrbsMetrics extends CommandLineProgram {
             "The detailed metrics table includes the coordinates of all of the CpG sites for the experiment as well as the conversion rates " +
             "observed for each site.</p>" +
 
+            "<p>The input may contain aligned whole-genome bisulfite sequencing reads, but the output uses this tool's " +
+            "RRBS filters and definitions. The summary describes the reads and bases that pass those filters. " +
+            "It is not an estimate of methylation at every genomic position. Use the detailed metrics for the " +
+            "observed CpG sites.</p>" +
+
             "<h4>Usage example:</h4>" +
             "<pre>" +
             "java -jar picard.jar CollectRrbsMetrics \\<br />" +
