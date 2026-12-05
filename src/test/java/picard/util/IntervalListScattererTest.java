@@ -81,9 +81,7 @@ public class IntervalListScattererTest {
     }
 
     /**
-     * These are split out separately and private because the treatment of remainders causes different behavior whether
-     * scatter count is specified (as similated here) versus whether scatter *content* is specified, as in in the IntervalListTools
-     * integration tests
+     * Cases for distributed remainders with an explicit scatter count.
      * @return test cases with expected behavior for distributed remainder mode given a specified number of output lists
      */
     private static List<Testcase> getRemainderTestcases() {
