@@ -60,6 +60,9 @@ import java.util.Map;
  * This is due to the need to buffer small genomic windows to ensure integrity of the duplicate marking, while large skips
  * (ex. skipping introns) in the alignment records would force making that window very large, thus exhausting memory. </p>
  *
+ * <p>Both mapped ends of each pair need an MC (mate CIGAR) tag. Use FixMateInformation with
+ * ADD_MATE_CIGAR=true on input containing both primary mates, then use its coordinate-sorted output here.
+ * If this tool still reports a missing MC tag, inspect the named read and its mate in the file passed here.</p>
  * <p>Note: Metrics labeled as percentages are actually expressed as fractions!</p>
  * <h4>Usage example:</h4>
  * <pre>
@@ -99,6 +102,9 @@ public class UmiAwareMarkDuplicatesWithMateCigar extends SimpleMarkDuplicatesWit
             "<p>Note also that this tool will not work with alignments that have large gaps or deletions, such as those from RNA-seq data." +
             "This is due to the need to buffer small genomic windows to ensure integrity of the duplicate marking, while large skips" +
             "(ex. skipping introns) in the alignment records would force making that window very large, thus exhausting memory. </p>" +
+            "<p>Both mapped ends of each pair need an MC (mate CIGAR) tag. Use FixMateInformation with " +
+            "ADD_MATE_CIGAR=true on input containing both primary mates, then use its coordinate-sorted output here. " +
+            "If this tool still reports a missing MC tag, inspect the named read and its mate in the file passed here.</p>" +
             "<p>Note: Metrics labeled as percentages are actually expressed as fractions!</p>" +
             "<h4>Usage example:</h4>" +
             "<pre>" +
