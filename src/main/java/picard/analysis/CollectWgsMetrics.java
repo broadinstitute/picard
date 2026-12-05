@@ -141,7 +141,7 @@ static final String USAGE_DETAILS = "<p>This tool collects metrics about the fra
     @Argument(doc="Allele fraction for which to calculate theoretical sensitivity.", optional = true)
     public List<Double> ALLELE_FRACTION = new ArrayList<>(Arrays.asList(0.001, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.3, 0.5));
 
-    @Argument(doc = "If true, fast algorithm is used.")
+    @Argument(doc = "If true, fast algorithm is used. Multiple disjoint intervals on a contig use the regular algorithm.")
     public boolean USE_FAST_ALGORITHM = false;
 
     @Argument(doc = "Average read length in the file. Default is 150.", optional = true)
@@ -209,6 +209,14 @@ static final String USAGE_DETAILS = "<p>This tool collects metrics about the fra
         final ProgressLogger progress = new ProgressLogger(log, 10000000, "Processed", "loci");
         final ReferenceSequenceFileWalker refWalker = new ReferenceSequenceFileWalker(REFERENCE_SEQUENCE);
         final SamReader in = getSamReader();
+        final IntervalList intervals = getIntervalsToExamine();
+        if (USE_FAST_ALGORITHM && INTERVALS != null) {
+            final List<Interval> mergedIntervals = intervals.uniqued().getIntervals();
+            if (mergedIntervals.stream().map(Interval::getContig).distinct().count() < mergedIntervals.size()) {
+                log.warn("Using the regular algorithm because a contig has multiple disjoint intervals.");
+                USE_FAST_ALGORITHM = false;
+            }
+        }
         final AbstractLocusIterator iterator = getLocusIterator(in);
 
         // Verify the sequence dictionaries match
@@ -237,7 +245,7 @@ static final String USAGE_DETAILS = "<p>This tool collects metrics about the fra
         iterator.setMappingQualityScoreCutoff(0); // Handled separately because we want to count bases
         iterator.setIncludeNonPfReads(false);
 
-        final AbstractWgsMetricsCollector<?> collector = getCollector(COVERAGE_CAP, getIntervalsToExamine());
+        final AbstractWgsMetricsCollector<?> collector = getCollector(COVERAGE_CAP, intervals);
         final WgsMetricsProcessor processor = getWgsMetricsProcessor(progress, refWalker, iterator, collector);
         processor.processFile();
 
