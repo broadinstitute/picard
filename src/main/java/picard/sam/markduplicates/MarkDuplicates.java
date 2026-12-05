@@ -87,6 +87,8 @@ public class MarkDuplicates extends AbstractMarkDuplicatesCommandLineProgram imp
             "or other data where duplicate sets are extremely large and estimating library complexity is not an aim.  " +
             "Note that without optical duplicate counts, library size estimation will be inaccurate.</p> " +
 
+            "<p>There is no MarkDuplicates argument for setting the number of JVM threads. " +
+            "JVM resource options, including garbage collection settings, must be passed to java before -jar.</p>" +
             "<p>MarkDuplicates also produces a metrics file indicating the numbers of duplicates for both single- and paired-end reads.</p>  " +
 
             "<p>The program can take either coordinate-sorted or query-sorted inputs, however the behavior is slightly different.  " +
