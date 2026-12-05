@@ -99,7 +99,9 @@ public class AddOrReplaceReadGroups extends CommandLineProgram {
     public File OUTPUT = null;
 
     @Argument(shortName = StandardOptionDefinitions.SORT_ORDER_SHORT_NAME, optional = true,
-            doc = "Optional sort order to output in. If not supplied OUTPUT is in the same order as INPUT.")
+            doc = "Optional output sort order. Defaults to the order declared in the input header. " +
+                    "If the requested order already matches that header, records are assumed to be sorted. " +
+                    "If the header declares an incorrect order, run SortSam first.")
     public SortOrder SORT_ORDER;
 
     @Argument(shortName = "ID", doc = "Read-Group ID")
