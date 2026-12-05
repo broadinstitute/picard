@@ -57,6 +57,7 @@ import java.util.regex.Pattern;
  * <br/>
  * The program enables only the wholesale assignment of all the reads in the {@link #INPUT} to a single read-group. If your file
  * already has reads assigned to multiple read-groups, the original <code>RG</code> value will be lost.
+ * Run {@link SortSam} first if the input header declares an incorrect sort order.
  *
  * @author mdepristo
  */
@@ -89,6 +90,7 @@ public class AddOrReplaceReadGroups extends CommandLineProgram {
             "\n" +
             "The program enables only the wholesale assignment of all the reads in the INPUT to a single read-group. If your file " +
             "already has reads assigned to multiple read-groups, the original RG value will be lost. \n\n" +
+            "Run SortSam first if the input header declares an incorrect sort order. \n\n" +
             "For more information about read-groups, see the <a href='https://www.broadinstitute.org/gatk/guide/article?id=6472'>" +
             "GATK Dictionary entry.</a>";
 
@@ -176,15 +178,22 @@ public class AddOrReplaceReadGroups extends CommandLineProgram {
         outHeader.setReadGroups(Collections.singletonList(rg));
         if (SORT_ORDER != null) outHeader.setSortOrder(SORT_ORDER);
 
-        final SAMFileWriter outWriter = new SAMFileWriterFactory().makeWriter(outHeader,
-                outHeader.getSortOrder() == inHeader.getSortOrder(),
-                OUTPUT,
-                REFERENCE_SEQUENCE);
+        final boolean presorted = outHeader.getSortOrder() == inHeader.getSortOrder();
+        final SAMFileWriter outWriter = new SAMFileWriterFactory().makeWriter(outHeader, presorted,
+                OUTPUT, REFERENCE_SEQUENCE);
 
         final ProgressLogger progress = new ProgressLogger(log);
         for (final SAMRecord read : in) {
             read.setAttribute(SAMTag.RG.name(), RGID);
-            outWriter.addAlignment(read);
+            try {
+                outWriter.addAlignment(read);
+            } catch (final IllegalArgumentException e) {
+                if (presorted && e.getMessage() != null && e.getMessage().startsWith("Alignments added out of order")) {
+                    throw new IllegalArgumentException("The input header declares " + inHeader.getSortOrder() +
+                            " sort order, but the reads are out of order. Run SortSam on the input first.", e);
+                }
+                throw e;
+            }
             progress.record(read);
         }
 
