@@ -88,6 +88,10 @@ public class SplitSamByNumberOfReads extends CommandLineProgram {
             "same as that of the input.")
     public String OUT_PREFIX = "shard";
 
+    @Argument(doc = "Write an unsorted header while retaining the input record order. This is useful for " +
+            "query-grouped inputs whose names do not follow HTSJDK's queryname sort order.", optional = true)
+    public boolean OUTPUT_UNSORTED = false;
+
     private final Log log = Log.getInstance(SplitSamByNumberOfReads.class);
 
     protected int doWork() {
@@ -134,8 +138,13 @@ public class SplitSamByNumberOfReads extends CommandLineProgram {
         int readsWritten = 0;
         int fileIndex = 1;
 
+        final SAMFileHeader outputHeader = OUTPUT_UNSORTED ? header.clone() : header;
+        if (OUTPUT_UNSORTED) {
+            outputHeader.setSortOrder(SAMFileHeader.SortOrder.unsorted);
+            outputHeader.setAttribute("SS", (String) null);
+        }
         Function<Integer, SAMFileWriter> createWriter = (index) ->
-                writerFactory.makeSAMOrBAMWriter(header, true,
+                writerFactory.makeSAMOrBAMWriter(outputHeader, true,
                         new File(OUTPUT, String.format("%s_%04d.%s", OUT_PREFIX, index, extension)));
 
         SAMFileWriter currentWriter = createWriter.apply(fileIndex++);
