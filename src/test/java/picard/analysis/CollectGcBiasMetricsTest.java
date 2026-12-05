@@ -30,13 +30,16 @@ import htsjdk.samtools.SAMFileWriterFactory;
 import htsjdk.samtools.SAMReadGroupRecord;
 import htsjdk.samtools.SAMRecord;
 import htsjdk.samtools.SAMRecordSetBuilder;
+import htsjdk.samtools.SAMSequenceRecord;
 import htsjdk.samtools.metrics.MetricsFile;
+import htsjdk.samtools.reference.ReferenceSequence;
 import htsjdk.samtools.SAMException;
 import htsjdk.variant.utils.SAMSequenceDictionaryExtractor;
 import org.testng.Assert;
 import org.testng.annotations.BeforeTest;
 import org.testng.annotations.Test;
 import picard.cmdline.CommandLineProgramTest;
+import picard.metrics.GcBiasMetrics;
 import picard.sam.SortSam;
 import picard.util.RExecutor;
 import picard.vcf.VcfTestUtils;
@@ -48,7 +51,11 @@ import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
 import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Random;
 
@@ -127,6 +134,42 @@ public class CollectGcBiasMetricsTest extends CommandLineProgramTest {
         tempSamFileAllChr = build(test2Builders, tempSamFileUnsorted, header);
     }
 
+    @Test
+    public void countsBoundaryWindowsAndReadStarts() throws IOException {
+        final File fasta = File.createTempFile("gc-bounds", ".fasta");
+        fasta.deleteOnExit();
+        Files.writeString(fasta.toPath(), ">long\nAACG\n>exact\nGC\n>short\nA\n");
+        final int[] windows = GcBiasUtils.calculateRefWindowsByGc(101, fasta, 2);
+        final int[] expectedWindows = new int[101];
+        expectedWindows[0] = 1;
+        expectedWindows[50] = 1;
+        expectedWindows[100] = 2;
+        Assert.assertEquals(windows, expectedWindows);
+
+        final SAMFileHeader header = new SAMFileHeader();
+        header.addSequence(new SAMSequenceRecord("long", 4));
+        final ReferenceSequence reference = new ReferenceSequence("long", 0, "AACG".getBytes(StandardCharsets.US_ASCII));
+        final GcBiasMetricsCollector collector = new GcBiasMetricsCollector(
+                EnumSet.of(MetricAccumulationLevel.ALL_READS), windows, Collections.emptyList(), 2, false);
+        for (int start : new int[] {1, 3, 4}) {
+            final SAMRecord read = new SAMRecord(header);
+            read.setReadName("read" + start);
+            read.setReferenceIndex(0);
+            read.setAlignmentStart(start);
+            read.setCigarString("1M");
+            read.setReadString("AACG".substring(start - 1, start));
+            read.setReadNegativeStrandFlag(start == 4);
+            collector.acceptRecord(read, reference);
+        }
+        collector.finish();
+        final MetricsFile<GcBiasMetrics, Integer> metrics = new MetricsFile<>();
+        collector.addAllLevelsToFile(metrics);
+        final List<GcBiasDetailMetrics> details = metrics.getMetrics().get(0).DETAILS.getMetrics();
+        Assert.assertEquals(details.get(0).READ_STARTS, 1);
+        Assert.assertEquals(details.get(50).READ_STARTS, 0);
+        Assert.assertEquals(details.get(100).READ_STARTS, 2);
+    }
+
     public String getCommandLineProgramName() {
         return CollectGcBiasMetrics.class.getSimpleName();
     }
@@ -151,61 +194,61 @@ public class CollectGcBiasMetricsTest extends CommandLineProgramTest {
             if (metrics.ACCUMULATION_LEVEL.equals(ACCUMULATION_LEVEL_ALL_READS)) { //ALL_READS level
                 Assert.assertEquals(metrics.TOTAL_CLUSTERS, 300);
                 Assert.assertEquals(metrics.ALIGNED_READS, 600);
-                Assert.assertEquals(metrics.AT_DROPOUT, 21.624498);
-                Assert.assertEquals(metrics.GC_DROPOUT, 3.525922);
+                Assert.assertEquals(metrics.AT_DROPOUT, 22.165756);
+                Assert.assertEquals(metrics.GC_DROPOUT, 2.335155);
                 Assert.assertEquals(metrics.GC_NC_0_19, 0.0);
-                Assert.assertEquals(metrics.GC_NC_20_39, 0.831374);
-                Assert.assertEquals(metrics.GC_NC_40_59, 1.049672);
+                Assert.assertEquals(metrics.GC_NC_20_39, 0.810472);
+                Assert.assertEquals(metrics.GC_NC_40_59, 1.05544);
                 Assert.assertEquals(metrics.GC_NC_60_79, 0.0);
                 Assert.assertEquals(metrics.GC_NC_80_100, 0.0);
             } else if (metrics.READ_GROUP != null && metrics.READ_GROUP.equals("TestReadGroup1")) { //Library 1
                 Assert.assertEquals(metrics.TOTAL_CLUSTERS, 100);
                 Assert.assertEquals(metrics.ALIGNED_READS, 200);
-                Assert.assertEquals(metrics.AT_DROPOUT, 23.627784);
-                Assert.assertEquals(metrics.GC_DROPOUT, 2.582877);
+                Assert.assertEquals(metrics.AT_DROPOUT, 21.684882);
+                Assert.assertEquals(metrics.GC_DROPOUT, 2.091075);
                 Assert.assertEquals(metrics.GC_NC_0_19, 0.0);
-                Assert.assertEquals(metrics.GC_NC_20_39, 0.793584);
-                Assert.assertEquals(metrics.GC_NC_40_59, 1.060382);
+                Assert.assertEquals(metrics.GC_NC_20_39, 0.84077);
+                Assert.assertEquals(metrics.GC_NC_40_59, 1.046876);
                 Assert.assertEquals(metrics.GC_NC_60_79, 0.0);
                 Assert.assertEquals(metrics.GC_NC_80_100, 0.0);
             } else if (metrics.READ_GROUP != null && metrics.READ_GROUP.equals("TestReadGroup2")) {//Library 2
                 Assert.assertEquals(metrics.TOTAL_CLUSTERS, 100);
                 Assert.assertEquals(metrics.ALIGNED_READS, 200);
-                Assert.assertEquals(metrics.AT_DROPOUT, 23.784958);
-                Assert.assertEquals(metrics.GC_DROPOUT, 4.025922);
+                Assert.assertEquals(metrics.AT_DROPOUT, 23.541894);
+                Assert.assertEquals(metrics.GC_DROPOUT, 3.501821);
                 Assert.assertEquals(metrics.GC_NC_0_19, 0.0);
-                Assert.assertEquals(metrics.GC_NC_20_39, 0.816258);
-                Assert.assertEquals(metrics.GC_NC_40_59, 1.053956);
+                Assert.assertEquals(metrics.GC_NC_20_39, 0.795323);
+                Assert.assertEquals(metrics.GC_NC_40_59, 1.059722);
                 Assert.assertEquals(metrics.GC_NC_60_79, 0.0);
                 Assert.assertEquals(metrics.GC_NC_80_100, 0.0);
             } else if (metrics.READ_GROUP != null && metrics.READ_GROUP.equals("TestReadGroup3")) {//Library 3
                 Assert.assertEquals(metrics.TOTAL_CLUSTERS, 100);
                 Assert.assertEquals(metrics.ALIGNED_READS, 200);
-                Assert.assertEquals(metrics.AT_DROPOUT, 21.962578);
-                Assert.assertEquals(metrics.GC_DROPOUT, 4.559328);
+                Assert.assertEquals(metrics.AT_DROPOUT, 23.95173);
+                Assert.assertEquals(metrics.GC_DROPOUT, 3.067395);
                 Assert.assertEquals(metrics.GC_NC_0_19, 0.0);
-                Assert.assertEquals(metrics.GC_NC_20_39, 0.88428);
-                Assert.assertEquals(metrics.GC_NC_40_59, 1.034676);
+                Assert.assertEquals(metrics.GC_NC_20_39, 0.795323);
+                Assert.assertEquals(metrics.GC_NC_40_59, 1.059722);
                 Assert.assertEquals(metrics.GC_NC_60_79, 0.0);
                 Assert.assertEquals(metrics.GC_NC_80_100, 0.0);
             } else if (metrics.SAMPLE != null && metrics.SAMPLE.equals("TestSample1")) {//Library 1 and 2
                 Assert.assertEquals(metrics.TOTAL_CLUSTERS, 200);
                 Assert.assertEquals(metrics.ALIGNED_READS, 400);
-                Assert.assertEquals(metrics.AT_DROPOUT, 23.194597);
-                Assert.assertEquals(metrics.GC_DROPOUT, 3.275922);
+                Assert.assertEquals(metrics.AT_DROPOUT, 21.832423);
+                Assert.assertEquals(metrics.GC_DROPOUT, 2.591075);
                 Assert.assertEquals(metrics.GC_NC_0_19, 0.0);
-                Assert.assertEquals(metrics.GC_NC_20_39, 0.804921);
-                Assert.assertEquals(metrics.GC_NC_40_59, 1.057169);
+                Assert.assertEquals(metrics.GC_NC_20_39, 0.818046);
+                Assert.assertEquals(metrics.GC_NC_40_59, 1.053299);
                 Assert.assertEquals(metrics.GC_NC_60_79, 0.0);
                 Assert.assertEquals(metrics.GC_NC_80_100, 0.0);
             } else if (metrics.SAMPLE != null && metrics.SAMPLE.equals("TestSample2")) {//Library 3
                 Assert.assertEquals(metrics.TOTAL_CLUSTERS, 100);
                 Assert.assertEquals(metrics.ALIGNED_READS, 200);
-                Assert.assertEquals(metrics.AT_DROPOUT, 21.962578);
-                Assert.assertEquals(metrics.GC_DROPOUT, 4.559328);
+                Assert.assertEquals(metrics.AT_DROPOUT, 23.95173);
+                Assert.assertEquals(metrics.GC_DROPOUT, 3.067395);
                 Assert.assertEquals(metrics.GC_NC_0_19, 0.0);
-                Assert.assertEquals(metrics.GC_NC_20_39, 0.88428);
-                Assert.assertEquals(metrics.GC_NC_40_59, 1.034676);
+                Assert.assertEquals(metrics.GC_NC_20_39, 0.795323);
+                Assert.assertEquals(metrics.GC_NC_40_59, 1.059722);
                 Assert.assertEquals(metrics.GC_NC_60_79, 0.0);
                 Assert.assertEquals(metrics.GC_NC_80_100, 0.0);
             } else {
@@ -336,22 +379,22 @@ public class CollectGcBiasMetricsTest extends CommandLineProgramTest {
             if (summary.ACCUMULATION_LEVEL.equals(ACCUMULATION_LEVEL_ALL_READS) && summary.READS_USED.equals(READS_USED_UNIQUE)) { //ALL_READS level for case without duplicates
                 Assert.assertEquals(summary.TOTAL_CLUSTERS, 3);
                 Assert.assertEquals(summary.ALIGNED_READS, 3);
-                Assert.assertEquals(summary.AT_DROPOUT, 79.180328);
-                Assert.assertEquals(summary.GC_DROPOUT, 12.28901);
+                Assert.assertEquals(summary.AT_DROPOUT, 79.170714);
+                Assert.assertEquals(summary.GC_DROPOUT, 12.779262);
                 Assert.assertEquals(summary.GC_NC_0_19, 0.0);
                 Assert.assertEquals(summary.GC_NC_20_39, 0.0);
-                Assert.assertEquals(summary.GC_NC_40_59, 1.246783);
+                Assert.assertEquals(summary.GC_NC_40_59, 1.246745);
                 Assert.assertEquals(summary.GC_NC_60_79, 0.0);
                 Assert.assertEquals(summary.GC_NC_80_100, 0.0);
             }
             if (summary.ACCUMULATION_LEVEL.equals(ACCUMULATION_LEVEL_ALL_READS) && summary.READS_USED.equals(READS_USED_ALL)) { //ALL_READS level
                 Assert.assertEquals(summary.TOTAL_CLUSTERS, 5);
                 Assert.assertEquals(summary.ALIGNED_READS, 5);
-                Assert.assertEquals(summary.AT_DROPOUT, 79.180328);
-                Assert.assertEquals(summary.GC_DROPOUT, 10.37037);
+                Assert.assertEquals(summary.AT_DROPOUT, 79.170714);
+                Assert.assertEquals(summary.GC_DROPOUT, 11.504371);
                 Assert.assertEquals(summary.GC_NC_0_19, 0.0);
                 Assert.assertEquals(summary.GC_NC_20_39, 0.0);
-                Assert.assertEquals(summary.GC_NC_40_59, 1.246783);
+                Assert.assertEquals(summary.GC_NC_40_59, 1.246745);
                 Assert.assertEquals(summary.GC_NC_60_79, 0.0);
                 Assert.assertEquals(summary.GC_NC_80_100, 0.0);
             }
@@ -378,11 +421,11 @@ public class CollectGcBiasMetricsTest extends CommandLineProgramTest {
             if (metrics.ACCUMULATION_LEVEL.equals(ACCUMULATION_LEVEL_ALL_READS)) { //ALL_READS level
                 Assert.assertEquals(metrics.TOTAL_CLUSTERS, 0);
                 Assert.assertEquals(metrics.ALIGNED_READS, 1);
-                Assert.assertEquals(metrics.AT_DROPOUT, 78.682453);
-                Assert.assertEquals(metrics.GC_DROPOUT, 14.693382);
+                Assert.assertEquals(metrics.AT_DROPOUT, 78.67897);
+                Assert.assertEquals(metrics.GC_DROPOUT, 14.697669);
                 Assert.assertEquals(metrics.GC_NC_0_19, 0.0);
                 Assert.assertEquals(metrics.GC_NC_20_39, 0.0);
-                Assert.assertEquals(metrics.GC_NC_40_59, 1.246783);
+                Assert.assertEquals(metrics.GC_NC_40_59, 1.246745);
                 Assert.assertEquals(metrics.GC_NC_60_79, 0.0);
                 Assert.assertEquals(metrics.GC_NC_80_100, 0.0);
             }
@@ -556,11 +599,11 @@ public class CollectGcBiasMetricsTest extends CommandLineProgramTest {
             if (metrics.ACCUMULATION_LEVEL.equals(ACCUMULATION_LEVEL_ALL_READS)) {
                 Assert.assertEquals(metrics.TOTAL_CLUSTERS, 0);
                 Assert.assertEquals(metrics.ALIGNED_READS, 1);
-                Assert.assertEquals(metrics.AT_DROPOUT, 78.682453);
-                Assert.assertEquals(metrics.GC_DROPOUT, 14.693382);
+                Assert.assertEquals(metrics.AT_DROPOUT, 78.67897);
+                Assert.assertEquals(metrics.GC_DROPOUT, 14.697669);
                 Assert.assertEquals(metrics.GC_NC_0_19, 0.0);
                 Assert.assertEquals(metrics.GC_NC_20_39, 0.0);
-                Assert.assertEquals(metrics.GC_NC_40_59, 1.246783);
+                Assert.assertEquals(metrics.GC_NC_40_59, 1.246745);
                 Assert.assertEquals(metrics.GC_NC_60_79, 0.0);
                 Assert.assertEquals(metrics.GC_NC_80_100, 0.0);
             }

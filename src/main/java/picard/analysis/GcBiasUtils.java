@@ -30,6 +30,7 @@ import htsjdk.samtools.reference.ReferenceSequenceFileFactory;
 import htsjdk.samtools.util.SequenceUtil;
 import htsjdk.samtools.util.StringUtil;
 import java.io.File;
+import java.util.Arrays;
 
 /** Utilities to calculate GC Bias
  * Created by kbergin on 9/23/15.
@@ -81,7 +82,7 @@ public class GcBiasUtils {
 
             final CalculateGcState state = new GcBiasUtils().new CalculateGcState();
 
-            for (int i = 1; i < lastWindowStart; ++i) {
+            for (int i = 0; i <= lastWindowStart; ++i) {
                 final int windowEnd = i + windowSize;
                 final int gcBin = calculateGc(refBases, i, windowEnd, state);
                 if (gcBin != -1) windowsByGc[gcBin]++;
@@ -92,7 +93,7 @@ public class GcBiasUtils {
     }
 
     /////////////////////////////////////////////////////////////////////////////
-    // Calculate all the GC values for all windows
+    // Calculate GC for windows indexed by their 1-based reference start.
     /////////////////////////////////////////////////////////////////////////////
     public static byte [] calculateAllGcs(final byte[] refBases, final int lastWindowStart, final int windowSize) {
 
@@ -100,11 +101,12 @@ public class GcBiasUtils {
 
         final int refLength = refBases.length;
         final byte[] gc = new byte[refLength + 1];
+        Arrays.fill(gc, (byte) -1);
 
-        for (int i = 1; i < lastWindowStart; ++i) {
+        for (int i = 0; i <= lastWindowStart; ++i) {
             final int windowEnd = i + windowSize;
             final int windowGc = calculateGc(refBases, i, windowEnd, state);
-            gc[i] = (byte) windowGc;
+            gc[i + 1] = (byte) windowGc;
         }
 
         return gc;
