@@ -151,21 +151,23 @@ public class CollectGcBiasMetricsTest extends CommandLineProgramTest {
         final ReferenceSequence reference = new ReferenceSequence("long", 0, "AACG".getBytes(StandardCharsets.US_ASCII));
         final GcBiasMetricsCollector collector = new GcBiasMetricsCollector(
                 EnumSet.of(MetricAccumulationLevel.ALL_READS), windows, Collections.emptyList(), 2, false);
-        for (int start : new int[] {1, 3, 4}) {
+        final int[] starts = {1, 3, 4, 2, 1, 4, 5};
+        for (int i = 0; i < starts.length; i++) {
+            final int start = starts[i];
             final SAMRecord read = new SAMRecord(header);
-            read.setReadName("read" + start);
+            read.setReadName("read" + i);
             read.setReferenceIndex(0);
             read.setAlignmentStart(start);
             read.setCigarString("1M");
-            read.setReadString("AACG".substring(start - 1, start));
-            read.setReadNegativeStrandFlag(start == 4);
+            read.setReadString(start <= 4 ? "AACG".substring(start - 1, start) : "A");
+            read.setReadNegativeStrandFlag(i >= 2 && i <= 4);
             collector.acceptRecord(read, reference);
         }
         collector.finish();
         final MetricsFile<GcBiasMetrics, Integer> metrics = new MetricsFile<>();
         collector.addAllLevelsToFile(metrics);
         final List<GcBiasDetailMetrics> details = metrics.getMetrics().get(0).DETAILS.getMetrics();
-        Assert.assertEquals(details.get(0).READ_STARTS, 1);
+        Assert.assertEquals(details.get(0).READ_STARTS, 2);
         Assert.assertEquals(details.get(50).READ_STARTS, 0);
         Assert.assertEquals(details.get(100).READ_STARTS, 2);
     }

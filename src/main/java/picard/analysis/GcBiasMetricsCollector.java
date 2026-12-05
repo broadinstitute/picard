@@ -380,7 +380,7 @@ public class GcBiasMetricsCollector extends MultiLevelCollector<GcBiasMetrics, I
         if (!rec.getReadPairedFlag() || rec.getFirstOfPairFlag()) ++gcObj.totalClusters;
         final int pos = rec.getReadNegativeStrandFlag() ? rec.getAlignmentEnd() - scanWindowSize + 1 : rec.getAlignmentStart();
         ++gcObj.totalAlignedReads;
-        if (pos > 0) {
+        if (pos > 0 && pos < gc.length) {
             final int windowGc = gc[pos];
             if (windowGc >= 0) {
                 ++gcObj.readsByGc[windowGc];
