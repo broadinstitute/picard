@@ -185,7 +185,8 @@ public class FastWgsMetricsCollector extends AbstractWgsMetricsCollector<EdgingR
     private int excludeByQuality(final Set<EdgingRecordAndOffset> setForName, int position) {
         int bsq = 0;
         for (EdgingRecordAndOffset recordAndOffset : setForName) {
-            if (position - recordAndOffset.getRefPos() >= recordAndOffset.getLength()
+            final int offset = position - recordAndOffset.getRefPos();
+            if (offset < 0 || offset >= recordAndOffset.getLength()
                     || recordAndOffset.getBaseQuality(position) < collectWgsMetrics.MINIMUM_BASE_QUALITY) {
                 bsq++;
             }
