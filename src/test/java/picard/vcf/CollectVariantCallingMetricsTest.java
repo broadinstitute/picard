@@ -26,12 +26,16 @@ package picard.vcf;
 
 import htsjdk.samtools.metrics.MetricsFile;
 import org.testng.Assert;
+import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
+import picard.PicardException;
 import picard.nio.PicardHtsPath;
 
 import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 
 /**
@@ -41,6 +45,39 @@ import java.util.List;
  */
 public class CollectVariantCallingMetricsTest {
     private static final File TEST_DATA_DIR = new File("testdata/picard/vcf");
+
+    @DataProvider
+    public Object[][] dbSnpContigHeaders() {
+        return new Object[][] {{true}, {false}};
+    }
+
+    @Test(dataProvider = "dbSnpContigHeaders")
+    public void testMissingDbSnpContig(final boolean includeContigHeader) throws IOException {
+        final Path dir = Files.createTempDirectory("calling-metrics");
+        final Path input = dir.resolve("input.vcf");
+        final Path dbSnp = dir.resolve("dbsnp.vcf");
+        final String version = "##fileformat=VCFv4.2\n";
+        final String contig = "##contig=<ID=known,length=100>\n";
+        final String columns = "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n";
+        try {
+            Files.writeString(input, version + contig + columns + "known\t1\t.\tA\tC\t.\tPASS\t.\n");
+            Files.writeString(dbSnp, version + (includeContigHeader ? contig : "") + columns
+                    + "unknown\t1\t.\tA\tC\t.\tPASS\t.\n"
+                    + "unknown\t2\t.\tA\tG\t.\tPASS\t.\n");
+
+            final CollectVariantCallingMetrics program = new CollectVariantCallingMetrics();
+            program.INPUT = PicardHtsPath.fromPath(input);
+            program.DBSNP = PicardHtsPath.fromPath(dbSnp);
+            final PicardException error = Assert.expectThrows(PicardException.class, program::doWork);
+            Assert.assertTrue(error.getMessage().contains("unknown"), error.getMessage());
+            Assert.assertTrue(error.getMessage().contains(dbSnp.getFileName().toString()), error.getMessage());
+            Assert.assertTrue(error.getMessage().contains("sequence dictionary"), error.getMessage());
+        } finally {
+            Files.deleteIfExists(dbSnp);
+            Files.deleteIfExists(input);
+            Files.delete(dir);
+        }
+    }
 
     @Test
     public void testMetricsTiny() throws IOException {

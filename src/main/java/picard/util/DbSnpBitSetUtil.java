@@ -24,12 +24,14 @@
 package picard.util;
 
 import htsjdk.samtools.SAMSequenceDictionary;
-import htsjdk.samtools.util.CloserUtil;
+import htsjdk.samtools.SAMSequenceRecord;
+import htsjdk.samtools.util.CloseableIterator;
 import htsjdk.samtools.util.IntervalList;
 import htsjdk.samtools.util.Log;
 import htsjdk.samtools.util.ProgressLogger;
 import htsjdk.variant.variantcontext.VariantContext;
 import htsjdk.variant.vcf.VCFFileReader;
+import picard.PicardException;
 import picard.nio.PicardHtsPath;
 import picard.vcf.ByIntervalListVariantContextIterator;
 import picard.util.SequenceDictionaryUtils;
@@ -213,50 +215,55 @@ public class DbSnpBitSetUtil {
                                 final Optional<Log> log) {
 
         final Optional<ProgressLogger> progress = log.map(l -> new ProgressLogger(l, (int) 1e5, "Read", "variants"));
-        final VCFFileReader variantReader = new VCFFileReader(dbSnpFile.toPath(), intervals != null);
+        try (final VCFFileReader variantReader = new VCFFileReader(dbSnpFile.toPath(), intervals != null)) {
+            SequenceDictionaryUtils.assertSequenceDictionariesEqual(
+                variantReader.getFileHeader().getSequenceDictionary(),
+                "DBSNP: " + dbSnpFile.getRawInputString(),
+                sequenceDictionary,
+                "INPUT"
+            );
 
-        SequenceDictionaryUtils.assertSequenceDictionariesEqual(
-            variantReader.getFileHeader().getSequenceDictionary(),
-            "DBSNP: " + dbSnpFile.getRawInputString(),
-            sequenceDictionary,
-            "INPUT"
-        );
+            // The full-file iterator owns its own stream.
+            try (final CloseableIterator<VariantContext> directIterator =
+                         intervals == null ? variantReader.iterator() : null) {
+                final Iterator<VariantContext> variantIterator = intervals == null
+                        ? directIterator : new ByIntervalListVariantContextIterator(variantReader, intervals);
 
-        final Iterator<VariantContext> variantIterator;
-        if (intervals != null) {
-            variantIterator = new ByIntervalListVariantContextIterator(variantReader, intervals);
-        }
-        else {
-            variantIterator = variantReader.iterator();
-        }
+                while (variantIterator.hasNext()) {
+                    final VariantContext kv = variantIterator.next();
 
-        while (variantIterator.hasNext()) {
-            final VariantContext kv = variantIterator.next();
+                    for (final Map.Entry<DbSnpBitSetUtil, Set<VariantType>> tuple : bitSetsToVariantTypes.entrySet()) {
+                        final DbSnpBitSetUtil bitset            = tuple.getKey();
+                        final Set<VariantType> variantsToMatch  = tuple.getValue();
 
-            for (final Map.Entry<DbSnpBitSetUtil, Set<VariantType>> tuple : bitSetsToVariantTypes.entrySet()) {
-                final DbSnpBitSetUtil bitset            = tuple.getKey();
-                final Set<VariantType> variantsToMatch  = tuple.getValue();
+                        BitSet bits = bitset.sequenceToBitSet.get(kv.getContig());
+                        if (bits == null) {
+                            final int nBits;
+                            if (sequenceDictionary == null) {
+                                nBits = kv.getEnd() + 1;
+                            } else {
+                                final SAMSequenceRecord sequence = sequenceDictionary.getSequence(kv.getContig());
+                                if (sequence == null) {
+                                    throw new PicardException("Contig " + kv.getContig() + " in dbSNP file "
+                                            + dbSnpFile.getRawInputString() + " is missing from the input sequence dictionary");
+                                }
+                                nBits = sequence.getSequenceLength() + 1;
+                            }
+                            bits = new BitSet(nBits);
+                            bitset.sequenceToBitSet.put(kv.getContig(), bits);
+                        }
+                        if (variantsToMatch.isEmpty() ||
+                                (kv.isSNP() && variantsToMatch.contains(VariantType.SNP)) ||
+                                (kv.isIndel() && variantsToMatch.contains(VariantType.insertion)) ||
+                                (kv.isIndel() && variantsToMatch.contains(VariantType.deletion))) {
 
-                BitSet bits = bitset.sequenceToBitSet.get(kv.getContig());
-                if (bits == null) {
-                    final int nBits;
-                    if (sequenceDictionary == null) nBits = kv.getEnd() + 1;
-                    else nBits = sequenceDictionary.getSequence(kv.getContig()).getSequenceLength() + 1;
-                    bits = new BitSet(nBits);
-                    bitset.sequenceToBitSet.put(kv.getContig(), bits);
-                }
-                if (variantsToMatch.isEmpty() ||
-                        (kv.isSNP() && variantsToMatch.contains(VariantType.SNP)) ||
-                        (kv.isIndel() && variantsToMatch.contains(VariantType.insertion)) ||
-                        (kv.isIndel() && variantsToMatch.contains(VariantType.deletion))) {
-
-                    for (int i = kv.getStart(); i <= kv.getEnd(); i++)  bits.set(i, true);
+                            for (int i = kv.getStart(); i <= kv.getEnd(); i++)  bits.set(i, true);
+                        }
+                    }
+                    progress.map(p -> p.record(kv.getContig(), kv.getStart()));
                 }
             }
-            progress.map(p -> p.record(kv.getContig(), kv.getStart()));
         }
-
-        CloserUtil.close(variantReader);
     }
 
     /**
