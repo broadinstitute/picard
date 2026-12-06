@@ -26,6 +26,7 @@ package picard.sam.markduplicates;
 
 import htsjdk.samtools.DuplicateSet;
 import htsjdk.samtools.DuplicateSetIterator;
+import htsjdk.samtools.SAMException;
 import htsjdk.samtools.SAMRecordDuplicateComparator;
 import htsjdk.samtools.metrics.MetricsFile;
 import htsjdk.samtools.util.*;
@@ -60,6 +61,10 @@ import java.util.Map;
  * This is due to the need to buffer small genomic windows to ensure integrity of the duplicate marking, while large skips
  * (ex. skipping introns) in the alignment records would force making that window very large, thus exhausting memory. </p>
  *
+ * <p>Both mapped ends of each pair need an MC (mate CIGAR) tag. Use FixMateInformation with
+ * ADD_MATE_CIGAR=true on input containing both primary mates, then use its coordinate-sorted output here.
+ * FixMateInformation leaves secondary alignments unchanged. Check the named read and its mate if MC is
+ * still missing after mate repair.</p>
  * <p>Note: Metrics labeled as percentages are actually expressed as fractions!</p>
  * <h4>Usage example:</h4>
  * <pre>
@@ -99,6 +104,10 @@ public class UmiAwareMarkDuplicatesWithMateCigar extends SimpleMarkDuplicatesWit
             "<p>Note also that this tool will not work with alignments that have large gaps or deletions, such as those from RNA-seq data." +
             "This is due to the need to buffer small genomic windows to ensure integrity of the duplicate marking, while large skips" +
             "(ex. skipping introns) in the alignment records would force making that window very large, thus exhausting memory. </p>" +
+            "<p>Both mapped ends of each pair need an MC (mate CIGAR) tag. Use FixMateInformation with " +
+            "ADD_MATE_CIGAR=true on input containing both primary mates, then use its coordinate-sorted output here. " +
+            "FixMateInformation leaves secondary alignments unchanged. Check the named read and its mate if MC is " +
+            "still missing after mate repair.</p>" +
             "<p>Note: Metrics labeled as percentages are actually expressed as fractions!</p>" +
             "<h4>Usage example:</h4>" +
             "<pre>" +
@@ -135,7 +144,18 @@ public class UmiAwareMarkDuplicatesWithMateCigar extends SimpleMarkDuplicatesWit
         IOUtil.assertFileIsWritable(UMI_METRICS_FILE);
 
         // Perform Mark Duplicates work
-        final int retval = super.doWork();
+        final int retval;
+        try {
+            retval = super.doWork();
+        } catch (final SAMException e) {
+            if (e.getMessage() != null && e.getMessage().startsWith("Mate CIGAR (Tag MC) not found")) {
+                throw new SAMException(e.getMessage() +
+                        "\nCheck the named record and its mate in the input. " +
+                        "FixMateInformation with ADD_MATE_CIGAR=true can repair complete primary pairs, " +
+                        "but leaves secondary alignments unchanged.", e);
+            }
+            throw e;
+        }
 
         // Add results in metrics to the metricsFile
         final MetricsFile<UmiMetrics, Double> metricsFile = getMetricsFile();
