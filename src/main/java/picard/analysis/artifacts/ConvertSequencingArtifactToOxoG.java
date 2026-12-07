@@ -16,10 +16,10 @@ import picard.cmdline.programgroups.DiagnosticsAndQCProgramGroup;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeSet;
 
 @CommandLineProgramProperties(
         summary = ConvertSequencingArtifactToOxoG.USAGE_SUMMARY + ConvertSequencingArtifactToOxoG.USAGE_DETAILS,
@@ -130,8 +130,9 @@ public class ConvertSequencingArtifactToOxoG extends CommandLineProgram {
          * Determine output fields. Just copy these from the input for now.
          */
         final String oxogSampleAlias = preAdapterDetailMetricsList.get(0).SAMPLE_ALIAS;
-        final Set<String> oxogLibraries = new HashSet<>();
-        final Set<String> oxogContexts = new HashSet<>();
+        // sorted, so that the order of the output rows does not depend on hashing
+        final Set<String> oxogLibraries = new TreeSet<>();
+        final Set<String> oxogContexts = new TreeSet<>();
         for (final PreAdapterDetailMetrics preAdapter : preAdapterDetailMetricsList) {
             oxogLibraries.add(preAdapter.LIBRARY);
             // Remember that OxoG only reports on the 'C' contexts

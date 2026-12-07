@@ -9,6 +9,8 @@ import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
 import java.util.HashSet;
+import java.util.List;
+import java.util.stream.Collectors;
 
 public class CollectOxoGMetricsTest {
     private static final File TEST_DATA_DIR = new File("testdata/picard/sam/");
@@ -32,7 +34,7 @@ public class CollectOxoGMetricsTest {
         output.read(new FileReader(outputFile));
 
         {
-            final int metricsNumber = 4; // metrics number for testing (randomly chosen) that corresponds "TCT" context string.
+            final int metricsNumber = 15; // metrics number for testing (randomly chosen) that corresponds "TCT" context string.
             final CollectOxoGMetrics.CpcgMetrics metrics = output.getMetrics().get(metricsNumber);
 
             Assert.assertEquals(metrics.SAMPLE_ALIAS, "Hi,Momma!");
@@ -61,7 +63,7 @@ public class CollectOxoGMetricsTest {
         {
             // metrics number for testing that corresponds "GCA" context string
             // (which is at the end of chr8 and is covered by a read).
-            final int metricsNumber = 3;
+            final int metricsNumber = 8; // "GCA"
             final CollectOxoGMetrics.CpcgMetrics metrics = output.getMetrics().get(metricsNumber);
 
             Assert.assertEquals(metrics.SAMPLE_ALIAS, "Hi,Momma!");
@@ -147,7 +149,7 @@ public class CollectOxoGMetricsTest {
         final MetricsFile<CollectOxoGMetrics.CpcgMetrics, Comparable<?>> output = new MetricsFile<>();
         output.read(new FileReader(outputFile));
 
-        final int metricsNumber = 141; // metrics number that corresponds "GGCTG" context string.
+        final int metricsNumber = 174; // metrics number that corresponds "GGCTG" context string.
         final CollectOxoGMetrics.CpcgMetrics metrics = output.getMetrics().get(metricsNumber);
 
         Assert.assertEquals(metrics.SAMPLE_ALIAS, "Hi,Momma!");
@@ -172,6 +174,23 @@ public class CollectOxoGMetricsTest {
         Assert.assertEquals(metrics.G_REF_OXO_Q, Double.NaN);
     }
 
+
+    @Test
+    public void testRowsAreSortedByContext() throws IOException {
+        final File outputFile = File.createTempFile("testRowsAreSortedByContext", ".oxo_g_metrics");
+        outputFile.deleteOnExit();
+        final String[] args = new String[]{
+                "INPUT=" + SAM_FILE.getAbsolutePath(),
+                "OUTPUT=" + outputFile.getAbsolutePath(),
+                "REFERENCE_SEQUENCE=" + REFERENCE_SEQUENCE.getAbsolutePath()
+        };
+        Assert.assertEquals(new CollectOxoGMetrics().instanceMain(args), 0);
+
+        final List<String> contexts = MetricsFile.<CollectOxoGMetrics.CpcgMetrics>readBeans(outputFile).stream()
+                .map(m -> m.CONTEXT).collect(Collectors.toList());
+        Assert.assertEquals(contexts.size(), 16);
+        Assert.assertEquals(contexts, contexts.stream().sorted().collect(Collectors.toList()));
+    }
 
     @DataProvider(name = "RightOptions")
     public static Object[][] rightOptions() {

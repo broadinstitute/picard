@@ -246,8 +246,9 @@ public class CollectOxoGMetrics extends CommandLineProgram {
                     REFERENCE_SEQUENCE.getAbsolutePath());
         }
 
-        final Set<String> samples = new HashSet<>();
-        final Set<String> libraries = new HashSet<>();
+        // sorted, so that SAMPLE_ALIAS and the order of the output rows do not depend on hashing
+        final Set<String> samples = new TreeSet<>();
+        final Set<String> libraries = new TreeSet<>();
         
         if (in.getFileHeader().getReadGroups().isEmpty()) {
             throw new PicardException("This analysis requires a read group entry in the alignment file header");
@@ -336,7 +337,7 @@ public class CollectOxoGMetrics extends CommandLineProgram {
         }
 
         final MetricsFile<CpcgMetrics, Integer> file = getMetricsFile();
-        for (final List<Calculator> calcs : calculators.values()) {
+        for (final List<Calculator> calcs : new TreeMap<>(calculators).values()) {
             for (final Calculator calc : calcs) {
                 final CpcgMetrics m = calc.finish();
                 m.SAMPLE_ALIAS = StringUtil.join(",", new ArrayList<>(samples));
