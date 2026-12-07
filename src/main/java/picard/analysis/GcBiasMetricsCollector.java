@@ -378,9 +378,9 @@ public class GcBiasMetricsCollector extends MultiLevelCollector<GcBiasMetrics, I
     /////////////////////////////////////////////////////////////////////////////
      private void addRead(final GcObject gcObj, final SAMRecord rec, final String group, final byte[] gc, final byte[] refBases) {
         if (!rec.getReadPairedFlag() || rec.getFirstOfPairFlag()) ++gcObj.totalClusters;
-        final int pos = rec.getReadNegativeStrandFlag() ? rec.getAlignmentEnd() - scanWindowSize : rec.getAlignmentStart();
+        final int pos = rec.getReadNegativeStrandFlag() ? rec.getAlignmentEnd() - scanWindowSize + 1 : rec.getAlignmentStart();
         ++gcObj.totalAlignedReads;
-        if (pos > 0) {
+        if (pos > 0 && pos < gc.length) {
             final int windowGc = gc[pos];
             if (windowGc >= 0) {
                 ++gcObj.readsByGc[windowGc];
