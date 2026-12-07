@@ -21,6 +21,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
@@ -73,8 +74,8 @@ public class MakeVcfSampleNameMap extends CommandLineProgram {
     protected int doWork() {
         IOUtil.assertFileIsWritable(OUTPUT);
 
-        // For building the output-map without sample-name collisions.
-        final Map<String, String> pathToNameMap = new HashMap<>(INPUT.size());
+        // For building the output-map without sample-name collisions; keeps the input order.
+        final Map<String, String> pathToNameMap = new LinkedHashMap<>(INPUT.size());
         // For detecting sample-name collisions, so we can warn about them.
         final Map<String, String> nameToPathMap = new HashMap<>(INPUT.size());
 
