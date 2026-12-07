@@ -150,9 +150,10 @@ static final String USAGE_DETAILS = "<p>This tool examines two sources of sequen
     private String currentRefString = null;
     private int currentRefIndex = -1;
 
-    private final Set<String> samples = new HashSet<>();
-    private final Set<String> libraries = new HashSet<>();
-    private final Map<String, ArtifactCounter> artifactCounters = new HashMap<>();
+    // sorted, so that SAMPLE_ALIAS and the order of the output rows do not depend on hashing
+    private final Set<String> samples = new TreeSet<>();
+    private final Set<String> libraries = new TreeSet<>();
+    private final Map<String, ArtifactCounter> artifactCounters = new TreeMap<>();
 
     private static final Log log = Log.getInstance(CollectSequencingArtifactMetrics.class);
 
