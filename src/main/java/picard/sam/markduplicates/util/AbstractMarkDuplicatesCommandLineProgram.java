@@ -49,7 +49,7 @@ import picard.sam.util.PGTagArgumentCollection;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -123,7 +123,7 @@ public abstract class AbstractMarkDuplicatesCommandLineProgram extends AbstractO
     /**
      * The program groups that have been seen during the course of examining the input records.
      */
-    protected final Set<String> pgIdsSeen = new HashSet<>();
+    protected final Set<String> pgIdsSeen = new LinkedHashSet<>();
 
     /**
      * We have to re-chain the program groups based on this algorithm.  This returns the map from existing program group ID
