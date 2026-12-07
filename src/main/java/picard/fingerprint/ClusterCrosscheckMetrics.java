@@ -181,7 +181,7 @@ public class ClusterCrosscheckMetrics extends CommandLineProgram {
 
                                 return clusteredCrosscheckMetric;
                             })
-                            .collect(Collectors.toSet()));
+                            .collect(Collectors.toList()));
         }
         return clusteredMetrics;
     }
