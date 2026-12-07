@@ -134,6 +134,28 @@ public class CrosscheckReadGroupFingerprintsTest {
         doMatrixTest(args, metrics, expectedRetVal, numLibs, expectAllMatch);
     }
 
+    @Test
+    public void testMatrixOutputDoesNotDependOnDefaultLocale() throws IOException {
+        final File metrics = File.createTempFile("Fingerprinting", "NA1291.LB.locale.crosscheck_metrics");
+        metrics.deleteOnExit();
+
+        final String[] args = new String[]{
+                "INPUT=" + NA12891_r1.getAbsolutePath(),
+                "INPUT=" + NA12891_r2.getAbsolutePath(),
+                "OUTPUT=" + metrics.getAbsolutePath(),
+                "HAPLOTYPE_MAP=" + HAPLOTYPE_MAP,
+                "LOD_THRESHOLD=" + -1.0,
+                "CROSSCHECK_LIBRARIES=true"
+        };
+        final Locale defaultLocale = Locale.getDefault();
+        Locale.setDefault(Locale.FRANCE);
+        try {
+            doMatrixTest(args, metrics, 0, 2, true);
+        } finally {
+            Locale.setDefault(defaultLocale);
+        }
+    }
+
     @DataProvider(name = "bamFilesSources")
     public Object[][] bamFilesSources() {
 
