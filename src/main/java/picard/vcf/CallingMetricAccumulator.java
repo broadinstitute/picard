@@ -24,7 +24,6 @@ package picard.vcf;
  * THE SOFTWARE.
  */
 
-import htsjdk.samtools.util.CollectionUtil;
 import htsjdk.samtools.util.Log;
 import htsjdk.samtools.util.ProgressLogger;
 import htsjdk.variant.variantcontext.Genotype;
@@ -36,6 +35,7 @@ import picard.vcf.processor.VariantProcessor;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -68,7 +68,7 @@ public class CallingMetricAccumulator implements VariantProcessor.Accumulator<Ca
             });
 
             final Map<String, List<VariantCallingDetailMetrics>> sampleDetailsMap =
-                    details.stream().collect(Collectors.groupingBy(vcDetailMetrics -> vcDetailMetrics.SAMPLE_ALIAS));
+                    details.stream().collect(Collectors.groupingBy(vcDetailMetrics -> vcDetailMetrics.SAMPLE_ALIAS, LinkedHashMap::new, Collectors.toList()));
 
             final Collection<CollectVariantCallingMetrics.VariantCallingDetailMetrics> collapsedDetails = new ArrayList<>();
 
@@ -93,24 +93,18 @@ public class CallingMetricAccumulator implements VariantProcessor.Accumulator<Ca
     private final DbSnpBitSetUtil.DbSnpBitSets dbsnp;
     private final VariantCallingSummaryMetrics summaryMetric = new VariantCallingSummaryMetrics();
     /**
-     * A map of sample names to metrics.  If .get() for a not-yet-existing sample name, a metric is generated, inserted into the map,
-     * then returned.
+     * A map of sample names to metrics, in the order samples were first added (the VCF header order once setup is called).
+     * Use {@link #getDetailMetric(String)} to get a sample's metric, creating it if needed.
      */
-    private final CollectionUtil.DefaultingMap<String, VariantCallingDetailMetrics> sampleMetricsMap =
-            new CollectionUtil.DefaultingMap<>(
-                    sampleName -> {
-                        final VariantCallingDetailMetrics detail = new VariantCallingDetailMetrics();
-                        detail.SAMPLE_ALIAS = sampleName;
-                        return detail;
-                    }, true);
+    private final Map<String, VariantCallingDetailMetrics> sampleMetricsMap = new LinkedHashMap<>();
 
     public CallingMetricAccumulator(final DbSnpBitSetUtil.DbSnpBitSets dbsnp) {
         this.dbsnp = dbsnp;
     }
 
     public void setup(final VCFHeader vcfHeader) {
-        //Use sampleMetricsMap.get in case a sample isn't ever put in the map (due to being all HomRef for example)
-        vcfHeader.getGenotypeSamples().stream().forEach(sampleName -> sampleMetricsMap.get(sampleName));
+        //Use getDetailMetric in case a sample isn't ever put in the map (due to being all HomRef for example)
+        vcfHeader.getGenotypeSamples().stream().forEach(this::getDetailMetric);
     }
 
     /** Incorporates the provided variant's data into the metric analysis. */
@@ -124,7 +118,7 @@ public class CallingMetricAccumulator implements VariantProcessor.Accumulator<Ca
             vc.getSampleNames().stream()
                     .filter(sampleName -> !vc.getGenotype(sampleName).isHomRef())
                     .forEach(sampleName ->
-                            updateDetailMetric(sampleMetricsMap.get(sampleName), vc.getGenotype(sampleName), vc,
+                            updateDetailMetric(getDetailMetric(sampleName), vc.getGenotype(sampleName), vc,
                                     sampleName.equals(singletonSample)));
         }
     }
@@ -156,6 +150,14 @@ public class CallingMetricAccumulator implements VariantProcessor.Accumulator<Ca
         } else {
             return null;
         }
+    }
+
+    private VariantCallingDetailMetrics getDetailMetric(final String sampleName) {
+        return sampleMetricsMap.computeIfAbsent(sampleName, name -> {
+            final VariantCallingDetailMetrics detail = new VariantCallingDetailMetrics();
+            detail.SAMPLE_ALIAS = name;
+            return detail;
+        });
     }
 
     public Result result() {
