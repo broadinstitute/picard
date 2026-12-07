@@ -191,7 +191,7 @@ class MendelianViolationDetector implements VariantProcessor.Accumulator<Mendeli
                 continue;
             if (kidGt.isNoCall()) continue;
             if (momGt.isHomRef() && dadGt.isHomRef() && !kidGt.isHomRef()) {
-                if (kidGt.getPL()[0] < MIN_GQ) continue;
+                if (!kidGt.hasPL() || kidGt.getPL()[0] < MIN_GQ) continue;
             } else if (kidGt.getGQ() < MIN_GQ) continue;
 
             // Also filter on the DP for each of the samples - it's possible to miss hets when DP is too low

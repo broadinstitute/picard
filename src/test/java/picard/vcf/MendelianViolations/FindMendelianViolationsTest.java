@@ -2,10 +2,16 @@ package picard.vcf.MendelianViolations;
 
 import htsjdk.samtools.metrics.MetricsFile;
 import htsjdk.samtools.util.IOUtil;
+import htsjdk.samtools.util.Log;
+import htsjdk.samtools.util.ProgressLogger;
 import htsjdk.samtools.util.TestUtil;
 import htsjdk.tribble.index.IndexFactory;
 import htsjdk.tribble.readers.AsciiLineReader;
 import htsjdk.tribble.readers.LineIteratorImpl;
+import htsjdk.variant.variantcontext.Allele;
+import htsjdk.variant.variantcontext.GenotypeBuilder;
+import htsjdk.variant.variantcontext.VariantContext;
+import htsjdk.variant.variantcontext.VariantContextBuilder;
 import htsjdk.variant.vcf.VCFCodec;
 import org.testng.Assert;
 import org.testng.annotations.Test;
@@ -14,6 +20,8 @@ import picard.pedigree.Sex;
 import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.regex.Pattern;
 
 import static picard.vcf.MendelianViolations.MendelianViolationDetector.MendelianViolation.*;
@@ -158,5 +166,35 @@ public class FindMendelianViolationsTest {
 
     private int grepMv(final File file, final String regex) {
         return grep(file, "[;\t]MV="+regex+"[;\t]");
+    }
+
+    @Test
+    public void testOffspringWithoutPL() {
+        final MendelianViolationMetrics trio = new MendelianViolationMetrics();
+        trio.FAMILY_ID = "fam";
+        trio.MOTHER = "mom";
+        trio.FATHER = "dad";
+        trio.OFFSPRING = "kid";
+        trio.OFFSPRING_SEX = Sex.Female;
+
+        final MendelianViolationDetector detector = new MendelianViolationDetector(Collections.emptySet(),
+                Collections.emptySet(), Collections.emptySet(), 0.3, 30, 10, Collections.singletonList(trio),
+                Collections.emptyList(), new ProgressLogger(Log.getInstance(FindMendelianViolationsTest.class)));
+
+        final Allele ref = Allele.create("A", true);
+        final Allele alt = Allele.create("C");
+        // parents hom-ref, offspring het with GQ, DP and AD but no PL
+        final VariantContext ctx = new VariantContextBuilder("test", "chr1", 100, 100, Arrays.asList(ref, alt))
+                .genotypes(
+                        new GenotypeBuilder("mom", Arrays.asList(ref, ref)).GQ(99).DP(30).make(),
+                        new GenotypeBuilder("dad", Arrays.asList(ref, ref)).GQ(99).DP(30).make(),
+                        new GenotypeBuilder("kid", Arrays.asList(ref, alt)).GQ(99).DP(30).AD(new int[]{15, 15}).make())
+                .make();
+
+        detector.accumulate(ctx);
+
+        // without a PL the offspring's het call cannot be checked against MIN_GQ, so the site is skipped
+        Assert.assertEquals(trio.NUM_VARIANT_SITES, 0);
+        Assert.assertEquals(trio.NUM_DIPLOID_DENOVO, 0);
     }
 }
