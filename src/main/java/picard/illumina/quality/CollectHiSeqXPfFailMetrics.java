@@ -39,6 +39,7 @@ import picard.illumina.parser.IlluminaDataProviderFactory;
 import picard.illumina.parser.IlluminaDataType;
 import picard.illumina.parser.ReadData;
 import picard.illumina.parser.ReadStructure;
+import picard.illumina.parser.readers.BaseBclReader;
 import picard.illumina.parser.readers.BclQualityEvaluationStrategy;
 import picard.util.help.HelpConstants;
 
@@ -400,7 +401,7 @@ public class CollectHiSeqXPfFailMetrics extends CommandLineProgram {
 
             final int length = read.getBases().length;
 
-            numNs = countEquals(read.getBases(), (byte) '.'); // Ns are returned as periods from Illumina
+            numNs = countEquals(read.getBases(), BaseBclReader.NO_CALL_BASE);
             numQGtTwo = countGreaterThan(read.getQualities(), (byte) 2);
 
             failClass = PfFailReason.UNKNOWN; //for cases not covered below
