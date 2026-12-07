@@ -30,13 +30,16 @@ import htsjdk.samtools.SAMFileWriterFactory;
 import htsjdk.samtools.SAMReadGroupRecord;
 import htsjdk.samtools.SAMRecord;
 import htsjdk.samtools.SAMRecordSetBuilder;
+import htsjdk.samtools.SAMSequenceRecord;
 import htsjdk.samtools.metrics.MetricsFile;
 import htsjdk.samtools.SAMException;
+import htsjdk.samtools.reference.ReferenceSequence;
 import htsjdk.variant.utils.SAMSequenceDictionaryExtractor;
 import org.testng.Assert;
 import org.testng.annotations.BeforeTest;
 import org.testng.annotations.Test;
 import picard.cmdline.CommandLineProgramTest;
+import picard.metrics.GcBiasMetrics;
 import picard.sam.SortSam;
 import picard.util.RExecutor;
 import picard.vcf.VcfTestUtils;
@@ -49,6 +52,8 @@ import java.io.FileReader;
 import java.io.IOException;
 import java.io.PrintStream;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Random;
 
@@ -565,5 +570,36 @@ public class CollectGcBiasMetricsTest extends CommandLineProgramTest {
                 Assert.assertEquals(metrics.GC_NC_80_100, 0.0);
             }
         }
+    }
+
+    @Test
+    public void testReadPastLastWindowIsNotCountedInGcBins() {
+        // A 400 base contig with 50% GC everywhere and a 100 base window: windows start at positions 1-299 only.
+        final int windowSize = 100;
+        final byte[] bases = "ACGT".repeat(100).getBytes();
+        final SAMFileHeader header = new SAMFileHeader();
+        header.addSequence(new SAMSequenceRecord("chr1", bases.length));
+        final SAMRecord rec = new SAMRecord(header);
+        rec.setReadName("read1");
+        rec.setReferenceName("chr1");
+        rec.setAlignmentStart(320);
+        rec.setCigarString("50M");
+        rec.setReadBases(Arrays.copyOfRange(bases, 319, 369));
+        rec.setBaseQualities(new byte[50]);
+
+        final int[] windowsByGc = new int[101];
+        windowsByGc[50] = 299;
+        final GcBiasMetricsCollector collector = new GcBiasMetricsCollector(
+                EnumSet.of(MetricAccumulationLevel.ALL_READS), windowsByGc, header.getReadGroups(), windowSize, false);
+        collector.acceptRecord(rec, new ReferenceSequence("chr1", 0, bases));
+        collector.finish();
+
+        final MetricsFile<GcBiasMetrics, Integer> file = new MetricsFile<>();
+        collector.addAllLevelsToFile(file);
+        int readStarts = 0;
+        for (final GcBiasDetailMetrics detail : file.getMetrics().get(0).DETAILS.getMetrics()) {
+            readStarts += detail.READ_STARTS;
+        }
+        Assert.assertEquals(readStarts, 0, "A read with no complete window was assigned to a GC bin");
     }
 }
