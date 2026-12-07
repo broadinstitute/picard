@@ -5,6 +5,8 @@ import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
 import java.io.PrintStream;
+import java.nio.file.Files;
+import java.util.Arrays;
 
 import org.testng.Assert;
 import org.testng.annotations.Test;
@@ -165,6 +167,47 @@ public class CollectBaseDistributionByCycleTest extends CommandLineProgramTest {
         }
 
         Assert.assertEquals(pdf.length(), 0);
+    }
+
+    @Test
+    public void testBaseClasses() throws IOException {
+        // A, C, G and T, then bases counted as N: N, IUPAC codes and '='
+        // (the SAM reader upper-cases bases and turns '.' into N before the tool sees them)
+        final String bases = "AACCGGTTNRYKM=";
+        final File input = File.createTempFile("bases", ".sam");
+        final File outfile = File.createTempFile("test", ".basedistributionbycycle");
+        input.deleteOnExit();
+        outfile.deleteOnExit();
+        Files.write(input.toPath(), Arrays.asList(
+                "@HD\tVN:1.6\tSO:unsorted",
+                "@SQ\tSN:chr1\tLN:1000",
+                "r1\t0\tchr1\t1\t60\t" + bases.length() + "M\t*\t0\t0\t" + bases + "\t" + "I".repeat(bases.length()),
+                "r2\t16\tchr1\t1\t60\t" + bases.length() + "M\t*\t0\t0\t" + bases + "\t" + "I".repeat(bases.length())));
+
+        Assert.assertEquals(runPicardCommandLine(new String[]{"INPUT=" + input.getAbsolutePath(), "OUTPUT=" + outfile.getAbsolutePath()}), 0);
+
+        final MetricsFile<BaseDistributionByCycleMetrics, Comparable<?>> output = new MetricsFile<>();
+        output.read(new FileReader(outfile));
+        Assert.assertEquals(output.getMetrics().size(), bases.length());
+
+        // r1 is read forward, r2 (negative strand) from its last base, so each cycle sees bases[c-1] and bases[length-c]
+        for (final BaseDistributionByCycleMetrics metrics : output.getMetrics()) {
+            final int cycle = metrics.CYCLE;
+            final double[] expected = new double[5];
+            expected[baseClass(bases.charAt(cycle - 1))] += 50;
+            expected[baseClass(bases.charAt(bases.length() - cycle))] += 50;
+            Assert.assertEquals(new double[]{metrics.PCT_A, metrics.PCT_C, metrics.PCT_G, metrics.PCT_T, metrics.PCT_N}, expected, "cycle " + cycle);
+        }
+    }
+
+    private static int baseClass(final char base) {
+        switch (Character.toUpperCase(base)) {
+            case 'A': return 0;
+            case 'C': return 1;
+            case 'G': return 2;
+            case 'T': return 3;
+            default: return 4;
+        }
     }
 
     @Test
