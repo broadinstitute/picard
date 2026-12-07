@@ -427,7 +427,7 @@ public class AlignmentSummaryMetricsCollector extends SAMRecordAndReferenceMulti
                         final int readBaseIndex = readIndex + i;
                         boolean mismatch = refBases != null && !SequenceUtil.basesEqual(readBases[readBaseIndex], refBases[refIndex + i]);
 
-                        final boolean bisulfiteMatch = refBases != null && isBisulfiteSequenced && SequenceUtil.bisulfiteBasesEqual(record.getReadNegativeStrandFlag(), readBases[readBaseIndex], refBases[readBaseIndex]);
+                        final boolean bisulfiteMatch = refBases != null && isBisulfiteSequenced && SequenceUtil.bisulfiteBasesEqual(record.getReadNegativeStrandFlag(), readBases[readBaseIndex], refBases[refIndex + i]);
 
                         final boolean bisulfiteBase = mismatch && bisulfiteMatch;
                         mismatch = mismatch && !bisulfiteMatch;
