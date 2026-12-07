@@ -369,6 +369,30 @@ public class ClippingUtilityTest {
                 String.format("Expected '%s' to contain '%s'", marker.getAdapters()[0].getName(), adapterPair.getName()));
     }
 
+    /**
+     * Confirm that adapters seen equally often are all kept when the adapter list is pruned.
+     */
+    @Test
+    public void testAdapterListTruncationKeepsTies() {
+        final int readLength = 100;
+        final AdapterMarker marker =
+                new AdapterMarker(IlluminaAdapterPair.PAIRED_END, IlluminaAdapterPair.NEXTERA_V2).
+                        setThresholdForSelectingAdaptersToKeep(4).
+                        setNumAdaptersToKeep(1);
+        Assert.assertEquals(marker.getAdapters().length, 2);
+
+        int adapterPosition = 1;
+        for (int i = 0; i < 2; ++i) {
+            for (final IlluminaAdapterPair adapterPair : new IlluminaAdapterPair[]{IlluminaAdapterPair.PAIRED_END, IlluminaAdapterPair.NEXTERA_V2}) {
+                final SAMRecord rec = createSamRecordWithAdapterSequence(readLength, adapterPair, adapterPosition++);
+                Assert.assertNotNull(marker.adapterTrimIlluminaSingleRead(rec));
+            }
+        }
+
+        // Both adapters were seen twice, so both are tied for the top spot and must be kept.
+        Assert.assertEquals(marker.getAdapters().length, 2, "Tied adapters were not all kept");
+    }
+
     @DataProvider(name="testAdapterListTruncationDataProvider")
     public Object[][] testAdapterListTruncationDataProvider() {
         Object[][] ret = new Object[IlluminaAdapterPair.values().length][];
