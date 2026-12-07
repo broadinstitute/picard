@@ -25,6 +25,7 @@ package picard.vcf;
  */
 
 import htsjdk.samtools.metrics.MetricsFile;
+import htsjdk.variant.vcf.VCFFileReader;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 import picard.nio.PicardHtsPath;
@@ -33,6 +34,7 @@ import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * Test for CollectVariantCallingMetrics
@@ -116,6 +118,33 @@ public class CollectVariantCallingMetricsTest {
         });
 
         Assert.assertEquals(detailMetrics.size(), 50, "Did not parse the desired number of detail metrics.");
+    }
+
+    @Test
+    public void testDetailMetricsFollowVcfSampleOrder() throws IOException {
+        final PicardHtsPath dbSnpFile = new PicardHtsPath(new File(TEST_DATA_DIR, "mini.dbsnp.vcf"));
+        final PicardHtsPath vcfFile = new PicardHtsPath(new File(TEST_DATA_DIR, "mini.vcf"));
+        final File outFile = File.createTempFile("vcmetrics_sample_order", "");
+        outFile.deleteOnExit();
+        final File detailFile = new File(outFile.getAbsolutePath() + ".variant_calling_detail_metrics");
+        detailFile.deleteOnExit();
+        new File(outFile.getAbsolutePath() + ".variant_calling_summary_metrics").deleteOnExit();
+
+        final CollectVariantCallingMetrics program = new CollectVariantCallingMetrics();
+        program.INPUT = vcfFile;
+        program.DBSNP = dbSnpFile;
+        program.OUTPUT = outFile;
+        Assert.assertEquals(program.doWork(), 0);
+
+        final MetricsFile<CollectVariantCallingMetrics.VariantCallingDetailMetrics, Comparable<?>> detail = new MetricsFile<>();
+        try (FileReader reader = new FileReader(detailFile)) {
+            detail.read(reader);
+        }
+        final List<String> samples;
+        try (VCFFileReader vcfReader = new VCFFileReader(new File(TEST_DATA_DIR, "mini.vcf"), false)) {
+            samples = vcfReader.getFileHeader().getGenotypeSamples();
+        }
+        Assert.assertEquals(detail.getMetrics().stream().map(m -> m.SAMPLE_ALIAS).collect(Collectors.toList()), samples);
     }
 
     @Test
