@@ -11,7 +11,7 @@ import picard.util.IlluminaUtil;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.HashMap;
-import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -56,7 +56,8 @@ public class BarcodeExtractor {
 
         this.noMatch = new BarcodeMetric(null, null, IlluminaUtil.barcodeSeqsToString(noMatchBarcode), noMatchBarcode);
 
-        Set<BarcodeExtractor.ByteString> barcodesBytes = new HashSet<>(barcodeToMetrics.size());
+        // keep the declared order: when two barcodes are equally close to a read, the first declared one is reported
+        Set<BarcodeExtractor.ByteString> barcodesBytes = new LinkedHashSet<>(barcodeToMetrics.size());
         for (final BarcodeMetric metric : barcodeToMetrics.values()) {
             barcodesBytes.add(new BarcodeExtractor.ByteString(metric.barcodeBytes));
             metrics.put(metric.BARCODE_WITHOUT_DELIMITER, metric);

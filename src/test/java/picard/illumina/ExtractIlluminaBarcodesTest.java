@@ -435,4 +435,36 @@ public class ExtractIlluminaBarcodesTest extends CommandLineProgramTest {
         Assert.assertEquals(match.getMismatches(), expectedMismatches);
         Assert.assertEquals(match.getMismatchesToSecondBest(), expectedSecondMismatches);
     }
+
+    @DataProvider
+    Object[][] equidistantBarcodeOrders() {
+        return new Object[][]{
+                {Arrays.asList("AAAA", "CCCC")},
+                {Arrays.asList("CCCC", "AAAA")},
+                {Arrays.asList("ACGT", "TGCA")},
+                {Arrays.asList("TGCA", "ACGT")},
+        };
+    }
+
+    @Test(dataProvider = "equidistantBarcodeOrders")
+    void testEquidistantBarcodesResolvedInDeclaredOrder(final List<String> declaredBarcodes) {
+        final Map<String, BarcodeMetric> barcodeMetrics = new LinkedHashMap<>();
+        for (final String barcode : declaredBarcodes) {
+            barcodeMetrics.put(barcode, new BarcodeMetric("dummy_name", "dummy_library", barcode, new String[]{barcode}));
+        }
+        final BarcodeMetric noMatchMetric = new BarcodeMetric(null, null, "NNNN", new String[]{"NNNN"});
+
+        final BarcodeExtractor barcodeExtractor = new BarcodeExtractor(barcodeMetrics, noMatchMetric,
+                new ReadStructure("10T4B10T"), 2, 2, 1, 20, DistanceMetric.HAMMING);
+
+        // the read is two mismatches away from both barcodes
+        final String first = declaredBarcodes.get(0);
+        final String second = declaredBarcodes.get(1);
+        final String read = first.substring(0, 2) + second.substring(2);
+        final BarcodeExtractor.BarcodeMatch match = barcodeExtractor.calculateBarcodeMatch(
+                new byte[][]{read.getBytes()}, new byte[][]{"IIII".getBytes()}, false);
+
+        Assert.assertFalse(match.isMatched());
+        Assert.assertEquals(match.getBarcode(), first.toLowerCase());
+    }
 }
