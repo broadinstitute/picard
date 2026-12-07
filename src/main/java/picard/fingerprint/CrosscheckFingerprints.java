@@ -57,6 +57,7 @@ import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
@@ -798,7 +799,7 @@ public class CrosscheckFingerprints extends CommandLineProgram {
 
     private void writeMatrix() {
 
-        final NumberFormat format = NumberFormat.getInstance();
+        final NumberFormat format = NumberFormat.getInstance(Locale.US);
         format.setMaximumFractionDigits(4);
 
         try (final OutputStream stream = new FileOutputStream(MATRIX_OUTPUT);
