@@ -31,6 +31,7 @@ import htsjdk.samtools.SAMFileWriterFactory;
 import htsjdk.samtools.SAMReadGroupRecord;
 import htsjdk.samtools.SAMRecord;
 import htsjdk.samtools.SAMRecordSetBuilder;
+import htsjdk.samtools.SAMSequenceRecord;
 import htsjdk.samtools.SamReader;
 import htsjdk.samtools.metrics.MetricsFile;
 import htsjdk.samtools.util.Histogram;
@@ -49,6 +50,7 @@ import picard.vcf.VcfTestUtils;
 import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.util.Random;
 
 /**
@@ -271,6 +273,52 @@ public class CollectWgsMetricsTest extends CommandLineProgramTest {
         }
     }
 
+
+    @Test
+    public void testFastAlgorithmWithDisjointIntervals() throws IOException {
+        final String headerText = "@HD\tVN:1.6\tSO:coordinate\n@SQ\tSN:chr1\tLN:100\n";
+        final File directory = getTempOutputDir();
+        final File reference = new File(directory, "disjoint-reference.fa");
+        Files.writeString(reference.toPath(), ">chr1\n" + "A".repeat(100) + "\n");
+        Files.writeString(new File(directory, "disjoint-reference.fa.fai").toPath(), "chr1\t100\t6\t100\t101\n");
+        Files.writeString(new File(directory, "disjoint-reference.dict").toPath(), headerText);
+        final File intervals = new File(directory, "disjoint.interval_list");
+        Files.writeString(intervals.toPath(), headerText + "chr1\t10\t55\t+\ta\nchr1\t65\t90\t+\tb\n");
+
+        final File input = new File(directory, "disjoint-reads.bam");
+        final SAMFileHeader header = new SAMFileHeader();
+        header.addSequence(new SAMSequenceRecord("chr1", 100));
+        header.setSortOrder(SAMFileHeader.SortOrder.coordinate);
+        try (SAMFileWriter writer = new SAMFileWriterFactory().setCreateIndex(true).makeBAMWriter(header, true, input)) {
+            for (final int position : new int[] {1, 14, 19, 29, 52, 57, 59, 65, 81}) {
+                final SAMRecord read = new SAMRecord(header);
+                read.setReadName("read_" + position);
+                read.setReferenceName("chr1");
+                read.setAlignmentStart(position);
+                read.setCigarString("15M");
+                read.setMappingQuality(60);
+                read.setReadString("A".repeat(15));
+                read.setBaseQualityString("I".repeat(15));
+                writer.addAlignment(read);
+            }
+        }
+
+        final File regular = getTempOutputFile("disjoint-regular", ".wgs_metrics");
+        final File fast = getTempOutputFile("disjoint-fast", ".wgs_metrics");
+        for (final File metrics : new File[] {regular, fast}) {
+            Assert.assertEquals(runPicardCommandLine(new String[] {
+                "INPUT=" + input,
+                "REFERENCE_SEQUENCE=" + reference,
+                "INTERVALS=" + intervals,
+                "OUTPUT=" + metrics,
+                "USE_FAST_ALGORITHM=" + (metrics == fast),
+                "COUNT_UNPAIRED=true",
+                "SAMPLE_SIZE=20"
+            }), 0);
+        }
+
+        Assert.assertTrue(MetricsFile.areMetricsEqual(regular, fast));
+    }
 
     @Test(dataProvider = "wgsAlgorithm")
     public void testLargeIntervals(final String useFastAlgorithm) throws IOException {

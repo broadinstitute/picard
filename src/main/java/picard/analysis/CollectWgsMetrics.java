@@ -141,7 +141,7 @@ static final String USAGE_DETAILS = "<p>This tool collects metrics about the fra
     @Argument(doc="Allele fraction for which to calculate theoretical sensitivity.", optional = true)
     public List<Double> ALLELE_FRACTION = new ArrayList<>(Arrays.asList(0.001, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.3, 0.5));
 
-    @Argument(doc = "If true, fast algorithm is used.")
+    @Argument(doc = "If true, fast algorithm is used. Multiple disjoint intervals on a contig use the regular algorithm.")
     public boolean USE_FAST_ALGORITHM = false;
 
     @Argument(doc = "Average read length in the file. Default is 150.", optional = true)
@@ -378,10 +378,14 @@ static final String USAGE_DETAILS = "<p>This tool collects metrics about the fra
      * otherwise default algorithm is used and {@link htsjdk.samtools.util.SamLocusIterator} is returned.
      */
     protected AbstractLocusIterator getLocusIterator(final SamReader in) {
+        final IntervalList intervals = INTERVALS == null ? null : IntervalList.fromFile(INTERVALS);
         if (USE_FAST_ALGORITHM) {
-            return (INTERVALS != null) ? new EdgeReadIterator(in, IntervalList.fromFile(INTERVALS)) : new EdgeReadIterator(in);
+            if (!hasDisjointIntervals(intervals)) {
+                return intervals == null ? new EdgeReadIterator(in) : new EdgeReadIterator(in, intervals);
+            }
+            log.warn("Using the regular algorithm because a contig has multiple disjoint intervals.");
         }
-        SamLocusIterator iterator = (INTERVALS != null) ? new SamLocusIterator(in, IntervalList.fromFile(INTERVALS)) : new SamLocusIterator(in);
+        SamLocusIterator iterator = intervals == null ? new SamLocusIterator(in) : new SamLocusIterator(in, intervals);
         iterator.setMaxReadsToAccumulatePerLocus(LOCUS_ACCUMULATION_CAP);
         iterator.setEmitUncoveredLoci(true);
         iterator.setQualityScoreCutoff(0);
@@ -397,8 +401,17 @@ static final String USAGE_DETAILS = "<p>This tool collects metrics about the fra
      * otherwise default algorithm is used and {@link picard.analysis.CollectWgsMetrics.WgsMetricsCollector} is returned.
      */
     protected AbstractWgsMetricsCollector getCollector(final int coverageCap, final IntervalList intervals) {
-        return USE_FAST_ALGORITHM ? new FastWgsMetricsCollector(this, coverageCap, intervals) :
-                new WgsMetricsCollector(this, coverageCap, intervals);
+        return USE_FAST_ALGORITHM && !hasDisjointIntervals(intervals)
+                ? new FastWgsMetricsCollector(this, coverageCap, intervals)
+                : new WgsMetricsCollector(this, coverageCap, intervals);
+    }
+
+    private static boolean hasDisjointIntervals(final IntervalList intervals) {
+        if (intervals == null) {
+            return false;
+        }
+        final List<Interval> mergedIntervals = intervals.uniqued().getIntervals();
+        return mergedIntervals.stream().map(Interval::getContig).distinct().count() < mergedIntervals.size();
     }
 
     protected static class WgsMetricsCollector extends AbstractWgsMetricsCollector<SamLocusIterator.RecordAndOffset> {
