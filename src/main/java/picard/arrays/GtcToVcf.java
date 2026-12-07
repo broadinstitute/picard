@@ -72,6 +72,7 @@ import picard.pedigree.Sex;
 import java.io.File;
 import java.io.IOException;
 import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -80,6 +81,7 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
@@ -162,6 +164,7 @@ public class GtcToVcf extends CommandLineProgram {
     static {
         df.setMaximumFractionDigits(3);
         df.setGroupingSize(0);
+        df.setDecimalFormatSymbols(DecimalFormatSymbols.getInstance(Locale.US));
     }
 
     int NumZeroedOutAssays = 0;
