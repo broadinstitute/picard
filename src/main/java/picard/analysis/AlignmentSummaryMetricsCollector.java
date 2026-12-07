@@ -341,7 +341,9 @@ public class AlignmentSummaryMetricsCollector extends SAMRecordAndReferenceMulti
                 }
 
                 readLengthHistogram.increment(record.getReadBases().length);
-                alignedReadLengthHistogram.increment(getUnclippedBaseCount(record.getCigar()));
+                if (!record.getReadUnmappedFlag()) {
+                    alignedReadLengthHistogram.increment(getUnclippedBaseCount(record.getCigar()));
+                }
 
                 // See if the read is an adapter sequence
                 if (adapterUtility.isAdapter(record)) {

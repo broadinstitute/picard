@@ -39,8 +39,10 @@ import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
 import java.io.PrintStream;
+import java.nio.file.Files;
 import java.text.NumberFormat;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -843,5 +845,37 @@ public class CollectAlignmentSummaryMetricsTest extends CommandLineProgramTest {
             Assert.assertEquals(metrics.PF_MISMATCH_RATE, 0.0);
             Assert.assertEquals(metrics.BAD_CYCLES, 0);
         }
+    }
+
+    @Test
+    public void testMeanAlignedReadLengthIgnoresUnmappedReads() throws IOException {
+        // One mapped and one unmapped 20-base read: the mean aligned read length is 20.
+        final File input = getTempOutputFile("testMeanAlignedReadLength", ".sam");
+        Files.write(input.toPath(), Arrays.asList(
+                "@HD\tVN:1.0\tSO:coordinate",
+                "@SQ\tSN:chr1\tLN:101",
+                "@RG\tID:0\tSM:sample\tLB:lib",
+                "mapped\t0\tchr1\t1\t60\t20M\t*\t0\t0\tTTCATGCTGAAGCCCTCTTA\tIIIIIIIIIIIIIIIIIIII\tRG:Z:0",
+                "unmapped\t4\t*\t0\t0\t*\t*\t0\t0\tTTCATGCTGAAGCCCTCTTA\tIIIIIIIIIIIIIIIIIIII\tRG:Z:0"));
+        final File reference = new File(TEST_DATA_DIR, "summary_alignment_stats_test.fasta");
+        final File outfile = getTempOutputFile("testMeanAlignedReadLength", ".txt");
+
+        final String[] args = new String[]{
+                "INPUT=" + input.getAbsolutePath(),
+                "OUTPUT=" + outfile.getAbsolutePath(),
+                "REFERENCE_SEQUENCE=" + reference.getAbsolutePath(),
+        };
+        Assert.assertEquals(runPicardCommandLine(args), 0);
+
+        final MetricsFile<AlignmentSummaryMetrics, Comparable<?>> output = new MetricsFile<>();
+        try (FileReader reader = new FileReader(outfile)) {
+            output.read(reader);
+        }
+
+        final AlignmentSummaryMetrics metrics = output.getMetrics().get(0);
+        Assert.assertEquals(metrics.CATEGORY, AlignmentSummaryMetrics.Category.UNPAIRED);
+        Assert.assertEquals(metrics.PF_READS, 2);
+        Assert.assertEquals(metrics.PF_READS_ALIGNED, 1);
+        Assert.assertEquals(metrics.MEAN_ALIGNED_READ_LENGTH, 20.0);
     }
 }
