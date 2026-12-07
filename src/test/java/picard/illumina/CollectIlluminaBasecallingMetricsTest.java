@@ -12,6 +12,7 @@ import java.io.File;
 import java.io.FileReader;
 import java.nio.file.Files;
 import java.util.ArrayList;
+import java.util.Locale;
 
 public class CollectIlluminaBasecallingMetricsTest {
     private static final File TEST_DATA_DIR = new File("testdata/picard/illumina/CollectIlluminaBasecallingMetrics");
@@ -150,6 +151,25 @@ public class CollectIlluminaBasecallingMetricsTest {
 
 
         Assert.assertEquals(metricsFile.getMetrics().size(),1);
+    }
+
+    @Test
+    public void testNonIndexedRunLane1UnderDecimalCommaLocale() throws Exception {
+        final File metricsFile = File.createTempFile("cibm.", ".metrics");
+        metricsFile.deleteOnExit();
+        final String[] args = {
+                "BASECALLS_DIR=" + new File(rootTestDir, "125T125T/Data/Intensities/BaseCalls").getPath(),
+                "LANE=1",
+                "OUTPUT=" + metricsFile.getPath(),
+                "READ_STRUCTURE=125T125T"
+        };
+        final Locale defaultLocale = Locale.getDefault();
+        Locale.setDefault(Locale.FRANCE);
+        try {
+            Assert.assertEquals(new CollectIlluminaBasecallingMetrics().instanceMain(args), 0);
+        } finally {
+            Locale.setDefault(defaultLocale);
+        }
     }
 
     @Test

@@ -46,6 +46,7 @@ import picard.util.TabbedTextFileWithHeaderParser;
 
 import java.io.File;
 import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
 import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -285,7 +286,7 @@ public class CollectIlluminaBasecallingMetrics extends CommandLineProgram {
             metrics.MEAN_PF_CLUSTERS_PER_TILE = Math.round(meanPfClustersPerTile);
             metrics.SD_PF_CLUSTERS_PER_TILE = Math.round(tileToPfClusterHistogram.getStandardDeviationBinSize(meanPfClustersPerTile));
 
-            final DecimalFormat decFormat = new DecimalFormat("#.##");
+            final DecimalFormat decFormat = new DecimalFormat("#.##", DecimalFormatSymbols.getInstance(Locale.US));
             final Histogram<Integer> laneToPctPfClusterHistogram = tileToPfClusterHistogram.divideByHistogram(tileToClusterHistogram);
             final double meanPctPfClustersPerTile = laneToPctPfClusterHistogram.getMeanBinSize();
             metrics.MEAN_PCT_PF_CLUSTERS_PER_TILE = (Double.isNaN(meanPctPfClustersPerTile) ? 0 : Double.valueOf(decFormat.format(meanPctPfClustersPerTile * 100)));
