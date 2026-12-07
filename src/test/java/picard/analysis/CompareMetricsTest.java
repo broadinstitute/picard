@@ -1,11 +1,13 @@
 package picard.analysis;
 
+import htsjdk.samtools.metrics.MetricsFile;
 import org.testng.Assert;
 import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
 import picard.PicardException;
 
 import java.io.File;
+import java.io.IOException;
 import java.util.Collections;
 import java.util.List;
 
@@ -129,5 +131,32 @@ public class CompareMetricsTest {
         final CompareMetrics.SimpleResult result = compareMetrics.compareMetricValues(value1, value2, "M");
         Assert.assertEquals(result.equal, expectedEqual);
         Assert.assertEquals(result.description, expectedDescription);
+    }
+
+    @Test
+    public void testCompareMetricsWithNullKeyValue() throws IOException {
+        // all-reads rows of AlignmentSummaryMetrics have no SAMPLE, so it is written as an empty value and read back as null
+        final File input1 = writeAlignmentSummaryMetrics(10);
+        final File input2 = writeAlignmentSummaryMetrics(11);
+
+        final CompareMetrics compareMetrics = new CompareMetrics();
+        compareMetrics.INPUT = asList(input1, input2);
+        compareMetrics.KEY = asList("CATEGORY", "SAMPLE");
+        compareMetrics.customCommandLineValidation();
+        Assert.assertEquals(compareMetrics.instanceMain(new String[0]), 1);
+    }
+
+    private static File writeAlignmentSummaryMetrics(final long totalReads) throws IOException {
+        final MetricsFile<AlignmentSummaryMetrics, Integer> metricsFile = new MetricsFile<>();
+        for (final AlignmentSummaryMetrics.Category category : asList(AlignmentSummaryMetrics.Category.FIRST_OF_PAIR, AlignmentSummaryMetrics.Category.PAIR)) {
+            final AlignmentSummaryMetrics metric = new AlignmentSummaryMetrics();
+            metric.CATEGORY = category;
+            metric.TOTAL_READS = totalReads;
+            metricsFile.addMetric(metric);
+        }
+        final File file = File.createTempFile("testCompareMetricsWithNullKeyValue", ".alignment_summary_metrics");
+        file.deleteOnExit();
+        metricsFile.write(file);
+        return file;
     }
 }
