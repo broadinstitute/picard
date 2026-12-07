@@ -288,7 +288,7 @@ public class CollectHiSeqXPfFailMetrics extends CommandLineProgram {
         private Exception exception = null;
         private final BaseIlluminaDataProvider provider;
         final private double pWriteDetailed;
-        final private Random random = new Random();
+        final private Random random;
 
         /**
          * Constructor
@@ -309,6 +309,8 @@ public class CollectHiSeqXPfFailMetrics extends CommandLineProgram {
             this.summaryMetric = summaryMetric;
             this.detailedMetrics = detailedMetrics;
             this.pWriteDetailed = pWriteDetailed;
+            // seeded per tile so that the sampled detailed metrics are reproducible regardless of thread scheduling
+            this.random = new Random(tile);
             this.provider = factory.makeDataProvider(tile);
         }
 
