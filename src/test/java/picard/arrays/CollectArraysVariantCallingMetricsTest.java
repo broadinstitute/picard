@@ -12,6 +12,7 @@ import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
 import java.util.List;
+import java.util.TimeZone;
 
 public class CollectArraysVariantCallingMetricsTest {
 
@@ -349,5 +350,42 @@ public class CollectArraysVariantCallingMetricsTest {
     public void testSexConcordance(Sex reportedSex, Sex fingerprintSex, Sex autocallSex, boolean expectedToPass) {
         boolean pass = CollectArraysVariantCallingMetrics.getSexConcordance(reportedSex.toSymbol(), fingerprintSex.toSymbol(), autocallSex.toSymbol());
         Assert.assertEquals(pass, expectedToPass);
+    }
+
+    @Test
+    public void testAutocallDateDoesNotDependOnDefaultTimeZone() throws IOException {
+        // The input header has autocallDate=04/18/2019 20:57, which is read as New York time, like imagingDate.
+        final TimeZone defaultTimeZone = TimeZone.getDefault();
+        try {
+            for (final String timeZone : new String[]{"UTC", "Asia/Tokyo"}) {
+                TimeZone.setDefault(TimeZone.getTimeZone(timeZone));
+                Assert.assertEquals(runAndGetAutocallDate("7991775143_R01C01_wo_optional_fields"),
+                        new Iso8601Date("2019-04-18T20:57:00-0400"), "Default time zone " + timeZone);
+            }
+        } finally {
+            TimeZone.setDefault(defaultTimeZone);
+        }
+    }
+
+    private Iso8601Date runAndGetAutocallDate(final String chipWellBarcode) throws IOException {
+        final File vcfFile = VcfTestUtils.createTemporaryIndexedVcfFromInput(new File(TEST_DATA_DIR, chipWellBarcode + ".vcf"), chipWellBarcode);
+        vcfFile.deleteOnExit();
+        final File outputBaseFile = File.createTempFile("collectArraysVariantCallingMetrics", "");
+        outputBaseFile.deleteOnExit();
+
+        final CollectArraysVariantCallingMetrics collectArraysVariantCallingMetrics = new CollectArraysVariantCallingMetrics();
+        collectArraysVariantCallingMetrics.INPUT = vcfFile;
+        collectArraysVariantCallingMetrics.DBSNP = new File(TEST_DBSNP_DATA_DIR, "mini.dbsnp.vcf");
+        collectArraysVariantCallingMetrics.OUTPUT = outputBaseFile;
+        collectArraysVariantCallingMetrics.NUM_PROCESSORS = 1;
+        Assert.assertEquals(collectArraysVariantCallingMetrics.doWork(), 0);
+
+        final File detailMetricsFile = new File(outputBaseFile.getAbsolutePath() + "." + CollectArraysVariantCallingMetrics.ArraysVariantCallingDetailMetrics.getFileExtension());
+        detailMetricsFile.deleteOnExit();
+        final MetricsFile<CollectArraysVariantCallingMetrics.ArraysVariantCallingDetailMetrics, Comparable<?>> detail = new MetricsFile<>();
+        try (FileReader reader = new FileReader(detailMetricsFile)) {
+            detail.read(reader);
+        }
+        return detail.getMetrics().get(0).AUTOCALL_DATE;
     }
 }
