@@ -2,6 +2,7 @@ package picard.analysis.replicates;
 
 import com.google.common.collect.ImmutableMap;
 import htsjdk.samtools.metrics.MetricsFile;
+import htsjdk.samtools.util.Histogram;
 import htsjdk.samtools.util.IOUtil;
 import htsjdk.samtools.util.TestUtil;
 import org.testng.Assert;
@@ -15,6 +16,7 @@ import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
 import java.lang.reflect.Field;
+import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -22,6 +24,8 @@ import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
 
 import static org.testng.Assert.assertEquals;
 
@@ -201,6 +205,52 @@ public class CollectIndependentReplicatesMetricTest {
             final Field o = IndependentReplicateMetric.class.getField(field);
             assertEquals(o.get(retval.getMetrics().get(0)), expectedValue, field);
         }
+    }
+
+    private static MetricsFile<IndependentReplicateMetric, Integer> runOnBam(final File vcf, final String bam) throws IOException {
+        final CollectIndependentReplicateMetrics est = new CollectIndependentReplicateMetrics();
+        est.INPUT = bams.get(bam);
+        est.VCF = vcf;
+        est.OUTPUT = IOUtil.newTempFile("singleHet", ".duplication_metric", new File[]{bamOutDir});
+        est.SAMPLE = "SAMPLE1";
+        est.OUTPUT.deleteOnExit();
+
+        est.doWork();
+
+        final MetricsFile<IndependentReplicateMetric, Integer> retval = new MetricsFile<>();
+        retval.read(new FileReader(est.OUTPUT));
+        return retval;
+    }
+
+    private static File filterVcf(final Predicate<String> keepLine) throws IOException {
+        final File vcf = File.createTempFile("hets_filtered", ".vcf");
+        vcf.deleteOnExit();
+        Files.write(vcf.toPath(), Files.readAllLines(new File(testdir, "hets.vcf").toPath()).stream()
+                .filter(keepLine)
+                .collect(Collectors.toList()));
+        return vcf;
+    }
+
+    @Test
+    public void testFinalLocusContributesToAlleleBalance() throws IOException {
+        // keep only the chr1 het site, so that it is the last locus and is closed by the end of the input
+        final MetricsFile<IndependentReplicateMetric, Integer> metrics = runOnBam(filterVcf(line -> !line.startsWith("chr2\t")), "twoPairs");
+
+        assertEquals(metrics.getMetrics().get(0).nSites, 1);
+        assertEquals(metrics.getMetrics().get(0).nThreeAllelesSites, 0);
+        final double alleleBalanceObservations = metrics.getAllHistograms().stream()
+                .filter(histogram -> histogram.getValueLabel().equals("alleleBalanceCount"))
+                .mapToDouble(Histogram::getSumOfValues).sum();
+        assertEquals(alleleBalanceObservations, 1.0);
+    }
+
+    @Test
+    public void testNoOverlappingReadsIsNotAThreeAlleleSite() throws IOException {
+        // keep only the chr2 sites, which no read in twopairs.sam overlaps
+        final MetricsFile<IndependentReplicateMetric, Integer> metrics = runOnBam(filterVcf(line -> !line.startsWith("chr1\t")), "twoPairs");
+
+        assertEquals(metrics.getMetrics().get(0).nSites, 0);
+        assertEquals(metrics.getMetrics().get(0).nThreeAllelesSites, 0);
     }
 
     /**

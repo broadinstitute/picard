@@ -308,9 +308,7 @@ public class CollectIndependentReplicateMetrics extends CommandLineProgram {
                 if (useLocus && newLocus) {
                     metric.merge(locusData);
                     log.debug("merging metric. total nSites so far: " + metric.nSites);
-                    //calculate allele balance with faux counts
-                    final byte alleleBalance = (byte) Math.round(100D * (locusData.nAlternateReads + 0.5) / (locusData.nAlternateReads + locusData.nReferenceReads + 1));
-                    alleleBalanceCount.increment(alleleBalance);
+                    alleleBalanceCount.increment(alleleBalance(locusData));
                     // we have merged now, no need to merge the old locus data or update the nSites until out of this while.
                     newLocus = false;
                 }
@@ -490,12 +488,16 @@ public class CollectIndependentReplicateMetrics extends CommandLineProgram {
                 break;
             }
         }
-        if (useLocus && newLocus) {
-            metric.merge(locusData);
-            log.debug("Merged final metric. nSites:" + metric.nSites);
-        } else {
-            metric.nThreeAllelesSites++;
-            log.debug("didn't merge last metric, due to 3rd allele: nThreeAllelesSites =" + metric.nThreeAllelesSites);
+        // newLocus is false only if no duplicate set was seen, in which case there is no last locus to close
+        if (newLocus) {
+            if (!useLocus) {
+                metric.nThreeAllelesSites++;
+                log.debug("didn't merge last metric, due to 3rd allele: nThreeAllelesSites =" + metric.nThreeAllelesSites);
+            } else {
+                metric.merge(locusData);
+                alleleBalanceCount.increment(alleleBalance(locusData));
+                log.debug("Merged final metric. nSites:" + metric.nSites);
+            }
         }
 
         log.info("Iteration done. Emitting metrics.");
@@ -527,6 +529,11 @@ public class CollectIndependentReplicateMetrics extends CommandLineProgram {
         DIFFERENT_ALLELES,
         REFERENCE_ALLELE,
         ALTERNATE_ALLELE
+    }
+
+    /** Allele balance of a locus in percent, with faux counts. */
+    private static byte alleleBalance(final IndependentReplicateMetric locusData) {
+        return (byte) Math.round(100D * (locusData.nAlternateReads + 0.5) / (locusData.nAlternateReads + locusData.nReferenceReads + 1));
     }
 
     /**
