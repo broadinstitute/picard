@@ -455,7 +455,7 @@ public class AlignmentSummaryMetricsCollector extends SAMRecordAndReferenceMulti
                         }
 
                         if (mismatch || SequenceUtil.isNoCall(readBases[readBaseIndex])) {
-                            badCycleHistogram.increment(CoordMath.getCycle(record.getReadNegativeStrandFlag(), readBases.length, i));
+                            badCycleHistogram.increment(CoordMath.getCycle(record.getReadNegativeStrandFlag(), readBases.length, readBaseIndex));
                         }
                     }
                 }
