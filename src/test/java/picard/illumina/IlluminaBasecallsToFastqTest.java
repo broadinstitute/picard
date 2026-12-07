@@ -83,6 +83,29 @@ public class IlluminaBasecallsToFastqTest extends CommandLineProgramTest {
     }
 
     @Test
+    public void testInlineBarcodeMetricsRequireDemultiplexing() throws Exception {
+        final String suffix = ".1.fastq";
+        final File outputFastq1 = File.createTempFile("nonBarcodedInlineMetrics.", suffix);
+        outputFastq1.deleteOnExit();
+        final String outputPrefix = outputFastq1.getAbsolutePath().substring(0, outputFastq1.getAbsolutePath().length() - suffix.length());
+        final File metricsFile = File.createTempFile("nonBarcodedInlineMetrics.", ".metrics");
+        metricsFile.deleteOnExit();
+
+        // There are no barcodes to match without demultiplexing, so the barcode metrics cannot be produced.
+        Assert.assertEquals(runPicardCommandLine(new String[]{
+                "BASECALLS_DIR=" + BASECALLS_DIR,
+                "LANE=1",
+                "READ_STRUCTURE=25T8B25T",
+                "OUTPUT_PREFIX=" + outputPrefix,
+                "RUN_BARCODE=HiMom",
+                "MACHINE_NAME=machine1",
+                "FLOWCELL_BARCODE=abcdeACXX",
+                "MATCH_BARCODES_INLINE=true",
+                "METRICS_FILE=" + metricsFile
+        }), 1);
+    }
+
+    @Test
     public void testAdapterTrimming() throws Exception {
         final String suffix = ".1.fastq";
         final File outputFastq1 = File.createTempFile("adapterTrimmed.", suffix);
