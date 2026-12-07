@@ -208,11 +208,12 @@ public class CalculateFingerprintMetrics extends CommandLineProgram {
 
         final MathUtils.RunningStat randomTrials = new MathUtils.RunningStat();
 
-        // get a bunch of random permutations of the fingerprint and compare to self
+        // get a bunch of random permutations of the fingerprint and compare to self.
+        // Only the LOD is used, so per-locus results and tumor-aware LODs are not computed.
         IntStream.range(0, NUMBER_OF_SAMPLING).forEach(i ->
-                randomTrials.push(FingerprintChecker.calculateMatchResults(fingerprint, randomizeFingerprint(fingerprint, rg)).getLOD()));
+                randomTrials.push(FingerprintChecker.calculateMatchResults(fingerprint, randomizeFingerprint(fingerprint, rg), 0, false, false).getLOD()));
 
-        fingerprintMetrics.LOD_SELF_CHECK = FingerprintChecker.calculateMatchResults(fingerprint, fingerprint).getLOD();
+        fingerprintMetrics.LOD_SELF_CHECK = FingerprintChecker.calculateMatchResults(fingerprint, fingerprint, 0, false, false).getLOD();
         fingerprintMetrics.DISCRIMINATORY_POWER = fingerprintMetrics.LOD_SELF_CHECK - randomTrials.mean();
 
         return fingerprintMetrics;

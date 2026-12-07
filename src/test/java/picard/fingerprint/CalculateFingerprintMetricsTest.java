@@ -49,6 +49,29 @@ public class CalculateFingerprintMetricsTest extends CommandLineProgramTest {
         runIt(fingerprintFile, outputFile);
     }
 
+    @DataProvider
+    public static Object[][] testLodValuesData() {
+        return new Object[][]{
+                {TEST_GENOTYPES_VCF1, "", 1.72269, 49.893473},
+                {na12891_fp, "", 1.940326, 5.991916},
+                {NA12891_r1_sam, "HM3G2CCXX160308.2.TATCCAGG", 1.974791, 34.034219},
+        };
+    }
+
+    @Test(dataProvider = "testLodValuesData")
+    public void testLodValues(final File fingerprintFile, final String info, final double lodSelfCheck, final double discriminatoryPower) throws IOException {
+        final File outputFile = File.createTempFile("testLodValues", "fingerprint_metric");
+        outputFile.deleteOnExit();
+
+        runIt(fingerprintFile, outputFile);
+
+        final FingerprintMetrics metric = MetricsFile.<FingerprintMetrics>readBeans(outputFile).stream()
+                .filter(m -> info.equals(m.INFO == null ? "" : m.INFO))
+                .findFirst().orElseThrow(() -> new AssertionError("no metric with INFO " + info));
+        assertEquals(metric.LOD_SELF_CHECK, lodSelfCheck, 1e-6);
+        assertEquals(metric.DISCRIMINATORY_POWER, discriminatoryPower, 1e-6);
+    }
+
     private void runIt(final File inputFile, final File outputFile) {
         final List<String> args = new ArrayList<>(Arrays.asList(
                 "INPUT=" + inputFile.getAbsolutePath(),
