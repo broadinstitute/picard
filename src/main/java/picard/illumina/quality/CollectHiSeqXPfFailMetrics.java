@@ -149,9 +149,6 @@ public class CollectHiSeqXPfFailMetrics extends CommandLineProgram {
     private final Map<Integer, PFFailSummaryMetric> tileToSummaryMetrics = new LinkedHashMap<Integer, PFFailSummaryMetric>();
     private final Map<Integer, List<PFFailDetailedMetric>> tileToDetailedMetrics = new LinkedHashMap<Integer, List<PFFailDetailedMetric>>();
 
-    //Add "T" to the number of cycles to create a "TemplateRead" of the desired length.
-    private final ReadStructure READ_STRUCTURE = new ReadStructure(N_CYCLES + "T");
-
     public final static String detailedMetricsExtension = ".pffail_detailed_metrics";
     public final static String summaryMetricsExtension = ".pffail_summary_metrics";
 
@@ -177,7 +174,11 @@ public class CollectHiSeqXPfFailMetrics extends CommandLineProgram {
     @Override
     protected int doWork() {
 
-        final IlluminaDataProviderFactory factory = new IlluminaDataProviderFactory(BASECALLS_DIR, LANE, READ_STRUCTURE,
+        //Add "T" to the number of cycles to create a "TemplateRead" of the desired length.
+        //This must happen here, after argument parsing, rather than in a field initializer.
+        final ReadStructure readStructure = new ReadStructure(N_CYCLES + "T");
+
+        final IlluminaDataProviderFactory factory = new IlluminaDataProviderFactory(BASECALLS_DIR, LANE, readStructure,
                 new BclQualityEvaluationStrategy(BclQualityEvaluationStrategy.ILLUMINA_ALLEGED_MINIMUM_QUALITY),
                 new HashSet<>(Arrays.asList(IlluminaDataType.BaseCalls,
                     IlluminaDataType.PF,
