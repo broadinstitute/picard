@@ -290,31 +290,23 @@ public class AdapterMarker {
             // Reached the threshold for pruning the list.
             if (numAdaptersSeen >= thresholdForSelectingAdaptersToKeep) {
 
-                // Sort adapters by number of times each has been seen.
-                final TreeMap<Integer, AdapterPair> sortedAdapters = new TreeMap<Integer, AdapterPair>(new Comparator<Integer>() {
-                    @Override
-                    public int compare(final Integer integer, final Integer integer2) {
-                        // Reverse of natural ordering
-                        return integer2.compareTo(integer);
-                    }
-                });
-                for (final Map.Entry<AdapterPair, Integer> entry : seenCounts.entrySet()) {
-                    sortedAdapters.put(entry.getValue(), entry.getKey());
-                }
+                // Sort adapters by number of times each has been seen, most often first.
+                final List<Map.Entry<AdapterPair, Integer>> sortedAdapters = new ArrayList<>(seenCounts.entrySet());
+                sortedAdapters.sort(Map.Entry.<AdapterPair, Integer>comparingByValue().reversed());
 
                 // Keep the #numAdaptersToKeep adapters that have been seen the most, plus any ties.
                 final ArrayList<AdapterPair> bestAdapters = new ArrayList<AdapterPair>(numAdaptersToKeep);
                 int countOfLastAdapter = Integer.MAX_VALUE;
-                for (final Map.Entry<Integer, AdapterPair> entry : sortedAdapters.entrySet()) {
+                for (final Map.Entry<AdapterPair, Integer> entry : sortedAdapters) {
                     if (bestAdapters.size() >= numAdaptersToKeep) {
-                        if (entry.getKey() == countOfLastAdapter) {
-                            bestAdapters.add(entry.getValue());
+                        if (entry.getValue() == countOfLastAdapter) {
+                            bestAdapters.add(entry.getKey());
                         } else {
                             break;
                         }
                     } else {
-                        countOfLastAdapter = entry.getKey();
-                        bestAdapters.add(entry.getValue());
+                        countOfLastAdapter = entry.getValue();
+                        bestAdapters.add(entry.getKey());
                     }
                 }
                 // Replace the existing list with the pruned list.
