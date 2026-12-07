@@ -270,7 +270,7 @@ public class IndependentReplicateMetric extends MergeableMetricBase {
         pSameAlleleWhenMismatchingUmi = nMismatchingUMIsInSameBiDups / (double) (nMismatchingUMIsInSameBiDups + nMismatchingUMIsInDiffBiDups);
         independentReplicationRateFromUmi = (nMismatchingUMIsInDiffBiDups + nMismatchingUMIsInSameBiDups) / (double) nExactlyDouble;
 
-        final int numberOfBigSets = nDuplicateSets - nExactlyDouble - nExactlyDouble;
+        final int numberOfBigSets = nDuplicateSets - nExactlyDouble - nExactlyTriple;
         replicationRateFromReplicateSets = (nExactlyDouble + nExactlyTriple * 2 + nReadsInBigSets - numberOfBigSets) / (double) nTotalReads;
     }
 }
