@@ -80,14 +80,14 @@ public class NonNFastaSize extends CommandLineProgram {
 
     @Override
     protected int doWork() {
-        IOUtil.assertFileIsReadable(INPUT);
-        IOUtil.assertFileIsWritable(OUTPUT);
+        IOUtil.assertFileIsReadable(INPUT.toPath());
+        IOUtil.assertFileIsWritable(OUTPUT.toPath());
 
         // set up the reference and a mask so that we only count the positions requested by the user
-        final ReferenceSequenceFile ref = ReferenceSequenceFileFactory.getReferenceSequenceFile(INPUT);
+        final ReferenceSequenceFile ref = ReferenceSequenceFileFactory.getReferenceSequenceFile(INPUT.toPath());
         final ReferenceSequenceMask referenceSequenceMask;
         if (INTERVALS != null) {
-            IOUtil.assertFileIsReadable(INTERVALS);
+            IOUtil.assertFileIsReadable(INTERVALS.toPath());
             final IntervalList intervalList = IntervalList.fromFile(INTERVALS);
             referenceSequenceMask = new IntervalListReferenceSequenceMask(intervalList);
         } else {
@@ -113,7 +113,7 @@ public class NonNFastaSize extends CommandLineProgram {
         }
 
         try {
-            final BufferedWriter out = IOUtil.openFileForBufferedWriting(OUTPUT);
+            final BufferedWriter out = IOUtil.openFileForBufferedWriting(OUTPUT.toPath());
             out.write(nonNbases + "\n");
             out.close();
         }

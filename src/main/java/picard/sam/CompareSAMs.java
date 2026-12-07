@@ -23,6 +23,7 @@
  */
 package picard.sam;
 
+import htsjdk.samtools.util.IOUtil;
 import htsjdk.samtools.SamReader;
 import htsjdk.samtools.SamReaderFactory;
 import htsjdk.samtools.util.RuntimeIOException;
@@ -108,10 +109,10 @@ public class CompareSAMs extends CommandLineProgram {
      */
     @Override
     protected int doWork() {
-        final SamReaderFactory samReaderFactory = SamReaderFactory.makeDefault().referenceSequence(REFERENCE_SEQUENCE);
+        final SamReaderFactory samReaderFactory = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(REFERENCE_SEQUENCE));
 
-        try (final SamReader samReader1 = samReaderFactory.open(SAM_FILES.get(0));
-             final SamReader samReader2 = samReaderFactory.open(SAM_FILES.get(1)))
+        try (final SamReader samReader1 = samReaderFactory.open(SAM_FILES.get(0).toPath());
+             final SamReader samReader2 = samReaderFactory.open(SAM_FILES.get(1).toPath()))
         {
             final SamComparison comparison = new SamComparison(samReader1, samReader2,
                     SAM_FILES.get(0).getAbsolutePath(), SAM_FILES.get(1).getAbsolutePath(), samComparisonArgumentCollection);

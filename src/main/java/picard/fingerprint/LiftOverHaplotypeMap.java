@@ -70,16 +70,16 @@ public class LiftOverHaplotypeMap extends CommandLineProgram {
 
     @Override
     protected int doWork() {
-        IOUtil.assertFileIsReadable(INPUT);
-        IOUtil.assertFileIsReadable(SEQUENCE_DICTIONARY);
-        IOUtil.assertFileIsReadable(CHAIN);
-        IOUtil.assertFileIsWritable(OUTPUT);
+        IOUtil.assertFileIsReadable(INPUT.toPath());
+        IOUtil.assertFileIsReadable(SEQUENCE_DICTIONARY.toPath());
+        IOUtil.assertFileIsReadable(CHAIN.toPath());
+        IOUtil.assertFileIsWritable(OUTPUT.toPath());
 
-        final LiftOver liftOver = new LiftOver(CHAIN);
+        final LiftOver liftOver = new LiftOver(CHAIN.toPath());
 
         final HaplotypeMap fromMap = new HaplotypeMap(INPUT);
 
-        final SAMSequenceDictionary dict = SAMSequenceDictionaryExtractor.extractDictionary(SEQUENCE_DICTIONARY);
+        final SAMSequenceDictionary dict = SAMSequenceDictionaryExtractor.extractDictionary(SEQUENCE_DICTIONARY.toPath());
 
         liftOver.validateToSequences(dict);
         final SAMFileHeader newHeader = new SAMFileHeader(dict);

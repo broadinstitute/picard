@@ -92,7 +92,7 @@ public class SamToBfqWriter {
                           final Integer chunk, final boolean pairedReads, String namePrefix,
                           boolean includeNonPfReads, boolean clipAdapters, Integer basesToWrite) {
 
-        IOUtil.assertFileIsReadable(samFile);
+        IOUtil.assertFileIsReadable(samFile.toPath());
         this.samFile = samFile;
         this.outputPrefix = outputPrefix;
         this.pairedReads = pairedReads;
@@ -134,7 +134,7 @@ public class SamToBfqWriter {
      */
     public void writeBfqFiles() {
 
-        final SamReader reader = SamReaderFactory.makeDefault().open(samFile);
+        final SamReader reader = SamReaderFactory.makeDefault().open(samFile.toPath());
         final Iterator<SAMRecord> iterator = reader.iterator();
 
         // Filter out noise reads and reads that fail the quality filter
@@ -274,11 +274,11 @@ public class SamToBfqWriter {
 
         // Open new file, using the fileIndex.
         final File bfq1 = getOutputFile(this.outputPrefix, 1, fileIndex);
-        codec1 = new BinaryCodec(IOUtil.openFileForWriting(bfq1));
+        codec1 = new BinaryCodec(IOUtil.openFileForWriting(bfq1.toPath()));
         log.info("Now writing to file " + bfq1.getAbsolutePath());
         if (pairedReads) {
             final File bfq2 = getOutputFile(this.outputPrefix, 2, fileIndex);
-            codec2 = new BinaryCodec(IOUtil.openFileForWriting(bfq2));
+            codec2 = new BinaryCodec(IOUtil.openFileForWriting(bfq2.toPath()));
             log.info("Now writing to file " + bfq2.getAbsolutePath());
         }
     }
@@ -385,7 +385,7 @@ public class SamToBfqWriter {
     private int countWritableRecords() {
         int count = 0;
 
-        final SamReader reader = SamReaderFactory.makeDefault().referenceSequence(referenceSequence).open(samFile);
+        final SamReader reader = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(referenceSequence)).open(samFile);
         if (!reader.getFileHeader().getSortOrder().equals(SAMFileHeader.SortOrder.queryname)) {
             //this is a fix for issue PIC-274: It looks like BamToBfqWriter requires that the input BAM is queryname sorted,
             //but it doesn't check this early, nor produce an understandable error message."
@@ -438,7 +438,7 @@ public class SamToBfqWriter {
      */
     private File getOutputFile(final String outputPrefix, final int read, final int index) {
         final File result = new File(outputPrefix + index + "." + read + ".bfq");
-        IOUtil.assertFileIsWritable(result);
+        IOUtil.assertFileIsWritable(result.toPath());
         return result;
     }
 }

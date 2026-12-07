@@ -156,7 +156,7 @@ public class SamToFastqWithTags extends SamToFastq {
             final File result = (OUTPUT_DIR != null)
                     ? new File(OUTPUT_DIR, fileName)
                     : new File(FASTQ.getParent(), fileName);
-            IOUtil.assertFileIsWritable(result);
+            IOUtil.assertFileIsWritable(result.toPath());
             tagFiles.add(result);
         }
         return tagFiles.stream().map(factory::newWriter).collect(Collectors.toList());

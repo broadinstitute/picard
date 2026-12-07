@@ -69,14 +69,14 @@ public class CleanSam extends CommandLineProgram {
      */
     @Override
     protected int doWork() {
-        IOUtil.assertFileIsReadable(INPUT);
-        IOUtil.assertFileIsWritable(OUTPUT);
-        final SamReaderFactory factory = SamReaderFactory.makeDefault().referenceSequence(REFERENCE_SEQUENCE);
+        IOUtil.assertFileIsReadable(INPUT.toPath());
+        IOUtil.assertFileIsWritable(OUTPUT.toPath());
+        final SamReaderFactory factory = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(REFERENCE_SEQUENCE));
         if (VALIDATION_STRINGENCY == ValidationStringency.STRICT) {
             factory.validationStringency(ValidationStringency.LENIENT);
         }
-        final SamReader reader = factory.open(INPUT);
-        final SAMFileWriter writer = new SAMFileWriterFactory().makeWriter(reader.getFileHeader(), true, OUTPUT, REFERENCE_SEQUENCE);
+        final SamReader reader = factory.open(INPUT.toPath());
+        final SAMFileWriter writer = new SAMFileWriterFactory().makeWriter(reader.getFileHeader(), true, OUTPUT.toPath(), IOUtil.toPath(REFERENCE_SEQUENCE));
         final CloseableIterator<SAMRecord> it = reader.iterator();
         final ProgressLogger progress = new ProgressLogger(Log.getInstance(CleanSam.class));
 

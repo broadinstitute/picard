@@ -218,7 +218,7 @@ public class DownsampleSam extends CommandLineProgram {
     protected int doWork() {
         IOUtil.assertFileIsReadable(INPUT.toPath());
         if (OUTPUT.getScheme().equals(PicardBucketUtils.FILE_SCHEME)){
-            IOUtil.assertFileIsWritable(OUTPUT.toPath().toFile());
+            IOUtil.assertFileIsWritable(OUTPUT.toPath());
         }
 
         // Warn the user if they are running with P=1 or P=0 (which are legal, but odd)

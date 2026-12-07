@@ -69,8 +69,8 @@ public class AccumulateVariantCallingMetrics extends CommandLineProgram {
         final String outputPrefix = OUTPUT.getAbsolutePath() + ".";
         final File detailOutputFile = new File(outputPrefix + CollectVariantCallingMetrics.VariantCallingDetailMetrics.getFileExtension());
         final File summaryOutputFile = new File(outputPrefix + CollectVariantCallingMetrics.VariantCallingSummaryMetrics.getFileExtension());
-        IOUtil.assertFileIsWritable(detailOutputFile);
-        IOUtil.assertFileIsWritable(summaryOutputFile);
+        IOUtil.assertFileIsWritable(detailOutputFile.toPath());
+        IOUtil.assertFileIsWritable(summaryOutputFile.toPath());
 
         // set up the collectors
         final Map<String, CollectVariantCallingMetrics.VariantCallingDetailMetrics> collapsedSampleDetailsMap = new HashMap<>();

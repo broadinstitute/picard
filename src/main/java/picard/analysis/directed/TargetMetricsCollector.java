@@ -822,7 +822,7 @@ public abstract class TargetMetricsCollector<METRIC_TYPE extends MultilevelMetri
         private void emitPerBaseCoverageIfRequested() {
             if (this.perBaseOutput == null) return;
 
-            final PrintWriter out = new PrintWriter(IOUtil.openFileForBufferedWriting(this.perBaseOutput));
+            final PrintWriter out = new PrintWriter(IOUtil.openFileForBufferedWriting(this.perBaseOutput.toPath()));
             out.println("chrom\tpos\ttarget\tcoverage");
             for (final Map.Entry<Interval,Coverage> entry : this.highQualityCoverageByTarget.entrySet()) {
                 final Interval interval = entry.getKey();

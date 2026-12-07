@@ -66,8 +66,8 @@ public class RevertOriginalBaseQualitiesAndAddMateCigar extends CommandLineProgr
     }
 
     public int doWork() {
-        IOUtil.assertFileIsReadable(INPUT);
-        IOUtil.assertFileIsWritable(OUTPUT);
+        IOUtil.assertFileIsReadable(INPUT.toPath());
+        IOUtil.assertFileIsWritable(OUTPUT.toPath());
 
         boolean foundPairedMappedReads = false;
 
@@ -77,7 +77,7 @@ public class RevertOriginalBaseQualitiesAndAddMateCigar extends CommandLineProgr
         log.info(skipSamFile.getMessage(MAX_RECORDS_TO_EXAMINE));
         if (skipSamFile.canSkip()) return 0;
 
-        final SamReader in = SamReaderFactory.makeDefault().referenceSequence(REFERENCE_SEQUENCE).enable(SamReaderFactory.Option.EAGERLY_DECODE).open(INPUT);
+        final SamReader in = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(REFERENCE_SEQUENCE)).enable(SamReaderFactory.Option.EAGERLY_DECODE).open(INPUT);
         final SAMFileHeader inHeader = in.getFileHeader();
 
         // Build the output writer based on the correct sort order
@@ -86,7 +86,7 @@ public class RevertOriginalBaseQualitiesAndAddMateCigar extends CommandLineProgr
         outHeader.setSortOrder(SORT_ORDER);
         SAMFileWriterFactory.setDefaultCreateIndexWhileWriting(CREATE_INDEX);
         SAMFileWriterFactory.setDefaultCreateMd5File(CREATE_MD5_FILE);
-        final SAMFileWriter out = new SAMFileWriterFactory().makeWriter(outHeader, false, OUTPUT, REFERENCE_SEQUENCE);
+        final SAMFileWriter out = new SAMFileWriterFactory().makeWriter(outHeader, false, OUTPUT.toPath(), IOUtil.toPath(REFERENCE_SEQUENCE));
 
         // Iterate over the records, revert original base qualities, and push them into a SortingCollection by queryname
         final SortingCollection<SAMRecord> sorter = SortingCollection.newInstance(SAMRecord.class, new BAMRecordCodec(outHeader),
@@ -161,7 +161,7 @@ public class RevertOriginalBaseQualitiesAndAddMateCigar extends CommandLineProgr
      */
     public static CanSkipSamFile canSkipSAMFile(final File inputFile, final int maxRecordsToExamine, boolean revertOriginalBaseQualities,
                                                 final File referenceFasta) {
-        final SamReader in = SamReaderFactory.makeDefault().referenceSequence(referenceFasta).enable(SamReaderFactory.Option.EAGERLY_DECODE).open(inputFile);
+        final SamReader in = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(referenceFasta)).enable(SamReaderFactory.Option.EAGERLY_DECODE).open(inputFile);
         final Iterator<SAMRecord> iterator = in.iterator();
         int numRecordsExamined = 0;
         CanSkipSamFile returnType = CanSkipSamFile.FOUND_NO_EVIDENCE;

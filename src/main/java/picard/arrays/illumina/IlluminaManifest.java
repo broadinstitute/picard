@@ -147,7 +147,7 @@ public class IlluminaManifest  {
     }
 
     public IlluminaManifest(final File manifestFile) throws IOException {
-        IOUtil.assertFileIsReadable(manifestFile);
+        IOUtil.assertFileIsReadable(manifestFile.toPath());
         this.manifestFile = manifestFile;
         readHeader();
         setNumAssays(lociCount);
@@ -155,7 +155,7 @@ public class IlluminaManifest  {
     }
 
     public IlluminaManifest(final File manifestFile, final int numAssays) throws IOException {
-        IOUtil.assertFileIsReadable(manifestFile);
+        IOUtil.assertFileIsReadable(manifestFile.toPath());
         this.manifestFile = manifestFile;
         readHeader();
         setNumAssays(numAssays);

@@ -100,15 +100,15 @@ public class VcfToAdpc extends CommandLineProgram {
     protected int doWork() {
         final List<File> inputs = IOUtil.unrollFiles(VCF, IOUtil.VCF_EXTENSIONS);
         IOUtil.assertFilesAreReadable(inputs);
-        IOUtil.assertFileIsWritable(SAMPLES_FILE);
-        IOUtil.assertFileIsWritable(NUM_MARKERS_FILE);
-        IOUtil.assertFileIsWritable(OUTPUT);
+        IOUtil.assertFileIsWritable(SAMPLES_FILE.toPath());
+        IOUtil.assertFileIsWritable(NUM_MARKERS_FILE.toPath());
+        IOUtil.assertFileIsWritable(OUTPUT.toPath());
         final List<String> sampleNames = new ArrayList<>();
 
         Integer numberOfLoci = null;
         try (IlluminaAdpcFileWriter adpcFileWriter = new IlluminaAdpcFileWriter(OUTPUT)) {
             for (final File inputVcf : inputs) {
-                VCFFileReader vcfFileReader = new VCFFileReader(inputVcf, false);
+                VCFFileReader vcfFileReader = new VCFFileReader(inputVcf.toPath(), false);
                 final VCFHeader header = vcfFileReader.getFileHeader();
                 for (int sampleNumber = 0; sampleNumber < header.getNGenotypeSamples(); sampleNumber++) {
                     final String sampleName = header.getGenotypeSamples().get(sampleNumber);

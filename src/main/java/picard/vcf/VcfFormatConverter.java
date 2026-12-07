@@ -91,10 +91,10 @@ public class VcfFormatConverter extends CommandLineProgram {
     protected int doWork() {
         final ProgressLogger progress = new ProgressLogger(LOG, 10000);
         
-        IOUtil.assertFileIsReadable(INPUT);
-        IOUtil.assertFileIsWritable(OUTPUT);
+        IOUtil.assertFileIsReadable(INPUT.toPath());
+        IOUtil.assertFileIsWritable(OUTPUT.toPath());
 
-        final VCFFileReader reader = new VCFFileReader(INPUT, REQUIRE_INDEX);
+        final VCFFileReader reader = new VCFFileReader(INPUT.toPath(), REQUIRE_INDEX);
         final VCFHeader header = new VCFHeader(reader.getFileHeader());
         final SAMSequenceDictionary sequenceDictionary = header.getSequenceDictionary();
         if (CREATE_INDEX && sequenceDictionary == null) {

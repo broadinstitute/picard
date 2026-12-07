@@ -24,6 +24,7 @@
 
 package picard.sam.markduplicates.util;
 
+import htsjdk.samtools.util.IOUtil;
 import htsjdk.samtools.DuplicateScoringStrategy.ScoringStrategy;
 import htsjdk.samtools.MergingSamRecordIterator;
 import htsjdk.samtools.SAMFileHeader;
@@ -243,7 +244,7 @@ public abstract class AbstractMarkDuplicatesCommandLineProgram extends AbstractO
             if (eagerlyDecode) {
                 readerFactory.enable(SamReaderFactory.Option.EAGERLY_DECODE);
             }
-            final SamReader reader = readerFactory.referenceSequence(REFERENCE_SEQUENCE).open(SamInputResource.of(input));
+            final SamReader reader = readerFactory.referenceSequence(IOUtil.toPath(REFERENCE_SEQUENCE)).open(SamInputResource.of(input));
             final SAMFileHeader header = reader.getFileHeader();
             headers.add(header);
             readers.add(reader);

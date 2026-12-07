@@ -158,11 +158,11 @@ public class ExtractIlluminaBarcodes extends ExtractBarcodesProgram {
 
     @Override
     protected int doWork() {
-        IOUtil.assertFileIsWritable(METRICS_FILE);
+        IOUtil.assertFileIsWritable(METRICS_FILE.toPath());
         if (OUTPUT_DIR == null) {
             OUTPUT_DIR = BASECALLS_DIR;
         }
-        IOUtil.assertDirectoryIsWritable(OUTPUT_DIR);
+        IOUtil.assertDirectoryIsWritable(OUTPUT_DIR.toPath());
 
         final int numProcessors;
         if (NUM_PROCESSORS == 0) {
@@ -357,7 +357,7 @@ public class ExtractIlluminaBarcodes extends ExtractBarcodesProgram {
                 // Most likely we have SKIPS in our read structure since we replace all template reads with skips in the input data structure
                 // (see customCommnandLineValidation), therefore we must use the outputReadStructure to index into the output cluster data
                 final int[] barcodeIndices = outputReadStructure.sampleBarcodes.getIndices();
-                final BufferedWriter writer = IOUtil.openFileForBufferedWriting(barcodeFile);
+                final BufferedWriter writer = IOUtil.openFileForBufferedWriting(barcodeFile.toPath());
                 final byte[][] barcodeSubsequences = new byte[barcodeIndices.length][];
                 final byte[][] qualityScores = usingQualityScores ? new byte[barcodeIndices.length][] : null;
                 while (provider.hasNext()) {

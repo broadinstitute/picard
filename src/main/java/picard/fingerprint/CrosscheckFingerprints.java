@@ -452,9 +452,9 @@ public class CrosscheckFingerprints extends CommandLineProgram {
     protected int doWork() {
         // Check inputs
 
-        IOUtil.assertFileIsReadable(HAPLOTYPE_MAP);
+        IOUtil.assertFileIsReadable(HAPLOTYPE_MAP.toPath());
         if (OUTPUT != null) {
-            IOUtil.assertFileIsWritable(OUTPUT);
+            IOUtil.assertFileIsWritable(OUTPUT.toPath());
         }
 
         if (!SECOND_INPUT.isEmpty() && CROSSCHECK_MODE == CHECK_SAME_SAMPLE) {
@@ -470,25 +470,25 @@ public class CrosscheckFingerprints extends CommandLineProgram {
         }
 
         if (MATRIX_OUTPUT != null) {
-            IOUtil.assertFileIsWritable(MATRIX_OUTPUT);
+            IOUtil.assertFileIsWritable(MATRIX_OUTPUT.toPath());
         }
         if (INPUT_INDEX_MAP != null) {
-            IOUtil.assertFileIsReadable(INPUT_INDEX_MAP);
+            IOUtil.assertFileIsReadable(INPUT_INDEX_MAP.toPath());
         }
         if (INPUT_SAMPLE_MAP != null) {
-            IOUtil.assertFileIsReadable(INPUT_SAMPLE_MAP);
+            IOUtil.assertFileIsReadable(INPUT_SAMPLE_MAP.toPath());
         }
         if (INPUT_SAMPLE_FILE_MAP != null) {
-            IOUtil.assertFileIsReadable(INPUT_SAMPLE_FILE_MAP);
+            IOUtil.assertFileIsReadable(INPUT_SAMPLE_FILE_MAP.toPath());
         }
         if (SECOND_INPUT_INDEX_MAP != null) {
-            IOUtil.assertFileIsReadable(SECOND_INPUT_INDEX_MAP);
+            IOUtil.assertFileIsReadable(SECOND_INPUT_INDEX_MAP.toPath());
         }
         if (SECOND_INPUT_SAMPLE_MAP != null) {
-            IOUtil.assertFileIsReadable(SECOND_INPUT_SAMPLE_MAP);
+            IOUtil.assertFileIsReadable(SECOND_INPUT_SAMPLE_MAP.toPath());
         }
         if (SAMPLE_INDIVIDUAL_MAP != null) {
-            IOUtil.assertFileIsReadable(SAMPLE_INDIVIDUAL_MAP);
+            IOUtil.assertFileIsReadable(SAMPLE_INDIVIDUAL_MAP.toPath());
         }
 
         final HaplotypeMap map = new HaplotypeMap(HAPLOTYPE_MAP);

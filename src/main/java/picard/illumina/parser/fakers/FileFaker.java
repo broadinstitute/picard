@@ -60,7 +60,7 @@ public abstract class FileFaker {
 
         final OutputStream outputStream;
         if (BclReader.isGzipped(cycleFile)) outputStream = new GZIPOutputStream(new FileOutputStream(cycleFile));
-        else if (BclReader.isBlockGzipped(cycleFile)) outputStream = new BlockCompressedOutputStream(cycleFile);
+        else if (BclReader.isBlockGzipped(cycleFile)) outputStream = new BlockCompressedOutputStream(cycleFile.toPath());
         else outputStream = new FileOutputStream(cycleFile);
 
         final WritableByteChannel channel = Channels.newChannel(outputStream);

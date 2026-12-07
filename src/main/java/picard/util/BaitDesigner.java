@@ -390,13 +390,13 @@ static final String USAGE_DETAILS = "<p>This tool is used to design custom bait 
         // Input parameter munging and checking
         if (OUTPUT_DIRECTORY == null) OUTPUT_DIRECTORY = new File(DESIGN_NAME);
 
-        IOUtil.assertFileIsReadable(TARGETS);
-        IOUtil.assertFileIsReadable(REFERENCE_SEQUENCE);
+        IOUtil.assertFileIsReadable(TARGETS.toPath());
+        IOUtil.assertFileIsReadable(REFERENCE_SEQUENCE.toPath());
 
         if (!OUTPUT_DIRECTORY.exists()) {
             OUTPUT_DIRECTORY.mkdirs();
         }
-        IOUtil.assertDirectoryIsWritable(OUTPUT_DIRECTORY);
+        IOUtil.assertDirectoryIsWritable(OUTPUT_DIRECTORY.toPath());
 
         // Load up the targets and the reference
         final IntervalList targets;
@@ -447,7 +447,7 @@ static final String USAGE_DETAILS = "<p>This tool is used to design custom bait 
             }
         }
 
-        final ReferenceSequenceFileWalker referenceWalker = new ReferenceSequenceFileWalker(REFERENCE_SEQUENCE);
+        final ReferenceSequenceFileWalker referenceWalker = new ReferenceSequenceFileWalker(REFERENCE_SEQUENCE.toPath());
 
         // Check that the reference and the target list have matching headers
         SequenceDictionaryUtils.assertSequenceDictionariesEqual(
@@ -488,8 +488,8 @@ static final String USAGE_DETAILS = "<p>This tool is used to design custom bait 
         log.info("Designed and kept " + baits.size() + " baits, discarded " + discardedBaits);
 
         // Write out some files!
-        originalTargets.write(new File(OUTPUT_DIRECTORY, DESIGN_NAME + ".targets.interval_list"));
-        baits.write(new File(OUTPUT_DIRECTORY, DESIGN_NAME + ".baits.interval_list"));
+        originalTargets.write(new File(OUTPUT_DIRECTORY, DESIGN_NAME + ".targets.interval_list").toPath());
+        baits.write(new File(OUTPUT_DIRECTORY, DESIGN_NAME + ".baits.interval_list").toPath());
         writeParametersFile(new File(OUTPUT_DIRECTORY, DESIGN_NAME + ".design_parameters.txt"));
         writeDesignFastaFile(new File(OUTPUT_DIRECTORY, DESIGN_NAME + ".design.fasta"), baits);
         if (POOL_SIZE > 0) writePoolFiles(OUTPUT_DIRECTORY, DESIGN_NAME, baits);
@@ -527,7 +527,7 @@ static final String USAGE_DETAILS = "<p>This tool is used to design custom bait 
     /** Method that writes out all the parameter values that were used in the design using reflection. */
     void writeParametersFile(final File file) {
         try {
-            final BufferedWriter out = IOUtil.openFileForBufferedWriting(file);
+            final BufferedWriter out = IOUtil.openFileForBufferedWriting(file.toPath());
             for (final Field field : getClass().getDeclaredFields()) {
                 if (Modifier.isPrivate(field.getModifiers())) continue;
 
@@ -551,7 +551,7 @@ static final String USAGE_DETAILS = "<p>This tool is used to design custom bait 
     }
 
     void writeDesignFastaFile(final File file, final IntervalList baits) {
-        final BufferedWriter out = IOUtil.openFileForBufferedWriting(file);
+        final BufferedWriter out = IOUtil.openFileForBufferedWriting(file.toPath());
         for (final Interval i : baits) {
             writeBaitFasta(out, i, false);
         }
@@ -616,9 +616,9 @@ static final String USAGE_DETAILS = "<p>This tool is used to design custom bait 
                         if (agilentOut != null) agilentOut.close();
 
                         final String filename = basename + ".pool" + nextPool++ + ".design.";
-                        out = IOUtil.openFileForBufferedWriting(new File(dir, filename + "fasta"));
+                        out = IOUtil.openFileForBufferedWriting(new File(dir, filename + "fasta").toPath());
                         if (OUTPUT_AGILENT_FILES) {
-                            agilentOut = IOUtil.openFileForBufferedWriting(new File(dir, filename + "txt"));
+                            agilentOut = IOUtil.openFileForBufferedWriting(new File(dir, filename + "txt").toPath());
                         }
                     }
 

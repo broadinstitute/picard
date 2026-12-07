@@ -82,10 +82,10 @@ public class MakeSitesOnlyVcf extends CommandLineProgram {
 
     @Override
     protected int doWork() {
-        IOUtil.assertFileIsReadable(INPUT);
-        IOUtil.assertFileIsWritable(OUTPUT);
+        IOUtil.assertFileIsReadable(INPUT.toPath());
+        IOUtil.assertFileIsWritable(OUTPUT.toPath());
 
-        final VCFFileReader reader = new VCFFileReader(INPUT, false);
+        final VCFFileReader reader = new VCFFileReader(INPUT.toPath(), false);
         final VCFHeader inputVcfHeader = new VCFHeader(reader.getFileHeader().getMetaDataInInputOrder());
         final SAMSequenceDictionary sequenceDictionary = inputVcfHeader.getSequenceDictionary();
 

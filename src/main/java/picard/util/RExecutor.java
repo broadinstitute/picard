@@ -98,7 +98,7 @@ public class RExecutor {
                 throw new IllegalArgumentException("Script [" + rScriptName + "] not found in classpath");
             }
             final File scriptFile = File.createTempFile("script", ".R");
-            scriptFileStream = IOUtil.openFileForWriting(scriptFile);
+            scriptFileStream = IOUtil.openFileForWriting(scriptFile.toPath());
             IOUtil.copyStream(scriptStream, scriptFileStream);
             return scriptFile;
         } catch (IOException e) {

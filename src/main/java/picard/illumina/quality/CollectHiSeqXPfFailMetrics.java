@@ -187,9 +187,9 @@ public class CollectHiSeqXPfFailMetrics extends CommandLineProgram {
         final File summaryMetricsFileName = new File(OUTPUT + summaryMetricsExtension);
         final File detailedMetricsFileName = new File(OUTPUT + detailedMetricsExtension);
 
-        IOUtil.assertFileIsWritable(summaryMetricsFileName);
+        IOUtil.assertFileIsWritable(summaryMetricsFileName.toPath());
         if (PROB_EXPLICIT_READS != 0) {
-            IOUtil.assertFileIsWritable(detailedMetricsFileName);
+            IOUtil.assertFileIsWritable(detailedMetricsFileName.toPath());
         }
 
         final int numProcessors;

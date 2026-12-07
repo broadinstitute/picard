@@ -95,13 +95,13 @@ public class ReplaceSamHeader extends CommandLineProgram {
     @Override
     protected int doWork() {
 
-        IOUtil.assertFileIsReadable(INPUT);
-        IOUtil.assertFileIsReadable(HEADER);
-        IOUtil.assertFileIsWritable(OUTPUT);
+        IOUtil.assertFileIsReadable(INPUT.toPath());
+        IOUtil.assertFileIsReadable(HEADER.toPath());
+        IOUtil.assertFileIsWritable(OUTPUT.toPath());
 
         final SAMFileHeader replacementHeader = getHeaderFromFile(HEADER);
 
-        if (BamFileIoUtils.isBamFile(INPUT)) {
+        if (BamFileIoUtils.isBamFile(INPUT.toPath())) {
             blockCopyReheader(replacementHeader);
         } else {
             standardReheader(replacementHeader);
@@ -111,12 +111,12 @@ public class ReplaceSamHeader extends CommandLineProgram {
     }
 
     private void standardReheader(final SAMFileHeader replacementHeader) {
-        final SamReader recordReader = SamReaderFactory.makeDefault().referenceSequence(REFERENCE_SEQUENCE).validationStringency(ValidationStringency.SILENT).open(INPUT);
+        final SamReader recordReader = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(REFERENCE_SEQUENCE)).validationStringency(ValidationStringency.SILENT).open(INPUT);
         if (replacementHeader.getSortOrder() != recordReader.getFileHeader().getSortOrder()) {
             throw new PicardException("Sort orders of INPUT (" + recordReader.getFileHeader().getSortOrder().name() +
                     ") and HEADER (" + replacementHeader.getSortOrder().name() + ") do not agree.");
         }
-        final SAMFileWriter writer = new SAMFileWriterFactory().makeWriter(replacementHeader, true, OUTPUT, REFERENCE_SEQUENCE);
+        final SAMFileWriter writer = new SAMFileWriterFactory().makeWriter(replacementHeader, true, OUTPUT.toPath(), IOUtil.toPath(REFERENCE_SEQUENCE));
 
         final ProgressLogger progress = new ProgressLogger(Log.getInstance(ReplaceSamHeader.class));
         for (final SAMRecord rec : recordReader) {
@@ -129,7 +129,7 @@ public class ReplaceSamHeader extends CommandLineProgram {
     }
 
     private void blockCopyReheader(final SAMFileHeader replacementHeader) {
-        BamFileIoUtils.reheaderBamFile(replacementHeader, INPUT, OUTPUT, CREATE_MD5_FILE, CREATE_INDEX);
+        BamFileIoUtils.reheaderBamFile(replacementHeader, INPUT.toPath(), OUTPUT.toPath(), CREATE_MD5_FILE, CREATE_INDEX);
     }
 
     private SAMFileHeader getHeaderFromFile(final File file) {
@@ -143,7 +143,7 @@ public class ReplaceSamHeader extends CommandLineProgram {
                 throw new PicardException("Trouble reading CRAM file " + file, e);
             }
         } else {
-            return SamReaderFactory.makeDefault().getFileHeader(file);
+            return SamReaderFactory.makeDefault().getFileHeader(file.toPath());
         }
     }
 }

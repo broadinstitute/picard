@@ -227,8 +227,8 @@ public class PositionBasedDownsampleSam extends CommandLineProgram {
     @Override
     protected int doWork() {
 
-        IOUtil.assertFileIsReadable(INPUT);
-        IOUtil.assertFileIsWritable(OUTPUT);
+        IOUtil.assertFileIsReadable(INPUT.toPath());
+        IOUtil.assertFileIsWritable(OUTPUT.toPath());
 
         log.info("Checking to see if input file has been downsampled with this program before.");
         checkProgramRecords();
@@ -255,7 +255,7 @@ public class PositionBasedDownsampleSam extends CommandLineProgram {
     private void outputSamRecords() {
 
         final ProgressLogger progress = new ProgressLogger(log, (int) 1e7);
-        final SamReader in = SamReaderFactory.makeDefault().referenceSequence(REFERENCE_SEQUENCE).open(INPUT);
+        final SamReader in = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(REFERENCE_SEQUENCE)).open(INPUT);
 
         final SAMFileHeader header = in.getFileHeader().clone();
         final SAMFileHeader.PgIdGenerator pgIdGenerator = new SAMFileHeader.PgIdGenerator(header);
@@ -266,7 +266,7 @@ public class PositionBasedDownsampleSam extends CommandLineProgram {
         programRecord.setProgramVersion(getVersion());
         header.addProgramRecord(programRecord);
 
-        final SAMFileWriter out = new SAMFileWriterFactory().makeWriter(header, true, OUTPUT, REFERENCE_SEQUENCE);
+        final SAMFileWriter out = new SAMFileWriterFactory().makeWriter(header, true, OUTPUT.toPath(), IOUtil.toPath(REFERENCE_SEQUENCE));
 
         final CircleSelector selector = new CircleSelector(FRACTION);
 
@@ -302,7 +302,7 @@ public class PositionBasedDownsampleSam extends CommandLineProgram {
     private void checkProgramRecords() {
         final SamReader in = SamReaderFactory
                 .makeDefault()
-                .referenceSequence(REFERENCE_SEQUENCE)
+                .referenceSequence(IOUtil.toPath(REFERENCE_SEQUENCE))
                 .open(INPUT);
 
         for (final SAMProgramRecord pg : in.getFileHeader().getProgramRecords()) {
@@ -324,7 +324,7 @@ public class PositionBasedDownsampleSam extends CommandLineProgram {
     // scan all the tiles and find the smallest and largest coordinate (x & y) in that tile.
     private void fillTileMinMaxCoord() {
 
-        final SamReader in = SamReaderFactory.makeDefault().referenceSequence(REFERENCE_SEQUENCE).open(INPUT);
+        final SamReader in = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(REFERENCE_SEQUENCE)).open(INPUT);
 
         final ProgressLogger progress = new ProgressLogger(log, (int) 1e7, "Read");
 

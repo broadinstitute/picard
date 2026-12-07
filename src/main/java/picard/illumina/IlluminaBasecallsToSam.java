@@ -290,16 +290,16 @@ public class IlluminaBasecallsToSam extends ExtractBarcodesProgram {
      * Prepares loggers, initiates garbage collection thread, parses arguments and initialized variables appropriately/
      */
     private void initialize() {
-        IOUtil.assertDirectoryIsReadable(BASECALLS_DIR);
+        IOUtil.assertDirectoryIsReadable(BASECALLS_DIR.toPath());
         if (BARCODES_DIR != null) {
-            IOUtil.assertDirectoryIsReadable(BARCODES_DIR);
+            IOUtil.assertDirectoryIsReadable(BARCODES_DIR.toPath());
         }
         if (OUTPUT != null) {
-            IOUtil.assertFileIsWritable(OUTPUT);
+            IOUtil.assertFileIsWritable(OUTPUT.toPath());
         }
 
         if (LIBRARY_PARAMS != null) {
-            IOUtil.assertFileIsReadable(LIBRARY_PARAMS);
+            IOUtil.assertFileIsReadable(LIBRARY_PARAMS.toPath());
         }
 
         if (OUTPUT != null) {
@@ -521,7 +521,7 @@ public class IlluminaBasecallsToSam extends ExtractBarcodesProgram {
     private SAMFileWriterWrapper buildSamFileWriter(final File output, final String sampleAlias,
                                                     final String libraryName, final Map<String, String> headerParameters,
                                                     final boolean presorted) {
-        IOUtil.assertFileIsWritable(output);
+        IOUtil.assertFileIsWritable(output.toPath());
         final List<SAMReadGroupRecord> rgs = LANE.stream().map(lane -> {
             SAMReadGroupRecord rgr = new SAMReadGroupRecord(READ_GROUP_ID + "." + lane);
             rgr.setSample(sampleAlias);
@@ -546,7 +546,7 @@ public class IlluminaBasecallsToSam extends ExtractBarcodesProgram {
         for (SAMReadGroupRecord rg : rgs) {
             header.addReadGroup(rg);
         }
-        return new SAMFileWriterWrapper(new SAMFileWriterFactory().makeWriter(header, presorted, output, REFERENCE_SEQUENCE));
+        return new SAMFileWriterWrapper(new SAMFileWriterFactory().makeWriter(header, presorted, output.toPath(), IOUtil.toPath(REFERENCE_SEQUENCE)));
     }
 
     /**

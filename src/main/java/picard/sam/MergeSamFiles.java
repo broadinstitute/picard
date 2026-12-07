@@ -153,7 +153,7 @@ public class MergeSamFiles extends CommandLineProgram {
 
             for (final Path inFile : inputPaths) {
                 IOUtil.assertFileIsReadable(inFile);
-                final SamReader in = SamReaderFactory.makeDefault().referenceSequence(REFERENCE_SEQUENCE).open(inFile);
+                final SamReader in = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(REFERENCE_SEQUENCE)).open(inFile);
                 if (INTERVALS != null) {
                     if (!in.hasIndex()) {
                         throw new PicardException("Merging with interval but file is not indexed: " + inFile);
@@ -180,7 +180,7 @@ public class MergeSamFiles extends CommandLineProgram {
 
         // If all the input sort orders match the output sort order then just merge them and
         // write on the fly, otherwise setup to merge and sort before writing out the final file
-        IOUtil.assertFileIsWritable(OUTPUT);
+        IOUtil.assertFileIsWritable(OUTPUT.toPath());
         final boolean presorted;
         final SAMFileHeader.SortOrder headerMergerSortOrder;
         final boolean mergingSamRecordIteratorAssumeSorted;
@@ -215,7 +215,7 @@ public class MergeSamFiles extends CommandLineProgram {
         if (USE_THREADING) {
             samFileWriterFactory.setUseAsyncIo(true);
         }
-        final SAMFileWriter out = samFileWriterFactory.makeWriter(header, presorted, OUTPUT, REFERENCE_SEQUENCE);
+        final SAMFileWriter out = samFileWriterFactory.makeWriter(header, presorted, OUTPUT.toPath(), IOUtil.toPath(REFERENCE_SEQUENCE));
 
         // Lastly loop through and write out the records
         final ProgressLogger progress = new ProgressLogger(log, PROGRESS_INTERVAL);

@@ -111,9 +111,9 @@ public class QualityScoreDistribution extends SinglePassSamProgram {
 
     @Override
     protected void setup(final SAMFileHeader header, final File samFile) {
-        IOUtil.assertFileIsWritable(OUTPUT);
+        IOUtil.assertFileIsWritable(OUTPUT.toPath());
         if(CHART_OUTPUT != null)
-            IOUtil.assertFileIsWritable(CHART_OUTPUT);
+            IOUtil.assertFileIsWritable(CHART_OUTPUT.toPath());
 
         // If we're working with a single library, assign that library's name
         // as a suffix to the plot title

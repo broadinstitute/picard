@@ -54,8 +54,8 @@ public class CalculateReadGroupChecksum extends CommandLineProgram {
                         ? new File(INPUT.getParentFile(), getOutputFileName(INPUT))
                         : OUTPUT;
 
-        IOUtil.assertFileIsWritable(output);
-        final String hashText = SAMUtils.calculateReadGroupRecordChecksum(INPUT, REFERENCE_SEQUENCE);
+        IOUtil.assertFileIsWritable(output.toPath());
+        final String hashText = SAMUtils.calculateReadGroupRecordChecksum(INPUT.toPath(), REFERENCE_SEQUENCE.toPath());
 
         try {
             final FileWriter outputWriter = new FileWriter(output);

@@ -71,7 +71,7 @@ public class MakeVcfSampleNameMap extends CommandLineProgram {
 
     @Override
     protected int doWork() {
-        IOUtil.assertFileIsWritable(OUTPUT);
+        IOUtil.assertFileIsWritable(OUTPUT.toPath());
 
         // For building the output-map without sample-name collisions.
         final Map<String, String> pathToNameMap = new HashMap<>(INPUT.size());

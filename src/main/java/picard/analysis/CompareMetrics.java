@@ -169,7 +169,7 @@ public class CompareMetrics extends CommandLineProgram {
         final List<String> errs = new ArrayList<>();
 
         if (OUTPUT != null) {
-            IOUtil.assertFileIsWritable(OUTPUT);
+            IOUtil.assertFileIsWritable(OUTPUT.toPath());
         }
 
         if (METRIC_ALLOWABLE_RELATIVE_CHANGE != null) {

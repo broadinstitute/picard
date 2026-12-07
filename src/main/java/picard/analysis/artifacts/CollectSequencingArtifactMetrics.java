@@ -198,18 +198,18 @@ static final String USAGE_DETAILS = "<p>This tool examines two sources of sequen
         }
 
         if (INTERVALS != null) {
-            IOUtil.assertFileIsReadable(INTERVALS);
+            IOUtil.assertFileIsReadable(INTERVALS.toPath());
 
             final IntervalList intervalList = IntervalList.fromFile(INTERVALS).uniqued();
             intervalMask = new IntervalListReferenceSequenceMask(intervalList);
 
             if (DB_SNP != null) {
-                IOUtil.assertFileIsReadable(DB_SNP);
+                IOUtil.assertFileIsReadable(DB_SNP.toPath());
                 dbSnpMask = new DbSnpBitSetUtil(DB_SNP, header.getSequenceDictionary(), EnumSet.noneOf(VariantType.class), intervalList, Optional.of(log));
             }
         }
         else if (DB_SNP != null) {
-            IOUtil.assertFileIsReadable(DB_SNP);
+            IOUtil.assertFileIsReadable(DB_SNP.toPath());
             dbSnpMask = new DbSnpBitSetUtil(DB_SNP, header.getSequenceDictionary(), EnumSet.noneOf(VariantType.class), null, Optional.of(log));
         }
 

@@ -43,8 +43,8 @@ public class PedFile extends TreeMap<String, PedFile.PedTrio> {
      * Writes a set of pedigrees out to disk.
      */
     public void write(final File file) {
-        IOUtil.assertFileIsWritable(file);
-        final BufferedWriter out = IOUtil.openFileForBufferedWriting(file);
+        IOUtil.assertFileIsWritable(file.toPath());
+        final BufferedWriter out = IOUtil.openFileForBufferedWriting(file.toPath());
 
         try {
             for (final PedTrio trio : values()) {
@@ -75,8 +75,8 @@ public class PedFile extends TreeMap<String, PedFile.PedTrio> {
     public static PedFile fromFile(final File file, final boolean isTabMode) {
         final PedFile pedFile = new PedFile(isTabMode);
 
-        IOUtil.assertFileIsReadable(file);
-        for (final String line : IOUtil.readLines(file)) {
+        IOUtil.assertFileIsReadable(file.toPath());
+        for (final String line : IOUtil.readLines(file.toPath())) {
             final String[] fields = pedFile.delimiterPattern.split(line);
             if (fields.length != 6) {
                 log.error("Ped file line contained invalid number of fields, skipping: " + line);

@@ -127,14 +127,14 @@ public class MergePedIntoVcf extends CommandLineProgram {
 
     @Override
     protected int doWork() {
-        IOUtil.assertFileIsReadable(PED_FILE);
-        IOUtil.assertFileIsReadable(MAP_FILE);
-        IOUtil.assertFileIsReadable(ZCALL_THRESHOLDS_FILE);
-        IOUtil.assertFileIsWritable(OUTPUT);
+        IOUtil.assertFileIsReadable(PED_FILE.toPath());
+        IOUtil.assertFileIsReadable(MAP_FILE.toPath());
+        IOUtil.assertFileIsReadable(ZCALL_THRESHOLDS_FILE.toPath());
+        IOUtil.assertFileIsWritable(OUTPUT.toPath());
         try {
             parseZCallThresholds();
             final ZCallPedFile zCallPedFile = ZCallPedFile.fromFile(PED_FILE, MAP_FILE);
-            final VCFFileReader vcfFileReader = new VCFFileReader(ORIGINAL_VCF, false);
+            final VCFFileReader vcfFileReader = new VCFFileReader(ORIGINAL_VCF.toPath(), false);
             final VCFHeader header = vcfFileReader.getFileHeader();
             if (header.getGenotypeSamples().size() > 1) {
                 throw new PicardException("MergePedIntoVCF only works with single-sample VCFs.");

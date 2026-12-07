@@ -303,11 +303,11 @@ public class LiftoverVcf extends CommandLineProgram {
 
     @Override
     protected int doWork() {
-        IOUtil.assertFileIsReadable(INPUT);
-        IOUtil.assertFileIsReadable(REFERENCE_SEQUENCE);
-        IOUtil.assertFileIsReadable(CHAIN);
-        IOUtil.assertFileIsWritable(OUTPUT);
-        IOUtil.assertFileIsWritable(REJECT);
+        IOUtil.assertFileIsReadable(INPUT.toPath());
+        IOUtil.assertFileIsReadable(REFERENCE_SEQUENCE.toPath());
+        IOUtil.assertFileIsReadable(CHAIN.toPath());
+        IOUtil.assertFileIsWritable(OUTPUT.toPath());
+        IOUtil.assertFileIsWritable(REJECT.toPath());
 
         
         if (CREATE_INDEX && DISABLE_SORT) {
@@ -317,13 +317,13 @@ public class LiftoverVcf extends CommandLineProgram {
         ////////////////////////////////////////////////////////////////////////
         // Setup the inputs
         ////////////////////////////////////////////////////////////////////////
-        final LiftOver liftOver = new LiftOver(CHAIN);
+        final LiftOver liftOver = new LiftOver(CHAIN.toPath());
         liftOver.setShouldLogFailedIntervalsBelowThreshold(LOG_FAILED_INTERVALS);
 
-        final VCFFileReader in = new VCFFileReader(INPUT, false);
+        final VCFFileReader in = new VCFFileReader(INPUT.toPath(), false);
 
         log.info("Loading up the target reference genome.");
-        final ReferenceSequenceFileWalker walker = new ReferenceSequenceFileWalker(REFERENCE_SEQUENCE);
+        final ReferenceSequenceFileWalker walker = new ReferenceSequenceFileWalker(REFERENCE_SEQUENCE.toPath());
         final Map<String, ReferenceSequence> refSeqs = new HashMap<>();
         // check if sequence dictionary exists
         if (walker.getSequenceDictionary() == null) {

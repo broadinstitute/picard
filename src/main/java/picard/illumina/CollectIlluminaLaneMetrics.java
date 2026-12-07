@@ -103,7 +103,7 @@ public class CollectIlluminaLaneMetrics extends CommandLineProgram {
 
         if (READ_STRUCTURE == null) {
             final File runInfo = new File(RUN_DIRECTORY + "/" + "RunInfo.xml");
-            IOUtil.assertFileIsReadable(runInfo);
+            IOUtil.assertFileIsReadable(runInfo.toPath());
             try {
                 final Document document = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(runInfo);
                 final NodeList reads = document.getElementsByTagName("Read");

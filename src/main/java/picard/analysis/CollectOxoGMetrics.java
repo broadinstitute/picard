@@ -230,13 +230,13 @@ public class CollectOxoGMetrics extends CommandLineProgram {
 
     @Override
     protected int doWork() {
-        IOUtil.assertFileIsReadable(INPUT);
-        IOUtil.assertFileIsWritable(OUTPUT);
-        if (INTERVALS != null) IOUtil.assertFileIsReadable(INTERVALS);
-        IOUtil.assertFileIsReadable(REFERENCE_SEQUENCE);
+        IOUtil.assertFileIsReadable(INPUT.toPath());
+        IOUtil.assertFileIsWritable(OUTPUT.toPath());
+        if (INTERVALS != null) IOUtil.assertFileIsReadable(INTERVALS.toPath());
+        IOUtil.assertFileIsReadable(REFERENCE_SEQUENCE.toPath());
 
-        final ReferenceSequenceFileWalker refWalker = new ReferenceSequenceFileWalker(REFERENCE_SEQUENCE);
-        final SamReader in = SamReaderFactory.makeDefault().referenceSequence(REFERENCE_SEQUENCE).open(INPUT);
+        final ReferenceSequenceFileWalker refWalker = new ReferenceSequenceFileWalker(REFERENCE_SEQUENCE.toPath());
+        final SamReader in = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(REFERENCE_SEQUENCE)).open(INPUT);
 
         if (!in.getFileHeader().getSequenceDictionary().isEmpty()) {
             SequenceDictionaryUtils.assertSequenceDictionariesEqual(

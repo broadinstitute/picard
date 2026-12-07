@@ -108,9 +108,9 @@ public class ExtractFingerprint extends CommandLineProgram {
             IOUtil.assertFileIsReadable(inputPath);
         }
 
-        IOUtil.assertFileIsReadable(HAPLOTYPE_MAP);
-        IOUtil.assertFileIsWritable(OUTPUT);
-        IOUtil.assertFileIsReadable(referenceSequence.getReferenceFile());
+        IOUtil.assertFileIsReadable(HAPLOTYPE_MAP.toPath());
+        IOUtil.assertFileIsWritable(OUTPUT.toPath());
+        IOUtil.assertFileIsReadable(referenceSequence.getReferenceFile().toPath());
 
         final FingerprintChecker checker = new FingerprintChecker(HAPLOTYPE_MAP);
 

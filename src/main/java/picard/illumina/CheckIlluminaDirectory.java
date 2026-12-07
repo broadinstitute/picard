@@ -128,7 +128,7 @@ public class CheckIlluminaDirectory extends CommandLineProgram {
         log.info("Expected cycles: " + StringUtil.intValuesToString(outputCycles));
 
         for (final Integer lane : LANES) {
-            IOUtil.assertDirectoryIsReadable(new File(BASECALLS_DIR, IlluminaFileUtil.longLaneStr(lane)));
+            IOUtil.assertDirectoryIsReadable(new File(BASECALLS_DIR, IlluminaFileUtil.longLaneStr(lane)).toPath());
 
             if (IlluminaFileUtil.hasCbcls(BASECALLS_DIR, lane)) {
                 final List<Integer> tiles = new ArrayList<>();
@@ -345,7 +345,7 @@ public class CheckIlluminaDirectory extends CommandLineProgram {
 
     @Override
     protected String[] customCommandLineValidation() {
-        IOUtil.assertDirectoryIsReadable(BASECALLS_DIR);
+        IOUtil.assertDirectoryIsReadable(BASECALLS_DIR.toPath());
         final List<String> errors = new ArrayList<>();
 
         for (final int lane : LANES) {

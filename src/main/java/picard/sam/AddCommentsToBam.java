@@ -51,14 +51,14 @@ public class AddCommentsToBam extends CommandLineProgram {
     public List<String> COMMENT;
 
     protected int doWork() {
-        IOUtil.assertFileIsReadable(INPUT);
-        IOUtil.assertFileIsWritable(OUTPUT);
+        IOUtil.assertFileIsReadable(INPUT.toPath());
+        IOUtil.assertFileIsWritable(OUTPUT.toPath());
 
         if (INPUT.getAbsolutePath().endsWith(".sam")) {
             throw new PicardException("SAM files are not supported");
         }
 
-        final SAMFileHeader samFileHeader = SamReaderFactory.makeDefault().referenceSequence(REFERENCE_SEQUENCE).getFileHeader(INPUT);
+        final SAMFileHeader samFileHeader = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(REFERENCE_SEQUENCE)).getFileHeader(INPUT);
         for (final String comment : COMMENT) {
             if (comment.contains("\n")) {
                 throw new PicardException("Comments can not contain a new line");
@@ -66,7 +66,7 @@ public class AddCommentsToBam extends CommandLineProgram {
             samFileHeader.addComment(comment);
         }
 
-        BamFileIoUtils.reheaderBamFile(samFileHeader, INPUT, OUTPUT, CREATE_MD5_FILE, CREATE_INDEX);
+        BamFileIoUtils.reheaderBamFile(samFileHeader, INPUT.toPath(), OUTPUT.toPath(), CREATE_MD5_FILE, CREATE_INDEX);
 
         return 0;
     }

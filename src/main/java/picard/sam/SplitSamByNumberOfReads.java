@@ -91,15 +91,15 @@ public class SplitSamByNumberOfReads extends CommandLineProgram {
     private final Log log = Log.getInstance(SplitSamByNumberOfReads.class);
 
     protected int doWork() {
-        IOUtil.assertFileIsReadable(INPUT);
+        IOUtil.assertFileIsReadable(INPUT.toPath());
         if (TOTAL_READS_IN_INPUT == 0 && !Files.isRegularFile(INPUT.toPath())) {
             log.error(String.format("INPUT is not a regular file: %s. " +
                     "If TOTAL_READS_IN_INPUT is not supplied, INPUT cannot be a stream.", INPUT));
             return 1;
         }
-        IOUtil.assertDirectoryIsWritable(OUTPUT);
+        IOUtil.assertDirectoryIsWritable(OUTPUT.toPath());
         final SamReaderFactory readerFactory = SamReaderFactory.makeDefault();
-        final SamReader reader = readerFactory.referenceSequence(REFERENCE_SEQUENCE).open(INPUT);
+        final SamReader reader = readerFactory.referenceSequence(IOUtil.toPath(REFERENCE_SEQUENCE)).open(INPUT);
         final String extension = reader.type().fileExtension();
 
         final SAMFileHeader header = reader.getFileHeader();
@@ -115,7 +115,7 @@ public class SplitSamByNumberOfReads extends CommandLineProgram {
 
         final ProgressLogger firstPassProgress = new ProgressLogger(log, 1000000, "Counted");
         if (TOTAL_READS_IN_INPUT == 0) {
-            final SamReader firstPassReader = readerFactory.referenceSequence(REFERENCE_SEQUENCE).open(INPUT);
+            final SamReader firstPassReader = readerFactory.referenceSequence(IOUtil.toPath(REFERENCE_SEQUENCE)).open(INPUT);
             log.info("First pass traversal to count number of reads is beginning. If number of reads " +
                     "is known, use TOTAL_READS_IN_INPUT to skip first traversal.");
             for (SAMRecord rec : firstPassReader) {
@@ -136,7 +136,7 @@ public class SplitSamByNumberOfReads extends CommandLineProgram {
 
         Function<Integer, SAMFileWriter> createWriter = (index) ->
                 writerFactory.makeSAMOrBAMWriter(header, true,
-                        new File(OUTPUT, String.format("%s_%04d.%s", OUT_PREFIX, index, extension)));
+                        new File(OUTPUT, String.format("%s_%04d.%s", OUT_PREFIX, index, extension)).toPath());
 
         SAMFileWriter currentWriter = createWriter.apply(fileIndex++);
         String lastReadName = "";

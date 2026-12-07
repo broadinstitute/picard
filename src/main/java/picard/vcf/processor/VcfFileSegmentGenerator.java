@@ -98,7 +98,7 @@ public abstract class VcfFileSegmentGenerator {
         }
 
         private static List<SAMSequenceRecord> readSequences(final File vcf) {
-            final VCFFileReader reader = new VCFFileReader(vcf);
+            final VCFFileReader reader = new VCFFileReader(vcf.toPath());
             final VCFHeader header = reader.getFileHeader();
             final SAMSequenceDictionary dict = header.getSequenceDictionary();
             reader.close();

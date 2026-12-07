@@ -147,9 +147,9 @@ public class CollectInsertSizeMetrics extends SinglePassSamProgram {
     @Override protected boolean usesNoRefReads() { return false; }
 
     @Override protected void setup(final SAMFileHeader header, final File samFile) {
-        IOUtil.assertFileIsWritable(OUTPUT);
+        IOUtil.assertFileIsWritable(OUTPUT.toPath());
         if(Histogram_FILE != null) {
-            IOUtil.assertFileIsWritable(Histogram_FILE);
+            IOUtil.assertFileIsWritable(Histogram_FILE.toPath());
         }
 
         //Delegate actual collection to InsertSizeMetricCollector

@@ -88,8 +88,8 @@ public class SimpleMarkDuplicatesWithMateCigar extends MarkDuplicates {
      */
     protected int doWork() {
         IOUtil.assertInputsAreValid(INPUT);
-        IOUtil.assertFileIsWritable(OUTPUT);
-        IOUtil.assertFileIsWritable(METRICS_FILE);
+        IOUtil.assertFileIsWritable(OUTPUT.toPath());
+        IOUtil.assertFileIsWritable(METRICS_FILE.toPath());
 
         // Open the inputs
         final SamHeaderAndIterator headerAndIterator = openInputs(true);
@@ -110,8 +110,8 @@ public class SimpleMarkDuplicatesWithMateCigar extends MarkDuplicates {
         // Open the output
         final SAMFileWriter out = new SAMFileWriterFactory().makeWriter(outputHeader,
                 false,
-                OUTPUT,
-                REFERENCE_SEQUENCE);
+                OUTPUT.toPath(),
+                IOUtil.toPath(REFERENCE_SEQUENCE));
 
         final SAMRecordDuplicateComparator comparator = new SAMRecordDuplicateComparator(Collections.singletonList(headerAndIterator.header));
         comparator.setScoringStrategy(this.DUPLICATE_SCORING_STRATEGY);

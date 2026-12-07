@@ -24,6 +24,7 @@
 
 package picard.fingerprint;
 
+import htsjdk.samtools.util.IOUtil;
 import com.google.cloud.storage.contrib.nio.SeekableByteChannelPrefetcher;
 import com.google.common.annotations.VisibleForTesting;
 import htsjdk.samtools.SAMFileHeader;
@@ -506,7 +507,7 @@ public class FingerprintChecker {
 
         final SamReader reader = SamReaderFactory.makeDefault()
                 .enable(SamReaderFactory.Option.CACHE_FILE_BASED_INDEXES)
-                .referenceSequence(referenceFasta)
+                .referenceSequence(IOUtil.toPath(referenceFasta))
                 .open(samResource);
         if (forceIndex && !reader.isQueryable()) {
             throw new PicardException("Input SAM file " + samFile + " has no index while user required index to proceed.");

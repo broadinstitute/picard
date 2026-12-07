@@ -193,8 +193,8 @@ public class SamToFastq extends CommandLineProgram {
     private final Log log = Log.getInstance(SamToFastq.class);
 
     protected int doWork() {
-        IOUtil.assertFileIsReadable(INPUT);
-        final SamReader reader = SamReaderFactory.makeDefault().referenceSequence(REFERENCE_SEQUENCE).open(INPUT);
+        IOUtil.assertFileIsReadable(INPUT.toPath());
+        final SamReader reader = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(REFERENCE_SEQUENCE)).open(INPUT);
         final Map<String, SAMRecord> firstSeenMates = new HashMap<>();
         final FastqWriterFactory factory = new FastqWriterFactory();
         factory.setCreateMd5(CREATE_MD5_FILE);
@@ -248,15 +248,15 @@ public class SamToFastq extends CommandLineProgram {
 
         final FastqWriters fastqWriters;
         if (!OUTPUT_PER_RG) {
-            IOUtil.assertFileIsWritable(FASTQ);
-            final FastqWriter firstOfPairWriter = factory.newWriter(FASTQ);
+            IOUtil.assertFileIsWritable(FASTQ.toPath());
+            final FastqWriter firstOfPairWriter = factory.newWriter(FASTQ.toPath());
 
             final FastqWriter secondOfPairWriter;
             if (INTERLEAVE) {
                 secondOfPairWriter = firstOfPairWriter;
             } else if (SECOND_END_FASTQ != null) {
-                IOUtil.assertFileIsWritable(SECOND_END_FASTQ);
-                secondOfPairWriter = factory.newWriter(SECOND_END_FASTQ);
+                IOUtil.assertFileIsWritable(SECOND_END_FASTQ.toPath());
+                secondOfPairWriter = factory.newWriter(SECOND_END_FASTQ.toPath());
             } else {
                 secondOfPairWriter = null;
             }
@@ -264,7 +264,7 @@ public class SamToFastq extends CommandLineProgram {
             /* Prepare the writer that will accept unpaired reads.  If we're emitting a single fastq - and assuming single-ended reads -
              * then this is simply that one fastq writer.  Otherwise, if we're doing paired-end, we emit to a third new writer, since
              * the other two fastqs are accepting only paired end reads. */
-            final FastqWriter unpairedWriter = UNPAIRED_FASTQ == null ? firstOfPairWriter : factory.newWriter(UNPAIRED_FASTQ);
+            final FastqWriter unpairedWriter = UNPAIRED_FASTQ == null ? firstOfPairWriter : factory.newWriter(UNPAIRED_FASTQ.toPath());
 
             fastqWriters = new FastqWriters(firstOfPairWriter, secondOfPairWriter, unpairedWriter);
 
@@ -276,10 +276,10 @@ public class SamToFastq extends CommandLineProgram {
         } else {
             // When we're creating a fastq-group per readgroup, by convention we do not emit a special fastq for unpaired reads.
             for (final SAMReadGroupRecord rg : samReadGroupRecords) {
-                final FastqWriter firstOfPairWriter = factory.newWriter(makeReadGroupFile(rg, "_1"));
+                final FastqWriter firstOfPairWriter = factory.newWriter(makeReadGroupFile(rg, "_1").toPath());
                 // Create this writer on-the-fly; if we find no second-of-pair reads, don't bother making a writer (or delegating,
                 // if we're interleaving).
-                final Lazy<FastqWriter> lazySecondOfPairWriter = new Lazy<>(() -> INTERLEAVE ? firstOfPairWriter : factory.newWriter(makeReadGroupFile(rg, "_2")));
+                final Lazy<FastqWriter> lazySecondOfPairWriter = new Lazy<>(() -> INTERLEAVE ? firstOfPairWriter : factory.newWriter(makeReadGroupFile(rg, "_2").toPath()));
 
                 writerMap.put(rg, new FastqWriters(firstOfPairWriter, lazySecondOfPairWriter, firstOfPairWriter));
             }
@@ -356,7 +356,7 @@ public class SamToFastq extends CommandLineProgram {
         final File result = (OUTPUT_DIR != null)
                 ? new File(OUTPUT_DIR, fileName)
                 : new File(fileName);
-        IOUtil.assertFileIsWritable(result);
+        IOUtil.assertFileIsWritable(result.toPath());
         return result;
     }
 

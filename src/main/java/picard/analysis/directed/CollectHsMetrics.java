@@ -143,7 +143,7 @@ static final String USAGE_DETAILS = "<p>This tool takes a SAM/BAM file input and
 
     @Override
     protected IntervalList getProbeIntervals() {
-        for (final File file : BAIT_INTERVALS) IOUtil.assertFileIsReadable(file);
+        for (final File file : BAIT_INTERVALS) IOUtil.assertFileIsReadable(file.toPath());
         return IntervalList.fromFiles(BAIT_INTERVALS);
     }
 

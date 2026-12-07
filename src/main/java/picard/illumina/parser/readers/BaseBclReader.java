@@ -72,7 +72,7 @@ public class BaseBclReader {
             // Open up a buffered stream to read from the file and optionally wrap it in a gzip stream if necessary
             if (isBgzf) {
                 // Only BlockCompressedInputStreams can seek, and only if they are fed a SeekableStream.
-                return new BlockCompressedInputStream(IOUtil.maybeBufferedSeekableStream(file));
+                return new BlockCompressedInputStream(IOUtil.maybeBufferedSeekableStream(file.toPath()));
             } else if (isGzip) {
                 if (seekable) {
                     throw new IllegalArgumentException(

@@ -325,10 +325,10 @@ public class FastqToSam extends CommandLineProgram {
         if (FASTQ2 != null) {
             IOUtil.assertFileIsReadable(FASTQ2.toPath());
         }
-        IOUtil.assertFileIsWritable(OUTPUT);
+        IOUtil.assertFileIsWritable(OUTPUT.toPath());
 
         final SAMFileHeader header = createSamFileHeader();
-        final SAMFileWriter writer = new SAMFileWriterFactory().makeWriter(header, false, OUTPUT, REFERENCE_SEQUENCE);
+        final SAMFileWriter writer = new SAMFileWriterFactory().makeWriter(header, false, OUTPUT.toPath(), IOUtil.toPath(REFERENCE_SEQUENCE));
 
         final FastqReader reader1 = fileToFastqReader(FASTQ.toPath());
         if (reader1.hasNext()) {

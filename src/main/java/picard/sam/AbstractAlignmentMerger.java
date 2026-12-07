@@ -281,9 +281,9 @@ public abstract class AbstractAlignmentMerger {
                                    final boolean addMateCigar,
                                    final boolean unmapContaminantReads,
                                    final UnmappingReadStrategy unmappingReadsStrategy) {
-        IOUtil.assertFileIsReadable(unmappedBamFile);
-        IOUtil.assertFileIsWritable(targetBamFile);
-        IOUtil.assertFileIsReadable(referenceFasta);
+        IOUtil.assertFileIsReadable(unmappedBamFile.toPath());
+        IOUtil.assertFileIsWritable(targetBamFile.toPath());
+        IOUtil.assertFileIsReadable(referenceFasta.toPath());
 
         this.unmappedBamFile = unmappedBamFile;
         this.inputIsRegularFile = unmappedBamFile.isFile();
@@ -291,7 +291,7 @@ public abstract class AbstractAlignmentMerger {
         this.targetBamFile = targetBamFile;
         this.referenceFasta = referenceFasta;
 
-        this.refSeq = new ReferenceSequenceFileWalker(referenceFasta);
+        this.refSeq = new ReferenceSequenceFileWalker(referenceFasta.toPath());
 
         this.clipAdapters = clipAdapters;
         this.bisulfiteSequence = bisulfiteSequence;
@@ -373,7 +373,7 @@ public abstract class AbstractAlignmentMerger {
      */
     public void mergeAlignment(final File referenceFasta) {
         // Open the file of unmapped records and write the read groups to the the header for the merged file
-        final SamReader unmappedSam = SamReaderFactory.makeDefault().referenceSequence(referenceFasta).open(this.unmappedBamFile);
+        final SamReader unmappedSam = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(referenceFasta)).open(this.unmappedBamFile);
 
         final CloseableIterator<SAMRecord> unmappedIterator = unmappedSam.iterator();
         this.header.setReadGroups(unmappedSam.getFileHeader().getReadGroups());
@@ -413,7 +413,7 @@ public abstract class AbstractAlignmentMerger {
         else { // catches queryname and unsorted
             final SAMFileHeader header = this.header.clone();
             header.setSortOrder(this.sortOrder);
-            final SAMFileWriter writer = new SAMFileWriterFactory().makeWriter(header, true, this.targetBamFile, referenceFasta);
+            final SAMFileWriter writer = new SAMFileWriterFactory().makeWriter(header, true, this.targetBamFile.toPath(), IOUtil.toPath(referenceFasta));
             writer.setProgressLogger(new ProgressLogger(log, (int) 1e7, "Wrote", "records to output in queryname order"));
             sink = new Sink(writer);
         }
@@ -581,7 +581,7 @@ public abstract class AbstractAlignmentMerger {
         // Write the records to the output file in specified sorted order,
         if (this.sortOrder == SortOrder.coordinate) {
             header.setSortOrder(this.sortOrder);
-            final SAMFileWriter writer = new SAMFileWriterFactory().makeWriter(header, true, this.targetBamFile, referenceFasta);
+            final SAMFileWriter writer = new SAMFileWriterFactory().makeWriter(header, true, this.targetBamFile.toPath(), IOUtil.toPath(referenceFasta));
             writer.setProgressLogger(new ProgressLogger(log, (int) 1e7, "Wrote", "records from a sorting collection"));
             final ProgressLogger finalProgress = new ProgressLogger(log, 10000000, "Written in coordinate order to output", "records");
 
@@ -1095,7 +1095,7 @@ public abstract class AbstractAlignmentMerger {
     protected SAMFileHeader getHeader() { return this.header; }
 
     protected void resetRefSeqFileWalker() {
-        this.refSeq = new ReferenceSequenceFileWalker(referenceFasta);
+        this.refSeq = new ReferenceSequenceFileWalker(referenceFasta.toPath());
     }
 
     public boolean isClipOverlappingReads() {

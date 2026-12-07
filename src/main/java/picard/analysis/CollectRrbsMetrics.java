@@ -154,12 +154,12 @@ private static final String R_SCRIPT = "picard/analysis/rrbsQc.R";
         final File PLOTS_OUT = new File(METRICS_FILE_PREFIX + PDF_FILE_EXTENSION);
         assertIoFiles(SUMMARY_OUT, DETAILS_OUT, PLOTS_OUT);
 
-        final SamReader samReader = SamReaderFactory.makeDefault().referenceSequence(REFERENCE_SEQUENCE).open(INPUT);
+        final SamReader samReader = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(REFERENCE_SEQUENCE)).open(INPUT);
         if (!ASSUME_SORTED && samReader.getFileHeader().getSortOrder() != SAMFileHeader.SortOrder.coordinate) {
             throw new PicardException("The input file " + INPUT.getAbsolutePath() + " does not appear to be coordinate sorted");
         }
 
-        final ReferenceSequenceFileWalker refWalker = new ReferenceSequenceFileWalker(REFERENCE_SEQUENCE);
+        final ReferenceSequenceFileWalker refWalker = new ReferenceSequenceFileWalker(REFERENCE_SEQUENCE.toPath());
         final ProgressLogger progressLogger = new ProgressLogger(log);
 
         final RrbsMetricsCollector metricsCollector = new RrbsMetricsCollector(METRIC_ACCUMULATION_LEVEL, samReader.getFileHeader().getReadGroups(),
@@ -199,12 +199,12 @@ private static final String R_SCRIPT = "picard/analysis/rrbsQc.R";
     }
 
     private void assertIoFiles(final File summaryFile, final File detailsFile, final File plotsFile) {
-        IOUtil.assertFileIsReadable(INPUT);
-        IOUtil.assertFileIsReadable(REFERENCE_SEQUENCE);
-        IOUtil.assertFileIsWritable(summaryFile);
-        IOUtil.assertFileIsWritable(detailsFile);
+        IOUtil.assertFileIsReadable(INPUT.toPath());
+        IOUtil.assertFileIsReadable(REFERENCE_SEQUENCE.toPath());
+        IOUtil.assertFileIsWritable(summaryFile.toPath());
+        IOUtil.assertFileIsWritable(detailsFile.toPath());
         if(!DO_NOT_CREATE_PLOTS) {
-            IOUtil.assertFileIsWritable(plotsFile);
+            IOUtil.assertFileIsWritable(plotsFile.toPath());
         }
     }
 

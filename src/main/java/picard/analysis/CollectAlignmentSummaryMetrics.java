@@ -147,14 +147,14 @@ public class CollectAlignmentSummaryMetrics extends SinglePassSamProgram {
 
     @Override
     protected void setup(final SAMFileHeader header, final File samFile) {
-        IOUtil.assertFileIsWritable(OUTPUT);
+        IOUtil.assertFileIsWritable(OUTPUT.toPath());
         if (HISTOGRAM_FILE != null) {
             if (!METRIC_ACCUMULATION_LEVEL.contains(MetricAccumulationLevel.ALL_READS)) {
                 log.error("ReadLength histogram is calculated on all reads only, but ALL_READS were not " +
                         "included in the Metric Accumulation Levels. Histogram will not be generated.");
                 HISTOGRAM_FILE=null;
             } else {
-                IOUtil.assertFileIsWritable(HISTOGRAM_FILE);
+                IOUtil.assertFileIsWritable(HISTOGRAM_FILE.toPath());
             }
         }
 

@@ -65,7 +65,7 @@ class NewIlluminaDataProvider extends BaseIlluminaDataProvider {
         //locs
         final List<AbstractIlluminaPositionFileReader.PositionInfo> locs = new ArrayList<>();
         final File locsFile = new File(basecallDirectory.getParentFile(), AbstractIlluminaPositionFileReader.S_LOCS_FILE);
-        IOUtil.assertFileIsReadable(locsFile);
+        IOUtil.assertFileIsReadable(locsFile.toPath());
         try (LocsFileReader locsFileReader = new LocsFileReader(locsFile)) {
             while (locsFileReader.hasNext()) {
                 locs.add(locsFileReader.next());

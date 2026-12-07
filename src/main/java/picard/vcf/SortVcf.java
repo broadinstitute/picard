@@ -78,13 +78,13 @@ public class SortVcf extends CommandLineProgram {
     protected int doWork() {
         final List<String> sampleList = new ArrayList<String>();
 
-        for (final File input : INPUT) IOUtil.assertFileIsReadable(input);
+        for (final File input : INPUT) IOUtil.assertFileIsReadable(input.toPath());
 
-        if (SEQUENCE_DICTIONARY != null) IOUtil.assertFileIsReadable(SEQUENCE_DICTIONARY);
+        if (SEQUENCE_DICTIONARY != null) IOUtil.assertFileIsReadable(SEQUENCE_DICTIONARY.toPath());
 
         SAMSequenceDictionary samSequenceDictionary = null;
         if (SEQUENCE_DICTIONARY != null) {
-            samSequenceDictionary = SamReaderFactory.makeDefault().referenceSequence(REFERENCE_SEQUENCE).getFileHeader(SEQUENCE_DICTIONARY).getSequenceDictionary();
+            samSequenceDictionary = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(REFERENCE_SEQUENCE)).getFileHeader(SEQUENCE_DICTIONARY).getSequenceDictionary();
             CloserUtil.close(SEQUENCE_DICTIONARY);
         }
 
@@ -105,7 +105,7 @@ public class SortVcf extends CommandLineProgram {
 
     private void collectFileReadersAndHeaders(final List<String> sampleList, SAMSequenceDictionary samSequenceDictionary) {
         for (final File input : INPUT) {
-            final VCFFileReader in = new VCFFileReader(input, false);
+            final VCFFileReader in = new VCFFileReader(input.toPath(), false);
             final VCFHeader header = in.getFileHeader();
             final SAMSequenceDictionary dict = in.getFileHeader().getSequenceDictionary();
             if (dict == null || dict.isEmpty()) {

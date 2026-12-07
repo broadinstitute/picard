@@ -38,8 +38,8 @@ public class ConvertHaplotypeDatabaseToVcf extends CommandLineProgram {
 
     @Override
     protected int doWork() {
-        IOUtil.assertFileIsReadable(INPUT);
-        IOUtil.assertFileIsWritable(OUTPUT);
+        IOUtil.assertFileIsReadable(INPUT.toPath());
+        IOUtil.assertFileIsWritable(OUTPUT.toPath());
 
         final HaplotypeMap haplotypeMap = new HaplotypeMap(INPUT);
 

@@ -99,8 +99,8 @@ public class GatherBamFiles extends CommandLineProgram {
                 FileExtensions.BAM,
                 FileExtensions.SAM,
                 FileExtensions.CRAM);
-        for (final File f : inputs) IOUtil.assertFileIsReadable(f);
-        IOUtil.assertFileIsWritable(OUTPUT);
+        for (final File f : inputs) IOUtil.assertFileIsReadable(f.toPath());
+        IOUtil.assertFileIsWritable(OUTPUT.toPath());
 
         if (determineBlockCopyingStatus(inputs)) {
             BamFileIoUtils.gatherWithBlockCopying(inputs, OUTPUT, CREATE_INDEX, CREATE_MD5_FILE);
@@ -114,7 +114,7 @@ public class GatherBamFiles extends CommandLineProgram {
     private boolean determineBlockCopyingStatus(final List<File> inputs) {
         boolean useBlockCopying = true;
         for (final File f : inputs) {
-            if (!BamFileIoUtils.isBamFile(f)) {
+            if (!BamFileIoUtils.isBamFile(f.toPath())) {
                 useBlockCopying = false;
             }
         }
@@ -129,17 +129,17 @@ public class GatherBamFiles extends CommandLineProgram {
                                        final File referenceFasta) {
         final SAMFileHeader header;
         {
-            header = SamReaderFactory.makeDefault().referenceSequence(referenceFasta).getFileHeader(inputs.get(0));
+            header = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(referenceFasta)).getFileHeader(inputs.get(0));
         }
 
         final SAMFileWriter out = new SAMFileWriterFactory()
                 .setCreateIndex(createIndex)
                 .setCreateMd5File(createMd5)
-                .makeWriter(header, true, output, referenceFasta);
+                .makeWriter(header, true, output.toPath(), IOUtil.toPath(referenceFasta));
 
         for (final File f : inputs) {
             log.info("Gathering " + f.getAbsolutePath());
-            final SamReader in = SamReaderFactory.makeDefault().referenceSequence(referenceFasta).open(f);
+            final SamReader in = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(referenceFasta)).open(f);
             for (final SAMRecord rec : in) out.addAlignment(rec);
             CloserUtil.close(in);
         }

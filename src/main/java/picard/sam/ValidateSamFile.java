@@ -210,8 +210,8 @@ public class ValidateSamFile extends CommandLineProgram {
             IOUtil.assertFileIsReadable(INPUT.toPath());
             ReferenceSequenceFile reference = null;
             if (REFERENCE_SEQUENCE != null) {
-                IOUtil.assertFileIsReadable(REFERENCE_SEQUENCE);
-                reference = ReferenceSequenceFileFactory.getReferenceSequenceFile(REFERENCE_SEQUENCE);
+                IOUtil.assertFileIsReadable(REFERENCE_SEQUENCE.toPath());
+                reference = ReferenceSequenceFileFactory.getReferenceSequenceFile(REFERENCE_SEQUENCE.toPath());
 
             } else {
                 log.warn("NM validation cannot be performed without the reference. All other validations will still occur.");
@@ -230,7 +230,7 @@ public class ValidateSamFile extends CommandLineProgram {
 
             boolean result;
 
-            final SamReaderFactory factory = SamReaderFactory.makeDefault().referenceSequence(REFERENCE_SEQUENCE)
+            final SamReaderFactory factory = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(REFERENCE_SEQUENCE))
                     .validationStringency(ValidationStringency.SILENT)
                     .enable(SamReaderFactory.Option.VALIDATE_CRC_CHECKSUMS);
             final SamReader samReader = factory.open(INPUT.toPath());

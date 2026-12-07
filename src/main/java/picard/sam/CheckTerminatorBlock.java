@@ -29,7 +29,7 @@ public class CheckTerminatorBlock extends CommandLineProgram {
     public File INPUT;
 
     @Override protected int doWork() {
-        IOUtil.assertFileIsReadable(INPUT);
+        IOUtil.assertFileIsReadable(INPUT.toPath());
         try {
             final FileTermination term = BlockCompressedInputStream.checkTermination(INPUT);
             System.err.println(term.name());

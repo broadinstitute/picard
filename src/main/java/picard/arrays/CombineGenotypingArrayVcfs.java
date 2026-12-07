@@ -115,9 +115,9 @@ public class CombineGenotypingArrayVcfs extends CommandLineProgram {
         log.info("Checking inputs.");
         final List<File> UNROLLED_INPUT = IOUtil.unrollFiles(INPUT, FileExtensions.VCF_LIST.toArray(new String[0]));
         IOUtil.assertFilesAreReadable(UNROLLED_INPUT);
-        IOUtil.assertFileIsWritable(OUTPUT);
+        IOUtil.assertFileIsWritable(OUTPUT.toPath());
 
-        final SAMSequenceDictionary sequenceDictionary = VCFFileReader.getSequenceDictionary(UNROLLED_INPUT.get(0));
+        final SAMSequenceDictionary sequenceDictionary = VCFFileReader.getSequenceDictionary(UNROLLED_INPUT.get(0).toPath());
 
         final List<String> sampleList = new ArrayList<>();
         final Collection<CloseableIterator<VariantContext>> iteratorCollection = new ArrayList<>(UNROLLED_INPUT.size());
@@ -126,7 +126,7 @@ public class CombineGenotypingArrayVcfs extends CommandLineProgram {
         Set<String> sampleNames = new HashSet<>();
 
         for (final File file : UNROLLED_INPUT) {
-            final VCFFileReader fileReader = new VCFFileReader(file, false);
+            final VCFFileReader fileReader = new VCFFileReader(file.toPath(), false);
             final VCFHeader fileHeader = fileReader.getFileHeader();
 
             for (final String sampleName : fileHeader.getSampleNamesInOrder()) {

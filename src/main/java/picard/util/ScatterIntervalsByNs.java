@@ -145,10 +145,10 @@ public class ScatterIntervalsByNs extends CommandLineProgram {
 
     @Override
     protected int doWork() {
-        IOUtil.assertFileIsReadable(REFERENCE_SEQUENCE);
-        IOUtil.assertFileIsWritable(OUTPUT);
+        IOUtil.assertFileIsReadable(REFERENCE_SEQUENCE.toPath());
+        IOUtil.assertFileIsWritable(OUTPUT.toPath());
 
-        final ReferenceSequenceFile refFile = ReferenceSequenceFileFactory.getReferenceSequenceFile(REFERENCE_SEQUENCE, true);
+        final ReferenceSequenceFile refFile = ReferenceSequenceFileFactory.getReferenceSequenceFile(REFERENCE_SEQUENCE.toPath(), true);
         if (!refFile.isIndexed()) {
             throw new IllegalStateException("Reference file must be indexed, but no index file was found");
         }
@@ -171,7 +171,7 @@ public class ScatterIntervalsByNs extends CommandLineProgram {
         intervals.getIntervals().stream().filter(i -> OUTPUT_TYPE.accepts(i.getName())).forEach(outputIntervals::add);
 
         log.info("Writing Intervals.");
-        outputIntervals.write(OUTPUT);
+        outputIntervals.write(OUTPUT.toPath());
 
         log.info(String.format("Execution ending. Total time %d seconds", locusProgress.getElapsedSeconds()));
 

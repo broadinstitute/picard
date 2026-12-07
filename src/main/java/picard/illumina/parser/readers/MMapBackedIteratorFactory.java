@@ -94,7 +94,7 @@ public class MMapBackedIteratorFactory {
     }
 
     private static void checkFactoryVars(final int headerSize, final File binaryFile) {
-        IOUtil.assertFileIsReadable(binaryFile);
+        IOUtil.assertFileIsReadable(binaryFile.toPath());
 
         if(headerSize < 0) {
             throw new PicardException("Header size cannot be negative.  HeaderSize(" + headerSize + ") for file " + binaryFile.getAbsolutePath());

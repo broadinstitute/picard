@@ -182,7 +182,7 @@ public class IlluminaFileUtil {
      * Return the list of tiles we would expect for this lane based on the metrics found in InterOp/TileMetricsOut.bin
      */
     public List<Integer> getExpectedTiles() {
-        IOUtil.assertFileIsReadable(tileMetricsOut);
+        IOUtil.assertFileIsReadable(tileMetricsOut.toPath());
         //Used just to ensure predictable ordering
         final TreeSet<Integer> expectedTiles = new TreeSet<>();
 

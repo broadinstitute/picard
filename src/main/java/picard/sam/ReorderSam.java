@@ -117,11 +117,11 @@ public class ReorderSam extends CommandLineProgram {
     private final Log log = Log.getInstance(ReorderSam.class);
 
     protected int doWork() {
-        IOUtil.assertFileIsReadable(INPUT);
-        IOUtil.assertFileIsReadable(SEQUENCE_DICTIONARY);
-        IOUtil.assertFileIsWritable(OUTPUT);
+        IOUtil.assertFileIsReadable(INPUT.toPath());
+        IOUtil.assertFileIsReadable(SEQUENCE_DICTIONARY.toPath());
+        IOUtil.assertFileIsWritable(OUTPUT.toPath());
 
-        try (SamReader in = SamReaderFactory.makeDefault().referenceSequence(REFERENCE_SEQUENCE).open(INPUT)) {
+        try (SamReader in = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(REFERENCE_SEQUENCE)).open(INPUT)) {
 
             final SAMSequenceDictionary outputDictionary = SAMSequenceDictionaryExtractor.extractDictionary(SEQUENCE_DICTIONARY.toPath());
 
@@ -145,7 +145,7 @@ public class ReorderSam extends CommandLineProgram {
 
             log.info("Writing reads...");
             if (in.hasIndex()) {
-                try (SAMFileWriter out = new SAMFileWriterFactory().makeWriter(outHeader, false, OUTPUT, REFERENCE_SEQUENCE)) {
+                try (SAMFileWriter out = new SAMFileWriterFactory().makeWriter(outHeader, false, OUTPUT.toPath(), IOUtil.toPath(REFERENCE_SEQUENCE))) {
 
                     // write the reads in contig order
                     for (final SAMSequenceRecord contig : in.getFileHeader().getSequenceDictionary().getSequences()) {
@@ -158,7 +158,7 @@ public class ReorderSam extends CommandLineProgram {
                     writeReads(out, in.queryUnmapped(), newOrder, "unmapped");
                 }
             } else {
-                try (SAMFileWriter out = new SAMFileWriterFactory().makeWriter(outHeader, false, OUTPUT, REFERENCE_SEQUENCE)) {
+                try (SAMFileWriter out = new SAMFileWriterFactory().makeWriter(outHeader, false, OUTPUT.toPath(), IOUtil.toPath(REFERENCE_SEQUENCE))) {
                     writeReads(out, in.iterator(), newOrder, "All reads");
                 }
             }

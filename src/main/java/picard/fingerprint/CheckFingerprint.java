@@ -240,10 +240,10 @@ public class CheckFingerprint extends CommandLineProgram {
             throw new IllegalArgumentException(e);
         }
         IOUtil.assertFileIsReadable(inputPath);
-        IOUtil.assertFileIsReadable(HAPLOTYPE_MAP);
+        IOUtil.assertFileIsReadable(HAPLOTYPE_MAP.toPath());
         IOUtil.assertFileIsReadable(genotypesPath);
-        IOUtil.assertFileIsWritable(outputDetailMetricsFile);
-        IOUtil.assertFileIsWritable(outputSummaryMetricsFile);
+        IOUtil.assertFileIsWritable(outputDetailMetricsFile.toPath());
+        IOUtil.assertFileIsWritable(outputSummaryMetricsFile.toPath());
 
         final FingerprintChecker checker = new FingerprintChecker(HAPLOTYPE_MAP);
         checker.setReferenceFasta(REFERENCE_SEQUENCE);

@@ -230,7 +230,7 @@ public class CreateSequenceDictionary extends CommandLineProgram {
 
         // We can check for writability provided the file is in a local filesystem and not in gcloud
         if (OUTPUT.getScheme().equals(PicardBucketUtils.FILE_SCHEME)){
-            IOUtil.assertFileIsWritable(OUTPUT.toPath().toFile());
+            IOUtil.assertFileIsWritable(OUTPUT.toPath());
         }
 
         // map for aliases mapping a contig to its aliases
@@ -301,7 +301,7 @@ public class CreateSequenceDictionary extends CommandLineProgram {
         // the map returned by the function
         final Map<String, Set<String>> aliasesByContig = new HashMap<>();
         try {
-            for (final String line : IOUtil.slurpLines(this.ALT_NAMES)) {
+            for (final String line : IOUtil.slurpLines(this.ALT_NAMES.toPath())) {
                 if (StringUtil.isBlank(line)) {
                     continue;
                 }

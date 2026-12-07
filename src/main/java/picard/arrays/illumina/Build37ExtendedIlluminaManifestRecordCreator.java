@@ -474,7 +474,7 @@ public class Build37ExtendedIlluminaManifestRecordCreator {
 
         final String supportedBuildNumber = illuminaManifestRecord.getMajorGenomeBuild();
         final File chainFileToTargetBuild = chainFilesMap.get(supportedBuildNumber);
-        final LiftOver liftOver = new LiftOver(chainFileToTargetBuild);
+        final LiftOver liftOver = new LiftOver(chainFileToTargetBuild.toPath());
         final Interval interval = new Interval(illuminaManifestRecord.getChr(), illuminaManifestRecord.getPosition(), illuminaManifestRecord.getPosition());
         final Interval targetBuildInterval = liftOver.liftOver(interval);
 

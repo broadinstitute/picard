@@ -133,13 +133,13 @@ public class LiftOverIntervalList extends CommandLineProgram {
      */
     @Override
     protected int doWork() {
-        IOUtil.assertFileIsReadable(INPUT);
-        IOUtil.assertFileIsReadable(SEQUENCE_DICTIONARY);
-        IOUtil.assertFileIsReadable(CHAIN);
-        IOUtil.assertFileIsWritable(OUTPUT);
-        if (REJECT != null) IOUtil.assertFileIsWritable(REJECT);
+        IOUtil.assertFileIsReadable(INPUT.toPath());
+        IOUtil.assertFileIsReadable(SEQUENCE_DICTIONARY.toPath());
+        IOUtil.assertFileIsReadable(CHAIN.toPath());
+        IOUtil.assertFileIsWritable(OUTPUT.toPath());
+        if (REJECT != null) IOUtil.assertFileIsWritable(REJECT.toPath());
 
-        final LiftOver liftOver = new LiftOver(CHAIN);
+        final LiftOver liftOver = new LiftOver(CHAIN.toPath());
         liftOver.setLiftOverMinMatch(MIN_LIFTOVER_PCT);
 
         final IntervalList intervalList = IntervalList.fromFile(INPUT);
@@ -166,10 +166,10 @@ public class LiftOverIntervalList extends CommandLineProgram {
             }
         }
 
-        toIntervals.sorted().write(OUTPUT);
+        toIntervals.sorted().write(OUTPUT.toPath());
 
         if (REJECT != null) {
-            rejects.write(REJECT);
+            rejects.write(REJECT.toPath());
         }
         final long rejectBaseCount = rejects.getBaseCount();
 
