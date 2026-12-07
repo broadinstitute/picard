@@ -57,6 +57,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -341,7 +342,8 @@ public class CreateSequenceDictionary extends CommandLineProgram {
                 }
                 // add alias
                 if (!aliasesByContig.containsKey(contigName)) {
-                    aliasesByContig.put(contigName, new HashSet<>());
+                    // keep the order of the alias file in the AN attribute
+                    aliasesByContig.put(contigName, new LinkedHashSet<>());
                 }
                 aliasesByContig.get(contigName).add(altName);
             }

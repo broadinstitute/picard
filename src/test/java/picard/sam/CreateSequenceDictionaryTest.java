@@ -179,6 +179,31 @@ public class CreateSequenceDictionaryTest extends CommandLineProgramTest {
     }
 
     @Test
+    public void testAltNamesKeepFileOrder() throws Exception {
+        for (final List<String> altNames : Arrays.asList(Arrays.asList("1", "NC_000001", "k1"), Arrays.asList("k1", "NC_000001", "1"))) {
+            final File altFile = File.createTempFile("CreateSequenceDictionaryTest", ".alt");
+            altFile.deleteOnExit();
+            try (final PrintWriter pw = new PrintWriter(altFile)) {
+                altNames.forEach(altName -> pw.println("chr1\t" + altName));
+            }
+
+            final File outputDict = File.createTempFile("CreateSequenceDictionaryTest.", ".dict");
+            outputDict.delete();
+            outputDict.deleteOnExit();
+            final String[] argv = {
+                    "REFERENCE=" + BASIC_FASTA,
+                    "AN=" + altFile,
+                    "OUTPUT=" + outputDict,
+                    "TRUNCATE_NAMES_AT_WHITESPACE=true"
+            };
+            Assert.assertEquals(runPicardCommandLine(argv), 0);
+
+            final SAMSequenceDictionary dict = SAMSequenceDictionaryExtractor.extractDictionary(outputDict.toPath());
+            Assert.assertEquals(dict.getSequence("chr1").getAttribute("AN"), String.join(",", altNames));
+        }
+    }
+
+    @Test
     public void testPunctuationInReferenceNames() {
         final File expectedDict = new File(TEST_DATA_DIR + "/sam", "special.dict");
         expectedDict.deleteOnExit();
