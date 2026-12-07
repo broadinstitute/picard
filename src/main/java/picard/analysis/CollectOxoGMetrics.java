@@ -478,7 +478,7 @@ public class CollectOxoGMetrics extends CommandLineProgram {
 
                 // Skip if below qual, or if library isn't a match
                 if (qual < MINIMUM_QUALITY_SCORE) continue;
-                if (!this.library.equals(Optional.ofNullable(samrec.getReadGroup().getLibrary()).orElse(UNKNOWN_LIBRARY))) continue;
+                if (!this.library.equals(Optional.ofNullable(samrec.getReadGroup()).map(SAMReadGroupRecord::getLibrary).orElse(UNKNOWN_LIBRARY))) continue;
 
                 // Get the read base, and get it in "as read" orientation
                 final byte base = rec.getReadBase();

@@ -1,5 +1,11 @@
 package picard.analysis;
 
+import htsjdk.samtools.SAMFileWriter;
+import htsjdk.samtools.SAMFileWriterFactory;
+import htsjdk.samtools.SAMRecord;
+import htsjdk.samtools.SAMTag;
+import htsjdk.samtools.SamReader;
+import htsjdk.samtools.SamReaderFactory;
 import htsjdk.samtools.metrics.MetricsFile;
 import org.testng.Assert;
 import org.testng.annotations.DataProvider;
@@ -172,6 +178,29 @@ public class CollectOxoGMetricsTest {
         Assert.assertEquals(metrics.G_REF_OXO_Q, Double.NaN);
     }
 
+
+    @Test
+    public void testRecordsWithoutReadGroup() throws IOException {
+        // same reads, but without RG tags; the header still declares the read group
+        final File input = File.createTempFile("testRecordsWithoutReadGroup", ".sam");
+        input.deleteOnExit();
+        try (final SamReader reader = SamReaderFactory.makeDefault().open(SAM_FILE);
+             final SAMFileWriter writer = new SAMFileWriterFactory().makeSAMWriter(reader.getFileHeader(), true, input)) {
+            for (final SAMRecord rec : reader) {
+                rec.setAttribute(SAMTag.RG.name(), null);
+                writer.addAlignment(rec);
+            }
+        }
+
+        final File outputFile = File.createTempFile("testRecordsWithoutReadGroup", ".oxo_g_metrics");
+        outputFile.deleteOnExit();
+        final String[] args = new String[]{
+                "INPUT=" + input.getAbsolutePath(),
+                "OUTPUT=" + outputFile.getAbsolutePath(),
+                "REFERENCE_SEQUENCE=" + REFERENCE_SEQUENCE.getAbsolutePath()
+        };
+        Assert.assertEquals(new CollectOxoGMetrics().instanceMain(args), 0);
+    }
 
     @DataProvider(name = "RightOptions")
     public static Object[][] rightOptions() {
