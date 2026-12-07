@@ -30,6 +30,7 @@ import htsjdk.samtools.reference.ReferenceSequenceFileFactory;
 import htsjdk.samtools.util.SequenceUtil;
 import htsjdk.samtools.util.StringUtil;
 import java.io.File;
+import java.util.Arrays;
 
 /** Utilities to calculate GC Bias
  * Created by kbergin on 9/23/15.
@@ -100,6 +101,7 @@ public class GcBiasUtils {
 
         final int refLength = refBases.length;
         final byte[] gc = new byte[refLength + 1];
+        Arrays.fill(gc, (byte) -1); // positions without a computed window are not assigned to any GC bin
 
         for (int i = 1; i < lastWindowStart; ++i) {
             final int windowEnd = i + windowSize;
