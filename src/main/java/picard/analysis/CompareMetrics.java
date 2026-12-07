@@ -52,6 +52,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * Compare two metrics files.
@@ -287,17 +288,17 @@ public class CompareMetrics extends CommandLineProgram {
 
                 final MetricBase metric2 = metricMap2.remove(key);
                 if (metric2 != null) {
-                    if (compareMetricsForEntry(metric1, metric2, fields, metricsToIgnore, StringUtil.join(",", key)) == 1) {
+                    if (compareMetricsForEntry(metric1, metric2, fields, metricsToIgnore, keyToString(key)) == 1) {
                         retVal = 1;
                     }
                 } else {
-                    differences.add("KEY " + StringUtil.join(",", key) + " found in " + metricFile1 + " but not in " + metricFile2);
+                    differences.add("KEY " + keyToString(key) + " found in " + metricFile1 + " but not in " + metricFile2);
                     retVal = 1;
                 }
             }
             //check that all entries in metricMap2 have been matched
             for (final Map.Entry<List<Object>, ? extends MetricBase> entry : metricMap2.entrySet()) {
-                differences.add("KEY " + StringUtil.join(",", entry.getKey()) + " found in " + metricFile2 + " but not in " + metricFile1);
+                differences.add("KEY " + keyToString(entry.getKey()) + " found in " + metricFile2 + " but not in " + metricFile1);
                 retVal = 1;
             }
         }
@@ -313,6 +314,11 @@ public class CompareMetrics extends CommandLineProgram {
         }
 
         return retVal;
+    }
+
+    /** Key values may be null (an empty value in the metrics file), so they are not joined with StringUtil.join. */
+    private static String keyToString(final List<Object> key) {
+        return key.stream().map(String::valueOf).collect(Collectors.joining(","));
     }
 
     protected Map<List<Object>, MetricBase> buildMetricsMap(final List<? extends MetricBase> metrics) throws NoSuchFieldException, IllegalAccessException {
