@@ -31,6 +31,7 @@ import java.util.Collection;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.ListIterator;
+import java.util.Locale;
 import java.util.regex.Pattern;
 
 /**
@@ -334,7 +335,7 @@ static final String USAGE_DETAILS = "<p>This tool is used to design custom bait 
 
     // Utility objects
     private static final Log log = Log.getInstance(BaitDesigner.class);
-    private final NumberFormat fmt = NumberFormat.getIntegerInstance();
+    private final NumberFormat fmt = NumberFormat.getIntegerInstance(Locale.US);
 
     @Override
     protected boolean requiresReference() {
