@@ -5,10 +5,12 @@ import htsjdk.samtools.util.IntervalList;
 import org.testng.Assert;
 import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
+import picard.PicardException;
 import picard.cmdline.CommandLineProgramTest;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -71,5 +73,23 @@ public class VcfToIntervalListTest extends CommandLineProgramTest {
             Assert.assertTrue(intervals.get(5).getName().contains("|"));
         }
 
+    }
+
+    @Test(expectedExceptions = PicardException.class, expectedExceptionsMessageRegExp = ".*contig.*")
+    public void testVcfWithoutContigLines() throws IOException {
+        final File inputFile = File.createTempFile("vcftointervallist_nocontigs_", ".vcf");
+        inputFile.deleteOnExit();
+        Files.write(inputFile.toPath(), String.join("\n",
+                "##fileformat=VCFv4.2",
+                "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO",
+                "chr1\t100\trs1\tA\tC\t.\tPASS\t.",
+                "").getBytes());
+        final File outputFile = File.createTempFile("vcftointervallist_", ".interval_list");
+        outputFile.deleteOnExit();
+
+        final List<String> arguments = new ArrayList<>();
+        arguments.add("I=" + inputFile.getAbsolutePath());
+        arguments.add("O=" + outputFile.getAbsolutePath());
+        runPicardCommandLine(arguments);
     }
 }
