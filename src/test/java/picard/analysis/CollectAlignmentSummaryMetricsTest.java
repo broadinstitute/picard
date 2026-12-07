@@ -39,8 +39,10 @@ import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
 import java.io.PrintStream;
+import java.nio.file.Files;
 import java.text.NumberFormat;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -843,5 +845,37 @@ public class CollectAlignmentSummaryMetricsTest extends CommandLineProgramTest {
             Assert.assertEquals(metrics.PF_MISMATCH_RATE, 0.0);
             Assert.assertEquals(metrics.BAD_CYCLES, 0);
         }
+    }
+
+    @Test
+    public void testBadCyclesUseReadOffsetAcrossAlignmentBlocks() throws IOException {
+        // One unpaired read on chr1:1 with CIGAR 10M5D10M and mismatches at read offsets 3 and 13,
+        // which are both at offset 3 within their alignment block but are different cycles.
+        final File input = getTempOutputFile("testBadCyclesAcrossBlocks", ".sam");
+        final String reads = "TTCGTGCTGATCTGACGATC";
+        Files.write(input.toPath(), Arrays.asList(
+                "@HD\tVN:1.0\tSO:coordinate",
+                "@SQ\tSN:chr1\tLN:101",
+                "@RG\tID:0\tSM:sample\tLB:lib",
+                "read1\t0\tchr1\t1\t60\t10M5D10M\t*\t0\t0\t" + reads + "\t" + "IIIIIIIIIIIIIIIIIIII" + "\tRG:Z:0"));
+        final File reference = new File(TEST_DATA_DIR, "summary_alignment_stats_test.fasta");
+        final File outfile = getTempOutputFile("testBadCyclesAcrossBlocks", ".txt");
+
+        final String[] args = new String[]{
+                "INPUT=" + input.getAbsolutePath(),
+                "OUTPUT=" + outfile.getAbsolutePath(),
+                "REFERENCE_SEQUENCE=" + reference.getAbsolutePath(),
+        };
+        Assert.assertEquals(runPicardCommandLine(args), 0);
+
+        final MetricsFile<AlignmentSummaryMetrics, Comparable<?>> output = new MetricsFile<>();
+        try (FileReader reader = new FileReader(outfile)) {
+            output.read(reader);
+        }
+
+        final AlignmentSummaryMetrics metrics = output.getMetrics().get(0);
+        Assert.assertEquals(metrics.CATEGORY, AlignmentSummaryMetrics.Category.UNPAIRED);
+        Assert.assertEquals(metrics.PF_MISMATCH_RATE, 2.0 / 20);
+        Assert.assertEquals(metrics.BAD_CYCLES, 2);
     }
 }
