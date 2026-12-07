@@ -21,6 +21,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
@@ -90,6 +91,18 @@ public class GtcToVcfTest {
             Set<String> foundKeys = extendedAttributes.keySet();
             foundKeys.removeAll(INFINIUM_VCF_FORMAT_FIELDS);
             Assert.assertTrue(foundKeys.isEmpty(), "Found extra attributes in FORMAT field of VCF");
+        }
+    }
+
+    @Test
+    public void testFormatFloatForVcfDoesNotDependOnDefaultLocale() {
+        final Locale defaultLocale = Locale.getDefault();
+        Locale.setDefault(Locale.GERMANY);
+        try {
+            Assert.assertEquals(GtcToVcf.formatFloatForVcf(0.5f), "0.5");
+            Assert.assertEquals(GtcToVcf.formatFloatForVcf(1234.5678f), "1234.568");
+        } finally {
+            Locale.setDefault(defaultLocale);
         }
     }
 
