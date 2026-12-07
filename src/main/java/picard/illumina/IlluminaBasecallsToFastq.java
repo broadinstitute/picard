@@ -286,6 +286,10 @@ public class IlluminaBasecallsToFastq extends ExtractBarcodesProgram {
         if ((FIVE_PRIME_ADAPTER == null) != (THREE_PRIME_ADAPTER == null)) {
             errors.add("THREE_PRIME_ADAPTER and FIVE_PRIME_ADAPTER must either both be null or both be set.");
         }
+
+        if (MATCH_BARCODES_INLINE && METRICS_FILE != null && OUTPUT_PREFIX != null) {
+            errors.add("METRICS_FILE cannot be written with MATCH_BARCODES_INLINE when OUTPUT_PREFIX is set, because barcodes are only matched when demultiplexing with MULTIPLEX_PARAMS.");
+        }
         String[] superErrors = super.customCommandLineValidation();
 
         return collectErrorMessages(errors, superErrors);
