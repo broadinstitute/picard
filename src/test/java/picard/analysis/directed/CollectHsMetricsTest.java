@@ -10,6 +10,7 @@ import htsjdk.samtools.util.IOUtil;
 import htsjdk.samtools.util.Interval;
 import htsjdk.samtools.util.IntervalList;
 import htsjdk.samtools.util.RuntimeIOException;
+import htsjdk.variant.utils.SAMSequenceDictionaryExtractor;
 import org.testng.Assert;
 import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
@@ -20,6 +21,7 @@ import java.io.FileReader;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.util.Arrays;
+import java.util.List;
 
 public class CollectHsMetricsTest extends CommandLineProgramTest {
     private final static File TEST_DIR = new File("testdata/picard/analysis/directed/CollectHsMetrics");
@@ -215,6 +217,52 @@ public class CollectHsMetricsTest extends CommandLineProgramTest {
 
         Assert.assertEquals(insWithoutIndelHandling.PCT_USABLE_BASES_ON_TARGET, 200/250d); // 50/250 inserted bases are not counted as on target
         Assert.assertEquals(insWithIndelHandling.PCT_USABLE_BASES_ON_TARGET,   1.0d);      // inserted bases are counted as on target
+    }
+
+    @Test
+    public void testPerTargetCoverageWithReadsSpanningTargets() throws IOException {
+        final SAMRecordSetBuilder builder = new SAMRecordSetBuilder(true, SortOrder.coordinate);
+        builder.getHeader().setSequenceDictionary(SAMSequenceDictionaryExtractor.extractDictionary(CHR_M_DICT.toPath()));
+        final IntervalList targets = new IntervalList(builder.getHeader());
+        targets.add(new Interval("chrM", 1000, 1099, false, "t1"));
+        targets.add(new Interval("chrM", 1110, 1179, false, "t2"));
+        targets.add(new Interval("chrM", 1190, 1190, false, "t3"));
+
+        for (int i = 0; i < 10; ++i) {
+            builder.addFrag("a" + i, 0, 1000, false, false, "200M", null, 30);
+        }
+        for (int i = 0; i < 5; ++i) {
+            builder.addFrag("b" + i, 0, 1140, false, false, "10S40M10D20M5I25M", null, 30);
+        }
+
+        final File dir = IOUtil.createTempDir("hsmetrics.test").toFile();
+        final File ts = new File(dir, "targets.interval_list").getAbsoluteFile();
+        targets.write(ts);
+        final File bam = writeBam(builder, new File(dir, "spanning_reads.bam"));
+        final File out = new File(dir, "hs_metrics.txt");
+        final File perTarget = new File(dir, "per_target.txt");
+
+        Assert.assertEquals(runPicardCommandLine(Arrays.asList("INCLUDE_INDELS=true", "SAMPLE_SIZE=0", "TI=" + ts.getPath(), "BI=" + ts.getPath(),
+                "O=" + out.getPath(), "PER_TARGET_COVERAGE=" + perTarget.getPath(), "R=" + CHR_M_REFERENCE.getAbsolutePath(), "I=" + bam.getAbsolutePath())), 0);
+        final HsMetrics metrics = readMetrics(out);
+        final List<String> lines = Files.readAllLines(perTarget.toPath());
+        IOUtil.deleteDirectoryTree(dir);
+
+        Assert.assertEquals(metrics.ON_TARGET_BASES, 1915);
+        Assert.assertEquals(metrics.MAX_TARGET_COVERAGE, 15);
+        // columns: chrom start end length name %gc mean_coverage ... read_count
+        Assert.assertEquals(lines.size(), 4);
+        final String[][] expected = {
+                {"t1", "10", "10"},
+                {"t2", "12.857143", "15"},
+                {"t3", "15", "15"},
+        };
+        for (int i = 0; i < expected.length; ++i) {
+            final String[] fields = lines.get(i + 1).split("\t");
+            Assert.assertEquals(fields[4], expected[i][0]);
+            Assert.assertEquals(Double.parseDouble(fields[6]), Double.parseDouble(expected[i][1]), 1e-6, fields[4]);
+            Assert.assertEquals(fields[fields.length - 1], expected[i][2], fields[4]);
+        }
     }
 
     @Test
