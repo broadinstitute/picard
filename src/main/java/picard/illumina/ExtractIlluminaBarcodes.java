@@ -96,6 +96,17 @@ public class ExtractIlluminaBarcodes extends ExtractBarcodesProgram {
             "In contrast, the BARCODE argument is used for runs with reads containing a single " +
             "barcode (nonmultiplexed) and can be added directly as a string of text e.g. BARCODE=CAATAGCG.</p>" +
             "" +
+            "<p>When preparing these tables from a sequencer sample sheet, map index and index2 to " +
+            "barcode_sequence_1 and barcode_sequence_2 in read order. Map the sample identifier and library name " +
+            "to barcode_name and library_name. Use the index orientation used in the base calls, which may differ " +
+            "from the orientation written in the sample sheet. Downstream use the corresponding BARCODE_1 and " +
+            "BARCODE_2 columns in MULTIPLEX_PARAMS or LIBRARY_PARAMS.</p>" +
+            "<p>For two sample indexes (for example, READ_STRUCTURE=25T4B4B25T), use one column for each index in read order:</p>" +
+            "<pre>barcode_sequence_1\tbarcode_sequence_2\tbarcode_name\tlibrary_name\n" +
+            "AAAA\tCCCC\tsample1\tlibrary1\n" +
+            "GGGG\tTTTT\tsample2\tlibrary2</pre>" +
+            "<p>List only known indexes in BARCODE_FILE. Reads without a match are recorded as unmatched. " +
+            "Use the output tool's parameter file to route them to a separate output.</p>" +
             "<p>Data is output per lane/tile within the BaseCalls directory with the file name format of 's_{lane}_{tile}_barcode.txt'.  " +
             "These files contain the following tab-separated columns:" +
             "<ul> " +
