@@ -365,7 +365,9 @@ public class CollectSamErrorMetrics extends CommandLineProgram {
      */
     private void closeVcfDataSource() {
         if (INTERVAL_ITERATOR) {
-            vcfFileReader.close();
+            if (vcfFileReader != null) {
+                vcfFileReader.close();
+            }
         }
         else {
             if(vcfIterator != null) {

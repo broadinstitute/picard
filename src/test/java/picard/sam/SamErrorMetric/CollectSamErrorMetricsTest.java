@@ -14,6 +14,7 @@ import htsjdk.samtools.reference.ReferenceSequenceFileWalker;
 import htsjdk.samtools.util.IOUtil;
 import htsjdk.samtools.util.QualityUtil;
 import htsjdk.samtools.util.SamLocusIterator;
+import htsjdk.tribble.TribbleException;
 import org.testng.Assert;
 import org.testng.annotations.AfterTest;
 import org.testng.annotations.BeforeClass;
@@ -25,6 +26,8 @@ import picard.cmdline.CommandLineProgramTest;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -552,6 +555,26 @@ public class CollectSamErrorMetricsTest {
                 "REFERENCE_SEQUENCE=" + referenceFile.getAbsolutePath(),
                 "ERROR_METRICS=" + stringBuilder.toString(),
                 "VCF=" + vcf.getAbsolutePath()
+        };
+        new CollectSamErrorMetrics().instanceMain(args);
+    }
+
+    @Test(expectedExceptions = TribbleException.class)
+    public void testUnindexedVcfWithIntervalIterator() throws IOException {
+        // Without an index the VCF cannot be opened in INTERVAL_ITERATOR mode; that error must not be masked when closing.
+        final File vcf = File.createTempFile("unindexed", ".vcf");
+        vcf.deleteOnExit();
+        Files.copy(new File(TEST_DIR, "NIST.selected.vcf").toPath(), vcf.toPath(), StandardCopyOption.REPLACE_EXISTING);
+
+        final File outputBaseFileName = new File(OUTPUT_DATA_PATH, "unindexed");
+        outputBaseFileName.deleteOnExit();
+
+        final String[] args = {
+                "INPUT=" + new File(TEST_DIR, "simpleSamWithBaseErrors1.sam"),
+                "OUTPUT=" + outputBaseFileName,
+                "REFERENCE_SEQUENCE=" + CHR_M_REFERENCE.getAbsolutePath(),
+                "VCF=" + vcf.getAbsolutePath(),
+                "INTERVAL_ITERATOR=true"
         };
         new CollectSamErrorMetrics().instanceMain(args);
     }
