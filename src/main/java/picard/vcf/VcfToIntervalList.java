@@ -1,6 +1,7 @@
 package picard.vcf;
 
 import htsjdk.samtools.SAMFileHeader;
+import htsjdk.samtools.SAMSequenceDictionary;
 import htsjdk.samtools.util.IOUtil;
 import htsjdk.samtools.util.Interval;
 import htsjdk.samtools.util.IntervalList;
@@ -104,8 +105,12 @@ public class VcfToIntervalList extends CommandLineProgram {
         final boolean concatenate_ids = (VARIANT_ID_METHOD == VARIANT_ID_TYPES.CONCAT_ALL);
 
         try (VCFFileReader vcfReader = new VCFFileReader(INPUT.toPath(), false)) {
+            final SAMSequenceDictionary dictionary = vcfReader.getFileHeader().getSequenceDictionary();
+            if (dictionary == null) {
+                throw new PicardException("The VCF header of " + INPUT + " has no ##contig lines, so the interval list cannot be given a sequence dictionary.");
+            }
             final Iterator<Interval> samFileIterator = VCFFileReader.toIntervals(vcfReader, INCLUDE_FILTERED);
-            try (IntervalListWriter writer = new IntervalListWriter(OUTPUT.toPath(), new SAMFileHeader(vcfReader.getFileHeader().getSequenceDictionary()))) {
+            try (IntervalListWriter writer = new IntervalListWriter(OUTPUT.toPath(), new SAMFileHeader(dictionary))) {
                 final IntervalList.IntervalMergerIterator mergingIterator =
                         new IntervalList.IntervalMergerIterator(samFileIterator, true, false, concatenate_ids);
                 for (final Interval interval : new IterableAdapter<>(mergingIterator)){
