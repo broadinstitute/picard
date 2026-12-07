@@ -41,6 +41,8 @@ import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
 
 import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
 import java.util.*;
 
 /**
@@ -138,6 +140,43 @@ public class MarkDuplicatesTest extends AbstractMarkDuplicatesCommandLineProgram
                 Assert.assertNull(pgId);
             }
 
+        } finally {
+            IOUtil.recursiveDelete(outputDir.toPath());
+        }
+    }
+
+    /**
+     * Test that new PG records are assigned to the existing PG IDs in the order those IDs are first seen in the reads,
+     * rather than in hash order.
+     */
+    @Test
+    public void testChainedPgIdsFollowFirstSeenOrder() throws IOException {
+        final File outputDir = IOUtil.createTempDir(TEST_BASE_NAME + ".tmp").toFile();
+        outputDir.deleteOnExit();
+        try {
+            // "bwa" is seen before "samtools", but iterates after it in a HashSet.
+            final File input = new File(outputDir, "input.sam");
+            Files.write(input.toPath(), Arrays.asList(
+                    "@HD\tVN:1.6\tSO:coordinate",
+                    "@SQ\tSN:chr1\tLN:1000",
+                    "@RG\tID:rg\tSM:sample\tLB:lib",
+                    "@PG\tID:bwa\tPN:bwa",
+                    "@PG\tID:samtools\tPN:samtools",
+                    "read1\t0\tchr1\t100\t60\t10M\t*\t0\t0\tACGTACGTAC\tIIIIIIIIII\tRG:Z:rg\tPG:Z:bwa",
+                    "read2\t0\tchr1\t200\t60\t10M\t*\t0\t0\tACGTACGTAC\tIIIIIIIIII\tRG:Z:rg\tPG:Z:samtools"));
+            final File outputSam = new File(outputDir, TEST_BASE_NAME + ".sam");
+            final String[] args = {
+                    "INPUT=" + input.getAbsolutePath(),
+                    "OUTPUT=" + outputSam.getAbsolutePath(),
+                    "METRICS_FILE=" + new File(outputDir, TEST_BASE_NAME + ".duplicate_metrics").getAbsolutePath()
+            };
+            Assert.assertEquals(new MarkDuplicates().instanceMain(args), 0);
+
+            try (final SamReader reader = SamReaderFactory.makeDefault().open(outputSam)) {
+                final SAMFileHeader header = reader.getFileHeader();
+                // The first new PG record chains to the first PG ID seen.
+                Assert.assertEquals(header.getProgramRecord("MarkDuplicates").getPreviousProgramGroupId(), "bwa");
+            }
         } finally {
             IOUtil.recursiveDelete(outputDir.toPath());
         }
