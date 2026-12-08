@@ -52,7 +52,7 @@ public class NonNFastaSizeTest {
         };
         Assert.assertEquals(new NonNFastaSize().instanceMain(args), 0);
 
-        final BufferedReader reader = IOUtil.openFileForBufferedReading(outfile);
+        final BufferedReader reader = IOUtil.openFileForBufferedReading(outfile.toPath());
         final String count = reader.readLine();
 
         try {
@@ -75,7 +75,7 @@ public class NonNFastaSizeTest {
         };
         Assert.assertEquals(new NonNFastaSize().instanceMain(args), 0);
 
-        final BufferedReader reader = IOUtil.openFileForBufferedReading(outfile);
+        final BufferedReader reader = IOUtil.openFileForBufferedReading(outfile.toPath());
         final String count = reader.readLine();
 
         try {

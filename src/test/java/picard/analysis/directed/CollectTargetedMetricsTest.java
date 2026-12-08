@@ -96,7 +96,7 @@ public class CollectTargetedMetricsTest extends CommandLineProgramTest {
 
         //Write SAM file
         final SAMFileWriter writer = new SAMFileWriterFactory()
-                .setCreateIndex(true).makeBAMWriter(header, false, tempSamFileUnsorted);
+                .setCreateIndex(true).makeBAMWriter(header, false, tempSamFileUnsorted.toPath());
 
         for (final SAMRecord record : setBuilder) {
             writer.addAlignment(record);

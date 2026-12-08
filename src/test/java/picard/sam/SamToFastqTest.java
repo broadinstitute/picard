@@ -104,14 +104,14 @@ public class SamToFastqTest extends CommandLineProgramTest {
             });
         }
 
-        Iterator<FastqRecord> it = new FastqReader(f1).iterator();
+        Iterator<FastqRecord> it = new FastqReader(f1.toPath()).iterator();
         FastqRecord first = it.next();
         Assert.assertEquals(first.getReadString(), bases1_1, testName);
         Assert.assertEquals(first.getBaseQualityString(), quals1_1, testName);
         FastqRecord second = it.next();
         Assert.assertEquals(second.getReadString(), bases1_2, testName);
         Assert.assertEquals(second.getBaseQualityString(), quals1_2, testName);
-        it = new FastqReader(f2).iterator();
+        it = new FastqReader(f2.toPath()).iterator();
         first = it.next();
         Assert.assertEquals(first.getReadString(), bases2_1, testName);
         Assert.assertEquals(first.getBaseQualityString(), quals2_1, testName);
@@ -232,8 +232,8 @@ public class SamToFastqTest extends CommandLineProgramTest {
             File f2 = new File(fname2);
             f1.deleteOnExit();
             f2.deleteOnExit();
-            IOUtil.assertFileIsReadable(f1);
-            IOUtil.assertFileIsReadable(f2);
+            IOUtil.assertFileIsReadable(f1.toPath());
+            IOUtil.assertFileIsReadable(f2.toPath());
 
             // Check that paired fastq files are same size and store them for later comparison
             outputHeaderSet1 = createFastqReadHeaderSet(f1);
@@ -329,11 +329,11 @@ public class SamToFastqTest extends CommandLineProgramTest {
               "READ2_MAX_BASES_TO_WRITE=" + read2MaxBases
         });
 
-        for (final FastqRecord first : new FastqReader(pair1File)) {
+        for (final FastqRecord first : new FastqReader(pair1File.toPath())) {
             Assert.assertEquals(first.getReadString().length(), expectedRead1Length, "Incorrect read length");
             Assert.assertEquals(first.getBaseQualityString().length(), expectedRead1Length, "Incorrect quality string length");
         }
-        for (final FastqRecord second : new FastqReader(pair2File)) {
+        for (final FastqRecord second : new FastqReader(pair2File.toPath())) {
             Assert.assertEquals(second.getReadString().length(), expectedRead2Length, "Incorrect read length");
             Assert.assertEquals(second.getBaseQualityString().length(), expectedRead2Length, "Incorrect quality string length");
         }
@@ -350,7 +350,7 @@ public class SamToFastqTest extends CommandLineProgramTest {
 
     protected static Set<String> createFastqReadHeaderSet(final File file) {
         final Set<String> set = new HashSet<String>();
-        final FastqReader freader = new FastqReader(file);
+        final FastqReader freader = new FastqReader(file.toPath());
         while (freader.hasNext()) {
             final FastqRecord frec = freader.next();
             set.add(frec.getReadName());
@@ -359,8 +359,8 @@ public class SamToFastqTest extends CommandLineProgramTest {
     }
 
     private Map<String,MatePair> createSamMatePairsMap(final File samFile) throws IOException {
-        IOUtil.assertFileIsReadable(samFile);
-        final SamReader reader = SamReaderFactory.makeDefault().open(samFile);
+        IOUtil.assertFileIsReadable(samFile.toPath());
+        final SamReader reader = SamReaderFactory.makeDefault().open(samFile.toPath());
 
         final Map<String,MatePair> map = new LinkedHashMap<String,MatePair>();
         for (final SAMRecord record : reader ) {
@@ -376,8 +376,8 @@ public class SamToFastqTest extends CommandLineProgramTest {
     }
 
     protected static Map<String, Map<String, MatePair>> createPUPairsMap(final File samFile) throws IOException {
-        IOUtil.assertFileIsReadable(samFile);
-        final SamReader reader = SamReaderFactory.makeDefault().open(samFile);
+        IOUtil.assertFileIsReadable(samFile.toPath());
+        final SamReader reader = SamReaderFactory.makeDefault().open(samFile.toPath());
         final Map<String, Map<String, MatePair>> map = new LinkedHashMap<>();
 
         Map<String,MatePair> curFileMap;

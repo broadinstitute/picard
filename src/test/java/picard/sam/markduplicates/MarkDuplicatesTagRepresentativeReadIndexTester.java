@@ -76,7 +76,7 @@ public class MarkDuplicatesTagRepresentativeReadIndexTester extends AbstractMark
 
     @Override
     void updateExpectationsHook() {
-        try (final SamReader reader = SamReaderFactory.makeDefault().referenceSequence(fastaFiles.get(samRecordSetBuilder.getHeader())).open(getOutput())) {
+        try (final SamReader reader = SamReaderFactory.makeDefault().referenceSequence(fastaFiles.get(samRecordSetBuilder.getHeader())).open(getOutput().toPath())) {
             int indexInFile = 0;
             for (final SAMRecord record : reader) {
                 // putIfAbsent because we want to use the index of the first read with this readname

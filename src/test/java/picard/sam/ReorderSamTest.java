@@ -162,7 +162,7 @@ public class ReorderSamTest extends CommandLineProgramTest {
     private void tester(File input, File output, final SAMRecordSetBuilder builder, final File dictionary, final boolean allowIncomplete, final int expected) {
 
         try (SAMFileWriter writer = new SAMFileWriterFactory()
-                .setCreateIndex(true).makeWriter(builder.getHeader(), false, input, null)) {
+                .setCreateIndex(true).makeWriter(builder.getHeader(), false, input.toPath(), null)) {
             for (final SAMRecord record : builder) {
                 writer.addAlignment(record);
             }

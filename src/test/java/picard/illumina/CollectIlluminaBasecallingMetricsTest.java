@@ -23,14 +23,14 @@ public class CollectIlluminaBasecallingMetricsTest {
         rootTestDir = Files.createTempDirectory("cibm.tmp").toFile();
         for (final File source : TEST_DATA_DIR.listFiles()) {
             if (source.isDirectory() && !source.isHidden()) {
-                IOUtil.copyDirectoryTree(source, new File(rootTestDir.getPath(),source.getName()));
+                IOUtil.copyDirectoryTree(source.toPath(), new File(rootTestDir.getPath(),source.getName()).toPath());
             }
         }
     }
 
     @AfterTest
     private void tearDown() {
-        IOUtil.deleteDirectoryTree(rootTestDir);
+        IOUtil.deleteDirectoryTree(rootTestDir.toPath());
     }
 
     @DataProvider(name="testIndexedRunLane1DataProvider")

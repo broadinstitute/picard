@@ -24,6 +24,7 @@
 
 package picard.sam;
 
+import htsjdk.samtools.util.IOUtil;
 import htsjdk.samtools.Defaults;
 import htsjdk.samtools.SamReader;
 import htsjdk.samtools.SamReaderFactory;
@@ -79,9 +80,9 @@ public class SamFormatConverterTest {
 
         validateSamFile.INPUT = new PicardHtsPath(output);
         assertEquals(validateSamFile.doWork(), 0);
-        final SamReaderFactory samReaderFactory = SamReaderFactory.makeDefault().referenceSequence(ESSENTIALLY_EMPTY_REFERENCE_TO_USE_WITH_UNMAPPED_CRAM);
-        try (final SamReader samReader1 = samReaderFactory.open(output);
-             final SamReader samReader2 = samReaderFactory.open(fileToCompare)) {
+        final SamReaderFactory samReaderFactory = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(ESSENTIALLY_EMPTY_REFERENCE_TO_USE_WITH_UNMAPPED_CRAM));
+        try (final SamReader samReader1 = samReaderFactory.open(output.toPath());
+             final SamReader samReader2 = samReaderFactory.open(fileToCompare.toPath())) {
             final SamComparison samComparison = new SamComparison(samReader1, samReader2);
             Assert.assertTrue(samComparison.areEqual());
         }

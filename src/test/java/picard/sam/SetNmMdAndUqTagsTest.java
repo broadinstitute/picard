@@ -1,5 +1,6 @@
 package picard.sam;
 
+import htsjdk.samtools.util.IOUtil;
 import htsjdk.samtools.SAMRecord;
 import htsjdk.samtools.SAMRecordIterator;
 import htsjdk.samtools.SamReader;
@@ -64,7 +65,7 @@ public class SetNmMdAndUqTagsTest {
     }
 
     private void validateUq(final File input, final File reference) {
-        final SamReader reader = SamReaderFactory.makeDefault().referenceSequence(reference).open(input);
+        final SamReader reader = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(reference)).open(input.toPath());
         final SAMRecordIterator iterator = reader.iterator();
         while (iterator.hasNext()){
             SAMRecord rec = iterator.next();

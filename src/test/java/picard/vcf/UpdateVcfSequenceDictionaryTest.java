@@ -47,7 +47,7 @@ public class UpdateVcfSequenceDictionaryTest {
 
     @AfterClass
     public void teardown() {
-        IOUtil.deleteDirectoryTree(OUTPUT_DATA_PATH);
+        IOUtil.deleteDirectoryTree(OUTPUT_DATA_PATH.toPath());
     }
 
     @DataProvider(name = "OutputFiles")
@@ -68,7 +68,7 @@ public class UpdateVcfSequenceDictionaryTest {
      * @throws IOException
      */
     private void unzipFile(final File zippedFile, final File unzippedFile) throws IOException {
-        final InputStream gzInputStream = IOUtil.openFileForReading(zippedFile);
+        final InputStream gzInputStream = IOUtil.openFileForReading(zippedFile.toPath());
         final FileOutputStream fileOutputStream = new FileOutputStream(unzippedFile.getAbsolutePath());
         final byte[] buffer = new byte[1024];
         int len;
@@ -115,7 +115,7 @@ public class UpdateVcfSequenceDictionaryTest {
             outputFile = unzippedOutputFile;
         }
 
-        IOUtil.assertFilesEqual(SAM_SEQUENCE_DICTIONARY_VCF, outputFile);
+        IOUtil.assertFilesEqual(SAM_SEQUENCE_DICTIONARY_VCF.toPath(), outputFile.toPath());
 
         // A little extra checking.
         Assert.assertEquals(SAMSequenceDictionaryExtractor.extractDictionary(INPUT_FILE.toPath()).size(), 84);
@@ -151,7 +151,7 @@ public class UpdateVcfSequenceDictionaryTest {
             Process process = processBuilder.start();
             Assert.assertEquals(process.waitFor(), 0);
 
-            IOUtil.assertFilesEqual(SAM_SEQUENCE_DICTIONARY_VCF, outputFile);
+            IOUtil.assertFilesEqual(SAM_SEQUENCE_DICTIONARY_VCF.toPath(), outputFile.toPath());
 
             // A little extra checking.
             Assert.assertEquals(SAMSequenceDictionaryExtractor.extractDictionary(INPUT_FILE.toPath()).size(), 84);

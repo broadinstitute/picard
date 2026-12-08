@@ -192,7 +192,7 @@ public class CreateSequenceDictionaryTest extends CommandLineProgramTest {
         Assert.assertEquals(runPicardCommandLine(argv), 0);
         Assert.assertTrue(expectedDict.exists());
 
-        final SAMSequenceDictionary dict = SAMSequenceDictionaryExtractor.extractDictionary(expectedDict);
+        final SAMSequenceDictionary dict = SAMSequenceDictionaryExtractor.extractDictionary(expectedDict.toPath());
         Assert.assertNotNull(dict, "dictionary is null");
 
         // check chr1.01

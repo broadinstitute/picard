@@ -96,12 +96,12 @@ public class VcfTestUtils {
 
         File output = createTemporaryIndexedFile(tempFilePrefix, extension);
 
-        try (final VCFFileReader in = new VCFFileReader(vcfFile, false)) {
+        try (final VCFFileReader in = new VCFFileReader(vcfFile.toPath(), false)) {
             final VCFHeader header = in.getFileHeader();
             try (final VariantContextWriter out = new VariantContextWriterBuilder().
                     setReferenceDictionary(header.getSequenceDictionary()).
                     setOptions(EnumSet.of(Options.INDEX_ON_THE_FLY)).
-                    setOutputFile(output).build()) {
+                    setOutputPath(output.toPath()).build()) {
                 out.writeHeader(header);
                 for (final VariantContext ctx : in) {
                     out.add(ctx);
@@ -171,8 +171,8 @@ public class VcfTestUtils {
         final File indexedActual = createTemporaryIndexedVcfFromInput(actual, "assert");
         final File indexedExpected = createTemporaryIndexedVcfFromInput(expected, "assert");
 
-        try (final VCFFileReader vcfReaderActual = new VCFFileReader(indexedActual);
-             final VCFFileReader vcfReaderExpected = new VCFFileReader(indexedExpected)) {
+        try (final VCFFileReader vcfReaderActual = new VCFFileReader(indexedActual.toPath());
+             final VCFFileReader vcfReaderExpected = new VCFFileReader(indexedExpected.toPath())) {
             assertEquals(vcfReaderActual, vcfReaderExpected);
         }
     }

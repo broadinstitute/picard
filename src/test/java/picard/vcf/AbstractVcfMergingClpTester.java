@@ -99,7 +99,7 @@ public abstract class AbstractVcfMergingClpTester {
      * specified by the input files.
      */
     private void validateSnpAndIndelResults(final File output, final Queue<String> indelContigPositions, final Queue<String> snpContigPositions) {
-        final VCFFileReader outputReader = new VCFFileReader(output, false);
+        final VCFFileReader outputReader = new VCFFileReader(output.toPath(), false);
         final VariantContextComparator outputComparator = outputReader.getFileHeader().getVCFRecordComparator();
         VariantContext last = null;
         final CloseableIterator<VariantContext> iterator = outputReader.iterator();
@@ -144,7 +144,7 @@ public abstract class AbstractVcfMergingClpTester {
 	}
 
     private void validateResultsForMultipleInputs(final File output, final List<Queue<String>> positionQueues) {
-        final VCFFileReader outputReader = new VCFFileReader(output, false);
+        final VCFFileReader outputReader = new VCFFileReader(output.toPath(), false);
         final VariantContextComparator outputComparator = outputReader.getFileHeader().getVCFRecordComparator();
         VariantContext last = null;
         final CloseableIterator<VariantContext> iterator = outputReader.iterator();
@@ -168,7 +168,7 @@ public abstract class AbstractVcfMergingClpTester {
     }
 
     static Queue<String> loadContigPositions(final File inputFile) {
-		final VCFFileReader reader = new VCFFileReader(inputFile, false);
+		final VCFFileReader reader = new VCFFileReader(inputFile.toPath(), false);
 		final Queue<String> contigPositions = new LinkedList<String>();
 		final CloseableIterator<VariantContext> iterator = reader.iterator();
 		while (iterator.hasNext()) contigPositions.add(getContigPosition(iterator.next()));

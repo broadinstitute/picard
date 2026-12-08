@@ -92,7 +92,7 @@ public class FilterSamReadsTest extends CommandLineProgramTest {
         sortedSamIdx.deleteOnExit();
 
         try (final SAMFileWriter writer = new SAMFileWriterFactory()
-                .setCreateIndex(true).makeSAMWriter(builder.getHeader(), false, inputSam)) {
+                .setCreateIndex(true).makeSAMWriter(builder.getHeader(), false, inputSam.toPath())) {
 
             for (final SAMRecord record : builder) {
                 writer.addAlignment(record);
@@ -253,7 +253,7 @@ public class FilterSamReadsTest extends CommandLineProgramTest {
         final File inputSam = VcfTestUtils.createTemporaryIndexedFile("testSam", ".bam");
 
         final SAMFileWriter writer = new SAMFileWriterFactory()
-                .setCreateIndex(true).makeSAMWriter(builder.getHeader(), false, inputSam);
+                .setCreateIndex(true).makeSAMWriter(builder.getHeader(), false, inputSam.toPath());
 
         for (final SAMRecord record : builder) {
             writer.addAlignment(record);
@@ -291,10 +291,10 @@ public class FilterSamReadsTest extends CommandLineProgramTest {
         FilterSamReads filterTest = setupProgram(javascriptFile, inputSam, FilterSamReads.Filter.includeJavascript, writeDebugReads, null);
         Assert.assertEquals(filterTest.doWork(), 0);
 
-        final File inputReadsFile = new File(filterTest.OUTPUT.getParentFile(), IOUtil.basename(filterTest.INPUT) + ".reads");
+        final File inputReadsFile = new File(filterTest.OUTPUT.getParentFile(), IOUtil.basename(filterTest.INPUT.toPath()) + ".reads");
         Assert.assertEquals(inputReadsFile.exists(), isDebugFileExpected);
 
-        final File outputReadsFile = new File(filterTest.OUTPUT.getParentFile(), IOUtil.basename(filterTest.OUTPUT) + ".reads");
+        final File outputReadsFile = new File(filterTest.OUTPUT.getParentFile(), IOUtil.basename(filterTest.OUTPUT.toPath()) + ".reads");
         outputReadsFile.deleteOnExit();
         Assert.assertEquals(outputReadsFile.exists(), isDebugFileExpected);
 
@@ -359,7 +359,7 @@ public class FilterSamReadsTest extends CommandLineProgramTest {
            }
 
     private long getReadCount(FilterSamReads filterTest) throws Exception {
-        final SamReader samReader = SamReaderFactory.makeDefault().open(filterTest.OUTPUT);
+        final SamReader samReader = SamReaderFactory.makeDefault().open(filterTest.OUTPUT.toPath());
 
         long count = StreamSupport.stream(samReader.spliterator(), false)
                 .count();

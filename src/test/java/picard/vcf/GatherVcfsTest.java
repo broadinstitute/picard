@@ -78,8 +78,8 @@ public class GatherVcfsTest extends CommandLineProgramTest {
         Assert.assertEquals(runPicardCommandLine(args.toArray(new String[]{})), expectedRetVal, "Program was expected to run successfully, but didn't.");
 
         if (expectedRetVal == 0) {
-            final VCFFileReader expectedReader = new VCFFileReader(expectedOutput, false);
-            final VCFFileReader outputReader = new VCFFileReader(output, false);
+            final VCFFileReader expectedReader = new VCFFileReader(expectedOutput.toPath(), false);
+            final VCFFileReader outputReader = new VCFFileReader(output.toPath(), false);
             Assert.assertTrue(outputReader.getFileHeader().getMetaDataInInputOrder().stream().anyMatch(H->H.getKey().equals("GatherVcfs.comment") && H.getValue().equals(comment1)));
             Assert.assertEquals(expectedReader.iterator().stream().count(), outputReader.iterator().stream().count(), "The wrong number of variants was found.");
             outputReader.close();

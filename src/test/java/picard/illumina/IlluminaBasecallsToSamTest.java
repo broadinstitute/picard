@@ -97,12 +97,12 @@ public class IlluminaBasecallsToSamTest extends CommandLineProgramTest {
                         "MATCH_BARCODES_INLINE=" + otfBarcodeExtract
                 }), 0);
                 final SamFileValidator validator = new SamFileValidator(new PrintWriter(System.out), 100);
-                validator.validateSamFileSummary(SamReaderFactory.makeDefault().open(outputBam), null);
+                validator.validateSamFileSummary(SamReaderFactory.makeDefault().open(outputBam.toPath()), null);
                 String fileName = sort ? "nonBarcodedDescriptionNonBI.sam" : "nonBarcodedDescriptionNonBI.unsorted.sam";
                 final File expectedSamFile = new File(TEST_DATA_DIR, fileName);
 
                 if (sort) {
-                    IOUtil.assertFilesEqual(outputBam, expectedSamFile);
+                    IOUtil.assertFilesEqual(outputBam.toPath(), expectedSamFile.toPath());
                 } else {
                     compareSams(outputBam, expectedSamFile);
                 }
@@ -158,11 +158,11 @@ public class IlluminaBasecallsToSamTest extends CommandLineProgramTest {
                 Assert.assertEquals(runPicardCommandLine(args), expectedReturn);
                 if (expectedSam != null) {
                     final SamFileValidator validator = new SamFileValidator(new PrintWriter(System.out), 100);
-                    validator.validateSamFileSummary(SamReaderFactory.makeDefault().open(outputBam), null);
+                    validator.validateSamFileSummary(SamReaderFactory.makeDefault().open(outputBam.toPath()), null);
                     String expectedSamFilename = sort ? expectedSam + ".sam" : expectedSam + ".unsorted.sam";
                     final File expectedSamFile = new File(TEST_DATA_DIR, expectedSamFilename);
                     if (sort) {
-                        IOUtil.assertFilesEqual(outputBam, expectedSamFile);
+                        IOUtil.assertFilesEqual(outputBam.toPath(), expectedSamFile.toPath());
                     } else {
                         compareSams(outputBam, expectedSamFile);
                     }
@@ -303,7 +303,7 @@ public class IlluminaBasecallsToSamTest extends CommandLineProgramTest {
 
                     for (final File outputSam : samFiles) {
                         if (sort) {
-                            IOUtil.assertFilesEqual(outputSam, new File(testDataDir, outputSam.getName()));
+                            IOUtil.assertFilesEqual(outputSam.toPath(), new File(testDataDir, outputSam.getName()).toPath());
                         } else {
                             compareSams(outputSam, new File(testDataDir, outputSam.getName()));
                         }
@@ -322,8 +322,8 @@ public class IlluminaBasecallsToSamTest extends CommandLineProgramTest {
     }
 
     private void compareSams(File testSam, File sam) {
-        SamReader testReader = SamReaderFactory.makeDefault().open(testSam);
-        SamReader samReader = SamReaderFactory.makeDefault().open(sam);
+        SamReader testReader = SamReaderFactory.makeDefault().open(testSam.toPath());
+        SamReader samReader = SamReaderFactory.makeDefault().open(sam.toPath());
         samReader.getFileHeader().setSortOrder(SAMFileHeader.SortOrder.unsorted);
 
         SamComparison comparison = new SamComparison(testReader, samReader);

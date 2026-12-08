@@ -99,7 +99,7 @@ public class SplitSamByLibraryTest {
     }
 
     private int countReads(File samFile) {
-        SamReader reader = SamReaderFactory.makeDefault().open(samFile);
+        SamReader reader = SamReaderFactory.makeDefault().open(samFile.toPath());
         int count = 0;
         for (Iterator it = reader.iterator(); it.hasNext(); ) {
             it.next();

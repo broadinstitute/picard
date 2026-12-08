@@ -67,7 +67,7 @@ public class CreateExtendedIlluminaManifestTest {
         IntervalList manifestSnpIntervals = new IntervalList(sequenceDictionary);
         IntervalList manifestIndelIntervals = new IntervalList(sequenceDictionary);
 
-        final VCFFileReader vcfFileReader = new VCFFileReader(indexedDbSnpVcf, false);
+        final VCFFileReader vcfFileReader = new VCFFileReader(indexedDbSnpVcf.toPath(), false);
 
         int intervals = 0;
         for(final VariantContext vc : vcfFileReader){

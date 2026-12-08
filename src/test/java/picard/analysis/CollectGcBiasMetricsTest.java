@@ -263,7 +263,7 @@ public class CollectGcBiasMetricsTest extends CommandLineProgramTest {
         final File sortedSam = VcfTestUtils.createTemporaryIndexedFile("CollectGcBias", ".bam");
 
         final SAMFileWriter writer = new SAMFileWriterFactory()
-                .setCreateIndex(true).makeBAMWriter(header, false, unsortedSam);
+                .setCreateIndex(true).makeBAMWriter(header, false, unsortedSam.toPath());
 
         for (final SAMRecordSetBuilder subSetBuilder : setBuilder) {
             for (final SAMRecord record : subSetBuilder) {

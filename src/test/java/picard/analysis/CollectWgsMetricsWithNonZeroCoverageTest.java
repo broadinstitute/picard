@@ -160,7 +160,7 @@ public class CollectWgsMetricsWithNonZeroCoverageTest extends CommandLineProgram
             setBuilder.addPair("PoorBQRead:" + i, 0, 1, 30, false, false, "10M", "10M", false, true, 10);
         }
 
-        final SAMFileWriter writer = new SAMFileWriterFactory().setCreateIndex(true).makeBAMWriter(setBuilder.getHeader(), false, testSamFile);
+        final SAMFileWriter writer = new SAMFileWriterFactory().setCreateIndex(true).makeBAMWriter(setBuilder.getHeader(), false, testSamFile.toPath());
         setBuilder.forEach(writer::addAlignment);
         writer.close();
 
@@ -211,7 +211,7 @@ public class CollectWgsMetricsWithNonZeroCoverageTest extends CommandLineProgram
             setBuilder.addPair("query:" + i, 0, 1, 30, true, true, "10M", "10M", false, true, 60);
         }
 
-        final SAMFileWriter writer = new SAMFileWriterFactory().setCreateIndex(true).makeBAMWriter(setBuilder.getHeader(), false, testSamFile);
+        final SAMFileWriter writer = new SAMFileWriterFactory().setCreateIndex(true).makeBAMWriter(setBuilder.getHeader(), false, testSamFile.toPath());
         setBuilder.forEach(writer::addAlignment);
         writer.close();
 

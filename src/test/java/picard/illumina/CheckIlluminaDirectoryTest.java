@@ -78,10 +78,10 @@ public class CheckIlluminaDirectoryTest extends CommandLineProgramTest {
 
     @AfterMethod
     private void tearDown() {
-        IOUtil.deleteDirectoryTree(dataDir);
-        IOUtil.deleteDirectoryTree(basecallDir);
-        IOUtil.deleteDirectoryTree(intensityDir);
-        IOUtil.deleteDirectoryTree(illuminaDir);
+        IOUtil.deleteDirectoryTree(dataDir.toPath());
+        IOUtil.deleteDirectoryTree(basecallDir.toPath());
+        IOUtil.deleteDirectoryTree(intensityDir.toPath());
+        IOUtil.deleteDirectoryTree(illuminaDir.toPath());
     }
 
     public void makeFiles(final SupportedIlluminaFormat[] formats, final int lane, final List<Integer> tiles,

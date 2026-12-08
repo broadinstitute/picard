@@ -116,7 +116,7 @@ public class MergeBamAlignmentTest extends CommandLineProgramTest {
                 true, fasta, outputWithSupplemental,
                 SamPairUtil.PairOrientation.FR, null, null, null, null, null);
 
-        final SamReader result = SamReaderFactory.makeDefault().open(outputWithSupplemental);
+        final SamReader result = SamReaderFactory.makeDefault().open(outputWithSupplemental.toPath());
 
         final List<Integer> clipAdapterFlags = new ArrayList<>(Arrays.asList(99, 2147, 147, 2195));
         final List<Integer> foundClipAdapterFlags = new ArrayList<>();
@@ -188,7 +188,7 @@ public class MergeBamAlignmentTest extends CommandLineProgramTest {
                 true, fasta, output,
                 SamPairUtil.PairOrientation.FR, null, null, null, null, null);
 
-        SamReader result = SamReaderFactory.makeDefault().open(output);
+        SamReader result = SamReaderFactory.makeDefault().open(output.toPath());
         Assert.assertEquals(result.getFileHeader().getSequenceDictionary().getSequences().size(), 8,
                 "Number of sequences did not match");
         SAMProgramRecord pg = result.getFileHeader().getProgramRecords().get(0);
@@ -258,7 +258,7 @@ public class MergeBamAlignmentTest extends CommandLineProgramTest {
 
         CloserUtil.close(result);
 
-        result = SamReaderFactory.makeDefault().open(output);
+        result = SamReaderFactory.makeDefault().open(output.toPath());
         pg = result.getFileHeader().getProgramRecords().get(0);
         Assert.assertEquals(pg.getProgramGroupId(), "1",
                 "Program group ID not picked up correctly from aligned BAM");
@@ -285,7 +285,7 @@ public class MergeBamAlignmentTest extends CommandLineProgramTest {
                 true, fasta, output,
                 SamPairUtil.PairOrientation.FR, null, null, null, null, null);
 
-        final SamReader result = SamReaderFactory.makeDefault().open(output);
+        final SamReader result = SamReaderFactory.makeDefault().open(output.toPath());
 
         for (final SAMRecord sam : result) {
             // This tests that we clip both (a) when the adapter is marked in the unmapped BAM file and
@@ -336,9 +336,9 @@ public class MergeBamAlignmentTest extends CommandLineProgramTest {
                 coordinateSorted ? SAMFileHeader.SortOrder.coordinate : SAMFileHeader.SortOrder.queryname,
                 new BestMapqPrimaryAlignmentSelectionStrategy(), false, false, 30);
 
-        merger.mergeAlignment(Defaults.REFERENCE_FASTA);
+        merger.mergeAlignment(Defaults.REFERENCE_FASTA == null ? null : Defaults.REFERENCE_FASTA.toFile());
         Assert.assertEquals(sorted, !merger.getForceSort());
-        final SAMRecordIterator it = SamReaderFactory.makeDefault().open(target).iterator();
+        final SAMRecordIterator it = SamReaderFactory.makeDefault().open(target.toPath()).iterator();
         int aln = 0;
         while (it.hasNext()) {
             final SAMRecord rec = it.next();
@@ -374,13 +374,13 @@ public class MergeBamAlignmentTest extends CommandLineProgramTest {
                 SamPairUtil.PairOrientation.FR, null, null, null, null, null);
 
         SamReaderFactory factory = SamReaderFactory.makeDefault();
-        final SamReader result = factory.open(output);
+        final SamReader result = factory.open(output.toPath());
         for (final SAMRecord sam : result) {
             // Get the alignment record
             final List<File> rFiles = sam.getFirstOfPairFlag() ? r1Align : r2Align;
             SAMRecord alignment = null;
             for (final File f : rFiles) {
-                for (final SAMRecord tmp : factory.open(f)) {
+                for (final SAMRecord tmp : factory.open(f.toPath())) {
                     if (tmp.getReadName().equals(sam.getReadName())) {
                         alignment = tmp;
                         break;
@@ -457,7 +457,7 @@ public class MergeBamAlignmentTest extends CommandLineProgramTest {
         // Iterate over the merged output and gather some statistics
         final Map<String, AlignmentAccumulator> accumulatorMap = new HashMap<>();
 
-        final SamReader reader = SamReaderFactory.makeDefault().open(merged);
+        final SamReader reader = SamReaderFactory.makeDefault().open(merged.toPath());
         for (final SAMRecord rec : reader) {
             final String readName;
             if (!rec.getReadPairedFlag()) readName = rec.getReadName();
@@ -580,7 +580,7 @@ public class MergeBamAlignmentTest extends CommandLineProgramTest {
 
         // Create the aligned file by copying bases, quals, readname from the unmapped read, and conforming to each HitSpec.
         final File unmappedSam = new File(TEST_DATA_DIR, "multihit.filter.unmapped.sam");
-        final SAMRecordIterator unmappedSamFileIterator = SamReaderFactory.makeDefault().open(unmappedSam).iterator();
+        final SAMRecordIterator unmappedSamFileIterator = SamReaderFactory.makeDefault().open(unmappedSam.toPath()).iterator();
         final SAMRecord firstUnmappedRec = unmappedSamFileIterator.next();
         final SAMRecord secondUnmappedRec = unmappedSamFileIterator.next();
         unmappedSamFileIterator.close();
@@ -588,8 +588,8 @@ public class MergeBamAlignmentTest extends CommandLineProgramTest {
         alignedSam.deleteOnExit();
         final SAMFileHeader alignedHeader = new SAMFileHeader();
         alignedHeader.setSortOrder(SAMFileHeader.SortOrder.queryname);
-        alignedHeader.setSequenceDictionary(SamReaderFactory.makeDefault().getFileHeader(sequenceDict).getSequenceDictionary());
-        final SAMFileWriter alignedWriter = new SAMFileWriterFactory().makeSAMWriter(alignedHeader, true, alignedSam);
+        alignedHeader.setSequenceDictionary(SamReaderFactory.makeDefault().getFileHeader(sequenceDict.toPath()).getSequenceDictionary());
+        final SAMFileWriter alignedWriter = new SAMFileWriterFactory().makeSAMWriter(alignedHeader, true, alignedSam.toPath());
         for (int i = 0; i < Math.max(firstOfPair.size(), secondOfPair.size()); ++i) {
             final HitSpec firstHitSpec = firstOfPair.isEmpty() ? null : firstOfPair.get(i);
             final HitSpec secondHitSpec = secondOfPair.isEmpty() ? null : secondOfPair.get(i);
@@ -621,7 +621,7 @@ public class MergeBamAlignmentTest extends CommandLineProgramTest {
         assertSamValid(mergedSam);
 
         // Tally metrics and check for agreement with expected.
-        final SamReader mergedReader = SamReaderFactory.makeDefault().open(mergedSam);
+        final SamReader mergedReader = SamReaderFactory.makeDefault().open(mergedSam.toPath());
         int numFirst = 0;
         int numSecond = 0;
         Integer primaryHitIndex = null;
@@ -850,15 +850,15 @@ public class MergeBamAlignmentTest extends CommandLineProgramTest {
 
         // Create the aligned file by copying bases, quals, readname from the unmapped read, and conforming to each HitSpec.
         final File unmappedSam = new File(TEST_DATA_DIR, "multihit.filter.fragment.unmapped.sam");
-        final SAMRecordIterator unmappedSamFileIterator = SamReaderFactory.makeDefault().open(unmappedSam).iterator();
+        final SAMRecordIterator unmappedSamFileIterator = SamReaderFactory.makeDefault().open(unmappedSam.toPath()).iterator();
         final SAMRecord unmappedRec = unmappedSamFileIterator.next();
         unmappedSamFileIterator.close();
         final File alignedSam = File.createTempFile("aligned.", ".sam");
         alignedSam.deleteOnExit();
         final SAMFileHeader alignedHeader = new SAMFileHeader();
         alignedHeader.setSortOrder(SAMFileHeader.SortOrder.queryname);
-        alignedHeader.setSequenceDictionary(SamReaderFactory.makeDefault().getFileHeader(sequenceDict).getSequenceDictionary());
-        final SAMFileWriter alignedWriter = new SAMFileWriterFactory().makeSAMWriter(alignedHeader, true, alignedSam);
+        alignedHeader.setSequenceDictionary(SamReaderFactory.makeDefault().getFileHeader(sequenceDict.toPath()).getSequenceDictionary());
+        final SAMFileWriter alignedWriter = new SAMFileWriterFactory().makeSAMWriter(alignedHeader, true, alignedSam.toPath());
         for (int i = 0; i < hitSpecs.size(); ++i) {
             final HitSpec hitSpec = hitSpecs.get(i);
             final SAMRecord mappedRec = makeRead(alignedHeader, unmappedRec, hitSpec, i);
@@ -882,7 +882,7 @@ public class MergeBamAlignmentTest extends CommandLineProgramTest {
         assertSamValid(mergedSam);
 
         // Tally metrics and check for agreement with expected.
-        final SamReader mergedReader = SamReaderFactory.makeDefault().open(mergedSam);
+        final SamReader mergedReader = SamReaderFactory.makeDefault().open(mergedSam.toPath());
         int numReads = 0;
         Integer primaryHitIndex = null;
         int primaryMapq = 0;
@@ -971,7 +971,7 @@ public class MergeBamAlignmentTest extends CommandLineProgramTest {
         secondOfPair.setSecondOfPairFlag(true);
         SamPairUtil.setMateInfo(firstOfPair, secondOfPair);
 
-        final SAMFileWriter unmappedWriter = factory.makeSAMWriter(header, false, unmappedSam);
+        final SAMFileWriter unmappedWriter = factory.makeSAMWriter(header, false, unmappedSam.toPath());
         unmappedWriter.addAlignment(firstOfPair);
         unmappedWriter.addAlignment(secondOfPair);
         unmappedWriter.close();
@@ -983,7 +983,7 @@ public class MergeBamAlignmentTest extends CommandLineProgramTest {
         header.setSequenceDictionary(SAMSequenceDictionaryExtractor.extractDictionary(sequenceDict2.toPath()));
 
         // Create 2 alignments for each end of pair
-        final SAMFileWriter alignedWriter = factory.makeSAMWriter(header, false, alignedSam);
+        final SAMFileWriter alignedWriter = factory.makeSAMWriter(header, false, alignedSam.toPath());
         for (int i = 1; i <= 2; ++i) {
             final SAMRecord firstOfPairAligned = new SAMRecord(header);
             firstOfPairAligned.setReadName(firstOfPair.getReadName());
@@ -1050,7 +1050,7 @@ public class MergeBamAlignmentTest extends CommandLineProgramTest {
                 null, false, null);
 
 
-        final SamReader mergedReader = SamReaderFactory.makeDefault().open(output);
+        final SamReader mergedReader = SamReaderFactory.makeDefault().open(output.toPath());
         boolean seenPrimary = false;
         for (final SAMRecord rec : mergedReader) {
             if (!rec.getNotPrimaryAlignmentFlag()) {
@@ -1125,7 +1125,7 @@ public class MergeBamAlignmentTest extends CommandLineProgramTest {
             unmappedRecord.setBaseQualityString("5555555555555555");
             unmappedRecord.setReadUnmappedFlag(true);
 
-            final SAMFileWriter unmappedWriter = factory.makeSAMWriter(header, false, unmappedSam);
+            final SAMFileWriter unmappedWriter = factory.makeSAMWriter(header, false, unmappedSam.toPath());
             unmappedWriter.addAlignment(unmappedRecord);
             unmappedWriter.close();
 
@@ -1136,7 +1136,7 @@ public class MergeBamAlignmentTest extends CommandLineProgramTest {
             // Populate the header with SAMSequenceRecords
             header.setSequenceDictionary(SAMSequenceDictionaryExtractor.extractDictionary(sequenceDict2.toPath()));
 
-            final SAMFileWriter alignedWriter = factory.makeSAMWriter(header, false, alignedSam);
+            final SAMFileWriter alignedWriter = factory.makeSAMWriter(header, false, alignedSam.toPath());
             for (final MultipleAlignmentSpec spec : specs) {
                 final SAMRecord alignedRecord = new SAMRecord(header);
                 alignedRecord.setReadName(unmappedRecord.getReadName());
@@ -1191,7 +1191,7 @@ public class MergeBamAlignmentTest extends CommandLineProgramTest {
                 SamPairUtil.PairOrientation.FR, null,
                 null, null, null, null);
 
-        final SamReader result = SamReaderFactory.makeDefault().open(output);
+        final SamReader result = SamReaderFactory.makeDefault().open(output.toPath());
         final Map<String, SAMRecord> firstReadEncountered = new HashMap<>();
 
         for (final SAMRecord rec : result) {
@@ -1241,8 +1241,8 @@ public class MergeBamAlignmentTest extends CommandLineProgramTest {
 
         Assert.assertEquals(runPicardCommandLine(args), 0);
 
-        final SamReader result = SamReaderFactory.makeDefault().open(output);
-        final SamReader expectedReader = SamReaderFactory.makeDefault().open(expectedSam);
+        final SamReader result = SamReaderFactory.makeDefault().open(output.toPath());
+        final SamReader expectedReader = SamReaderFactory.makeDefault().open(expectedSam.toPath());
         final SamComparison comparison = new SamComparison(result, expectedReader, "result", "expected", new SAMComparisonArgumentCollection());
         Assert.assertTrue(comparison.areEqual());
     }
@@ -1265,7 +1265,7 @@ public class MergeBamAlignmentTest extends CommandLineProgramTest {
 
         Assert.assertEquals(runPicardCommandLine(args), 0);
 
-        final SamReader result = SamReaderFactory.makeDefault().open(output);
+        final SamReader result = SamReaderFactory.makeDefault().open(output.toPath());
         final Map<String, SAMRecord> firstReadEncountered = new HashMap<>();
         for (final SAMRecord rec : result) {
             final SAMRecord otherEnd = firstReadEncountered.get(rec.getReadName());
@@ -1336,7 +1336,7 @@ public class MergeBamAlignmentTest extends CommandLineProgramTest {
         secondUnmappedRead.setReadPairedFlag(true);
         secondUnmappedRead.setSecondOfPairFlag(true);
 
-        final SAMFileWriter unmappedWriter = factory.makeSAMWriter(header, false, unmappedSam);
+        final SAMFileWriter unmappedWriter = factory.makeSAMWriter(header, false, unmappedSam.toPath());
         unmappedWriter.addAlignment(firstUnmappedRead);
         unmappedWriter.addAlignment(secondUnmappedRead);
         unmappedWriter.close();
@@ -1348,7 +1348,7 @@ public class MergeBamAlignmentTest extends CommandLineProgramTest {
         // Populate the header with SAMSequenceRecords
         header.setSequenceDictionary(SAMSequenceDictionaryExtractor.extractDictionary(sequenceDict2.toPath()));
 
-        final SAMFileWriter alignedWriter = factory.makeSAMWriter(header, false, alignedSam);
+        final SAMFileWriter alignedWriter = factory.makeSAMWriter(header, false, alignedSam.toPath());
 
         addAlignmentsForBestFragmentMapqStrategy(alignedWriter, firstUnmappedRead, sequence, firstMapQs);
         addAlignmentsForBestFragmentMapqStrategy(alignedWriter, secondUnmappedRead, sequence, secondMapQs);
@@ -1365,7 +1365,7 @@ public class MergeBamAlignmentTest extends CommandLineProgramTest {
                 SamPairUtil.PairOrientation.FR,
                 MergeBamAlignment.PrimaryAlignmentStrategy.BestEndMapq,
                 null, includeSecondary, null, null);
-        final SamReader reader = SamReaderFactory.makeDefault().open(output);
+        final SamReader reader = SamReaderFactory.makeDefault().open(output.toPath());
 
         int numFirstRecords = 0;
         int numSecondRecords = 0;
@@ -1595,7 +1595,7 @@ public class MergeBamAlignmentTest extends CommandLineProgramTest {
         secondUnmappedRead.setSecondOfPairFlag(true);
 
 
-        final SAMFileWriter unmappedWriter = factory.makeSAMWriter(header, false, unmappedSam);
+        final SAMFileWriter unmappedWriter = factory.makeSAMWriter(header, false, unmappedSam.toPath());
         unmappedWriter.addAlignment(firstUnmappedRead);
         unmappedWriter.addAlignment(secondUnmappedRead);
         unmappedWriter.close();
@@ -1603,10 +1603,10 @@ public class MergeBamAlignmentTest extends CommandLineProgramTest {
         final File alignedSam = File.createTempFile("aligned.", ".sam");
         alignedSam.deleteOnExit();
 
-        header.setSequenceDictionary(SamReaderFactory.makeDefault().getFileHeader(sequenceDict).getSequenceDictionary());
+        header.setSequenceDictionary(SamReaderFactory.makeDefault().getFileHeader(sequenceDict.toPath()).getSequenceDictionary());
 
 
-        final SAMFileWriter alignedWriter = factory.makeSAMWriter(header, false, alignedSam);
+        final SAMFileWriter alignedWriter = factory.makeSAMWriter(header, false, alignedSam.toPath());
 
         String expectedFirstPrimarySequence = null;
         int expectedFirstPrimaryAlignmentStart = -1;
@@ -1644,7 +1644,7 @@ public class MergeBamAlignmentTest extends CommandLineProgramTest {
                 SamPairUtil.PairOrientation.FR, MergeBamAlignment.PrimaryAlignmentStrategy.MostDistant,
                 null, includeSecondary, null, null);
 
-        final SamReader reader = SamReaderFactory.makeDefault().open(output);
+        final SamReader reader = SamReaderFactory.makeDefault().open(output.toPath());
         int numFirstRecords = 0;
         int numSecondRecords = 0;
         String firstPrimarySequence = null;
@@ -1837,7 +1837,7 @@ public class MergeBamAlignmentTest extends CommandLineProgramTest {
         if (strategy == null || strategy.isKeepValid()) {
             assertSamValid(mergedSam);
         }
-        IOUtil.assertFilesEqual(expectedSam, mergedSam);
+        IOUtil.assertFilesEqual(expectedSam.toPath(), mergedSam.toPath());
     }
 
     @Test
@@ -1854,7 +1854,7 @@ public class MergeBamAlignmentTest extends CommandLineProgramTest {
                 SamPairUtil.PairOrientation.FR, null,
                 null, null, null, SAMFileHeader.SortOrder.queryname);
 
-        final SamReader result = SamReaderFactory.makeDefault().open(output);
+        final SamReader result = SamReaderFactory.makeDefault().open(output.toPath());
         for (final SAMRecord rec : result) {
             boolean hasTags = false;
             if (rec.getReadName().startsWith("CLIPPED")) {
@@ -1886,7 +1886,7 @@ public class MergeBamAlignmentTest extends CommandLineProgramTest {
                 true, fasta, outputMappedToMultipleStands,
                 SamPairUtil.PairOrientation.FR, null, null, null, null, null);
 
-        final SamReader result = SamReaderFactory.makeDefault().open(outputMappedToMultipleStands);
+        final SamReader result = SamReaderFactory.makeDefault().open(outputMappedToMultipleStands.toPath());
 
         for (final SAMRecord sam : result) {
             if (sam.getReadName().equals("test:1") && !sam.getReadUnmappedFlag()) {
@@ -1932,7 +1932,7 @@ public class MergeBamAlignmentTest extends CommandLineProgramTest {
                 null, null, null, null, true, null);
 
         assertSamValid(mergedSam);
-        IOUtil.assertFilesEqual(expectedSam, mergedSam);
+        IOUtil.assertFilesEqual(expectedSam.toPath(), mergedSam.toPath());
     }
 
     @Test
@@ -1962,7 +1962,7 @@ public class MergeBamAlignmentTest extends CommandLineProgramTest {
                 null, null, null, null, true, null);
 
         assertSamValid(mergedSam);
-        IOUtil.assertFilesEqual(expectedSam, mergedSam);
+        IOUtil.assertFilesEqual(expectedSam.toPath(), mergedSam.toPath());
     }
 
     @Test
@@ -1992,7 +1992,7 @@ public class MergeBamAlignmentTest extends CommandLineProgramTest {
                 null, null, null, null, true, null);
 
         assertSamValid(mergedSam);
-        IOUtil.assertFilesEqual(expectedSam, mergedSam);
+        IOUtil.assertFilesEqual(expectedSam.toPath(), mergedSam.toPath());
     }
 
 
@@ -2021,7 +2021,7 @@ public class MergeBamAlignmentTest extends CommandLineProgramTest {
                 null, null, null, null, true, null);
 
         assertSamValid(mergedSam);
-        IOUtil.assertFilesEqual(expectedSam, mergedSam);
+        IOUtil.assertFilesEqual(expectedSam.toPath(), mergedSam.toPath());
     }
 
     @DataProvider(name = "mappedReadInUnmappedBamDataProvider")
@@ -2062,8 +2062,8 @@ public class MergeBamAlignmentTest extends CommandLineProgramTest {
 
         final SAMFileWriterFactory factory = new SAMFileWriterFactory();
 
-        final SAMFileWriter unmappedWriter = factory.makeSAMWriter(header, false, unmappedSam);
-        final SAMFileWriter alignedWriter = factory.makeSAMWriter(header, false, alignedSam);
+        final SAMFileWriter unmappedWriter = factory.makeSAMWriter(header, false, unmappedSam.toPath());
+        final SAMFileWriter alignedWriter = factory.makeSAMWriter(header, false, alignedSam.toPath());
         for (final SAMRecord rec : samRecordSetBuilderUnmappedBam.getRecords()) {
             unmappedWriter.addAlignment(rec);
         }

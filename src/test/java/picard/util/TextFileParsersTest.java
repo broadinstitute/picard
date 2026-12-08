@@ -102,7 +102,7 @@ public class TextFileParsersTest {
     {
         return new Object[][] {
                 {new File(testFile1)},
-                {IOUtil.openFileForReading(new File(testFile1))}
+                {IOUtil.openFileForReading(new File(testFile1).toPath())}
         };
     }
 
@@ -162,7 +162,7 @@ public class TextFileParsersTest {
     {
         return new Object[][] {
                 {new File(testFile1), new File(testFile1)},
-                {IOUtil.openFileForReading(new File(testFile1)), IOUtil.openFileForReading(new File(testFile1))}
+                {IOUtil.openFileForReading(new File(testFile1).toPath()), IOUtil.openFileForReading(new File(testFile1).toPath())}
         };
     }
 
@@ -187,7 +187,7 @@ public class TextFileParsersTest {
     {
         return new Object[][] {
                 {new File(testFile3)},
-                {IOUtil.openFileForReading(new File(testFile3))}
+                {IOUtil.openFileForReading(new File(testFile3).toPath())}
         };
     }
 
@@ -210,7 +210,7 @@ public class TextFileParsersTest {
     {
         return new Object[][] {
                 {new File(testFile2)},
-                {IOUtil.openFileForReading(new File(testFile2))}
+                {IOUtil.openFileForReading(new File(testFile2).toPath())}
         };
     }
 
@@ -231,7 +231,7 @@ public class TextFileParsersTest {
     {
         return new Object[][] {
                 {new File(testFile1)},
-                {IOUtil.openFileForReading(new File(testFile1))}
+                {IOUtil.openFileForReading(new File(testFile1).toPath())}
         };
     }
 
@@ -255,7 +255,7 @@ public class TextFileParsersTest {
     {
         return new Object[][] {
                 {new File(testFile4)},
-                {IOUtil.openFileForReading(new File(testFile4))}
+                {IOUtil.openFileForReading(new File(testFile4).toPath())}
         };
     }
 

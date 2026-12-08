@@ -42,19 +42,19 @@ public class IntervalListScattererTest {
     private static final File TEST_DATA_DIR = new File("testdata/picard/util");
 
     private static final File INTERVAL_FILE = new File(TEST_DATA_DIR, "scatterable.interval_list");
-    private static final IntervalList LIST_TO_SCATTER = IntervalList.fromFile(INTERVAL_FILE);
+    private static final IntervalList LIST_TO_SCATTER = IntervalList.fromPath(INTERVAL_FILE.toPath());
 
     static final File LARGER_INTERVAL_FILE = new File(TEST_DATA_DIR, "test.hg38.200.interval_list");
     private static final List<File> LARGER_INTERVAL_EXPECTEDS = Arrays.asList(new File(TEST_DATA_DIR, "largeScatters").listFiles());
-    static final List<IntervalList> LARGER_EXPECTED_LISTS = LARGER_INTERVAL_EXPECTEDS.stream().sorted().flatMap(l -> Arrays.asList(l.listFiles()).stream().map(f -> IntervalList.fromFile(f))).collect(Collectors.toList());
+    static final List<IntervalList> LARGER_EXPECTED_LISTS = LARGER_INTERVAL_EXPECTEDS.stream().sorted().flatMap(l -> Arrays.asList(l.listFiles()).stream().map(f -> IntervalList.fromPath(f.toPath()))).collect(Collectors.toList());
     private static final List<File> LARGER_INTERVAL_NO_REMAINDER_EXPECTEDS = Arrays.asList(new File(TEST_DATA_DIR, "largeScattersNoRemainder").listFiles());
-    static final List<IntervalList> LARGER_NO_REMAINDER_EXPECTED_LISTS = LARGER_INTERVAL_NO_REMAINDER_EXPECTEDS.stream().sorted().flatMap(l -> Arrays.asList(l.listFiles()).stream().map(f -> IntervalList.fromFile(f))).collect(Collectors.toList());
+    static final List<IntervalList> LARGER_NO_REMAINDER_EXPECTED_LISTS = LARGER_INTERVAL_NO_REMAINDER_EXPECTEDS.stream().sorted().flatMap(l -> Arrays.asList(l.listFiles()).stream().map(f -> IntervalList.fromPath(f.toPath()))).collect(Collectors.toList());
 
     private static final File INTERVAL_WITH_OVERFLOW_FILE = new File(TEST_DATA_DIR, "scatterable_with_overflow.interval_list");
-    private static final IntervalList LIST_TO_SCATTER_WITH_OVERFLOW = IntervalList.fromFile(INTERVAL_WITH_OVERFLOW_FILE);
+    private static final IntervalList LIST_TO_SCATTER_WITH_OVERFLOW = IntervalList.fromPath(INTERVAL_WITH_OVERFLOW_FILE.toPath());
 
     private static final File SCATTER_MANY_INTERVAL_FILE = new File(TEST_DATA_DIR, "scatterable_many_intervals.interval_list");
-    private static final IntervalList LIST_TO_SCATTER_MANY = IntervalList.fromFile(SCATTER_MANY_INTERVAL_FILE);
+    private static final IntervalList LIST_TO_SCATTER_MANY = IntervalList.fromPath(SCATTER_MANY_INTERVAL_FILE.toPath());
 
     static class Testcase {
         final File file;
@@ -72,7 +72,7 @@ public class IntervalListScattererTest {
         }
 
         Testcase(final File file, final int scatterWidth, final IntervalListScatterMode mode, final List<IntervalList> expectedScatter) {
-            this.source = IntervalList.fromFile(file);
+            this.source = IntervalList.fromPath(file.toPath());
             this.file = file;
             this.expectedScatter = expectedScatter;
             this.scatterWidth = scatterWidth;

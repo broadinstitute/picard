@@ -645,7 +645,7 @@ public class CollectMultipleMetricsTest extends CommandLineProgramTest {
         setup(numReads, flowCellBarcode, 3, readGroupId3, readGroupRecord3, sample2, library3, header, setBuilder3); //Sample 2, Library 3, RG 3
 
         final SAMFileWriter writer = new SAMFileWriterFactory()
-                .setCreateIndex(true).makeBAMWriter(header, false, tempSamFileUnsorted);
+                .setCreateIndex(true).makeBAMWriter(header, false, tempSamFileUnsorted.toPath());
 
         for (final SAMRecord record : setBuilder1) {
             writer.addAlignment(record);

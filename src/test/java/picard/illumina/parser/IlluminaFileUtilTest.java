@@ -48,7 +48,7 @@ public class IlluminaFileUtilTest {
 
     @AfterMethod
     private void tearDown() {
-        IOUtil.deleteDirectoryTree(intensityDir);
+        IOUtil.deleteDirectoryTree(intensityDir.toPath());
     }
 
     @DataProvider(name = "validLanes")
@@ -249,9 +249,9 @@ public class IlluminaFileUtilTest {
             }
 
             if (actualFile.isDirectory()) {
-                IOUtil.deleteDirectoryTree(actualFile);
+                IOUtil.deleteDirectoryTree(actualFile.toPath());
             } else {
-                IOUtil.deleteFiles(actualFile);
+                IOUtil.deletePaths(actualFile.toPath());
             }
             if (actualFile.exists()) {
                 throw new RuntimeException("File still exists after calling delete: " + actualFile);

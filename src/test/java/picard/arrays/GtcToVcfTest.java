@@ -119,7 +119,7 @@ public class GtcToVcfTest {
     }
 
     private List<InfiniumGTCRecord> loadInfiniumGTCRecords() throws FileNotFoundException {
-        final List<String> lines = IOUtil.slurpLines(TEST_GTC_RECORDS_FILE);
+        final List<String> lines = IOUtil.slurpLines(TEST_GTC_RECORDS_FILE.toPath());
         final List<InfiniumGTCRecord> infiniumGTCRecords = new ArrayList<>();
         for (String line : lines) {
             infiniumGTCRecords.add(new InfiniumGTCRecord(line));

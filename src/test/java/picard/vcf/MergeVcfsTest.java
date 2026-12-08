@@ -33,7 +33,7 @@ public class MergeVcfsTest extends AbstractVcfMergingClpTester {
 
         Assert.assertEquals(new MergeVcfs().instanceMain(args.toArray(new String[]{})), 0);
 
-       try (VCFFileReader reader = new VCFFileReader(output, false)) {
+       try (VCFFileReader reader = new VCFFileReader(output.toPath(), false)) {
             Assert.assertTrue(reader.getFileHeader().getMetaDataInInputOrder().stream().anyMatch(H->H.getKey().equals("MergeVcfs.comment") && H.getValue().equals(comment1)));
        }
     }

@@ -34,9 +34,9 @@ public class IlluminaLaneMetricsCollectorTest {
             final File laneMetricsFile = buildOutputFile(clp.OUTPUT_DIRECTORY, clp.OUTPUT_PREFIX, IlluminaLaneMetrics.getExtension());
             final File canonicalOutputFile = buildOutputFile(TEST_DIRECTORY, testRun, IlluminaLaneMetrics.getExtension());
 
-            IOUtil.assertFilesEqual(canonicalOutputFile, laneMetricsFile);
+            IOUtil.assertFilesEqual(canonicalOutputFile.toPath(), laneMetricsFile.toPath());
 
-            IOUtil.deleteDirectoryTree(clp.OUTPUT_DIRECTORY);
+            IOUtil.deleteDirectoryTree(clp.OUTPUT_DIRECTORY.toPath());
         }
     }
 
@@ -62,12 +62,12 @@ public class IlluminaLaneMetricsCollectorTest {
 
             final File phasingMetricsFile = buildOutputFile(clp.OUTPUT_DIRECTORY, clp.OUTPUT_PREFIX, IlluminaPhasingMetrics.getExtension());
             final File canonicalPhasingFile = buildOutputFile(runDirectory, testRun, IlluminaPhasingMetrics.getExtension());
-            IOUtil.assertFilesEqual(canonicalPhasingFile, phasingMetricsFile);
+            IOUtil.assertFilesEqual(canonicalPhasingFile.toPath(), phasingMetricsFile.toPath());
 
             final File laneMetricsFile = buildOutputFile(clp.OUTPUT_DIRECTORY, clp.OUTPUT_PREFIX, IlluminaLaneMetrics.getExtension());
             final File canonicalLaneFile = buildOutputFile(runDirectory, testRun, IlluminaLaneMetrics.getExtension());
-            IOUtil.assertFilesEqual(canonicalLaneFile, laneMetricsFile);
-            IOUtil.deleteDirectoryTree(clp.OUTPUT_DIRECTORY);
+            IOUtil.assertFilesEqual(canonicalLaneFile.toPath(), laneMetricsFile.toPath());
+            IOUtil.deleteDirectoryTree(clp.OUTPUT_DIRECTORY.toPath());
         }
     }
 
@@ -99,12 +99,12 @@ public class IlluminaLaneMetricsCollectorTest {
 
             final File phasingMetricsFile = buildOutputFile(clp.OUTPUT_DIRECTORY, clp.OUTPUT_PREFIX, IlluminaPhasingMetrics.getExtension());
             final File canonicalPhasingFile = buildOutputFile(runDirectory, runDirectory.getName(), IlluminaPhasingMetrics.getExtension());
-            IOUtil.assertFilesEqual(canonicalPhasingFile, phasingMetricsFile);
+            IOUtil.assertFilesEqual(canonicalPhasingFile.toPath(), phasingMetricsFile.toPath());
 
             final File laneMetricsFile = buildOutputFile(clp.OUTPUT_DIRECTORY, clp.OUTPUT_PREFIX, IlluminaLaneMetrics.getExtension());
             final File canonicalLaneFile = buildOutputFile(runDirectory, runDirectory.getName(), IlluminaLaneMetrics.getExtension());
-            IOUtil.assertFilesEqual(canonicalLaneFile, laneMetricsFile);
-            IOUtil.deleteDirectoryTree(clp.OUTPUT_DIRECTORY);
+            IOUtil.assertFilesEqual(canonicalLaneFile.toPath(), laneMetricsFile.toPath());
+            IOUtil.deleteDirectoryTree(clp.OUTPUT_DIRECTORY.toPath());
         }
     }
 
@@ -124,12 +124,12 @@ public class IlluminaLaneMetricsCollectorTest {
 
             final File phasingMetricsFile = buildOutputFile(clp.OUTPUT_DIRECTORY, clp.OUTPUT_PREFIX, IlluminaPhasingMetrics.getExtension());
             final File canonicalPhasingFile = buildOutputFile(runDirectory, runDirectory.getName(), IlluminaPhasingMetrics.getExtension());
-            IOUtil.assertFilesEqual(canonicalPhasingFile, phasingMetricsFile);
+            IOUtil.assertFilesEqual(canonicalPhasingFile.toPath(), phasingMetricsFile.toPath());
 
             final File laneMetricsFile = buildOutputFile(clp.OUTPUT_DIRECTORY, clp.OUTPUT_PREFIX, IlluminaLaneMetrics.getExtension());
             final File canonicalLaneFile = buildOutputFile(runDirectory, runDirectory.getName(), IlluminaLaneMetrics.getExtension());
-            IOUtil.assertFilesEqual(canonicalLaneFile, laneMetricsFile);
-            IOUtil.deleteDirectoryTree(clp.OUTPUT_DIRECTORY);
+            IOUtil.assertFilesEqual(canonicalLaneFile.toPath(), laneMetricsFile.toPath());
+            IOUtil.deleteDirectoryTree(clp.OUTPUT_DIRECTORY.toPath());
         }
     }
 

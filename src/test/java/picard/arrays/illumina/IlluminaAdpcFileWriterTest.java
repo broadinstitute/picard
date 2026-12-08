@@ -28,6 +28,6 @@ public class IlluminaAdpcFileWriterTest {
             adpcRecordList.add(new IlluminaAdpcFileWriter.Record(232, 246, null, null, 0.926f, IlluminaGenotype.NN));
             adpcFileWriter.write(adpcRecordList);
         }
-        IOUtil.assertFilesEqual(TEST_EXPECTED_ADPC_BIN_FILE, output);
+        IOUtil.assertFilesEqual(TEST_EXPECTED_ADPC_BIN_FILE.toPath(), output.toPath());
     }
 }

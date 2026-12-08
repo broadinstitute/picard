@@ -106,7 +106,7 @@ public class DownsampleSamTest extends CommandLineProgramTest {
         setBuilder.setHeader(header);
 
         final SAMFileWriter writer = new SAMFileWriterFactory()
-                .setCreateIndex(true).makeBAMWriter(header, false, tempSamFile);
+                .setCreateIndex(true).makeBAMWriter(header, false, tempSamFile.toPath());
 
         for (final SAMRecord record : setBuilder) {
             writer.addAlignment(record);
@@ -116,7 +116,7 @@ public class DownsampleSamTest extends CommandLineProgramTest {
 
     @AfterTest
     private void tearDown() {
-        IOUtil.deleteDirectoryTree(tempDir);
+        IOUtil.deleteDirectoryTree(tempDir.toPath());
     }
 
     @DataProvider(name = "ValidArgumentsTestProvider")

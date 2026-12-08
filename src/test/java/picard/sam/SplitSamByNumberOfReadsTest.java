@@ -65,10 +65,10 @@ public class SplitSamByNumberOfReadsTest extends CommandLineProgramTest {
         out1.deleteOnExit();
         final File out2 = new File(tmpDir, "shard_0002.sam");
         out2.deleteOnExit();
-        final SamReader input = SamReaderFactory.makeDefault().open(PAIRED_FILE);
+        final SamReader input = SamReaderFactory.makeDefault().open(PAIRED_FILE.toPath());
         final SAMRecordIterator inputIter = input.iterator();
-        final SamReader reader1 = SamReaderFactory.makeDefault().open(out1);
-        final SamReader reader2 = SamReaderFactory.makeDefault().open(out2);
+        final SamReader reader1 = SamReaderFactory.makeDefault().open(out1.toPath());
+        final SamReader reader2 = SamReaderFactory.makeDefault().open(out2.toPath());
         final SAMFileHeader inputHeader = input.getFileHeader();
         final SAMFileHeader reader1Header = reader1.getFileHeader();
 
@@ -99,10 +99,10 @@ public class SplitSamByNumberOfReadsTest extends CommandLineProgramTest {
         out1.deleteOnExit();
         final File out2 = new File(tmpDir, "shard_0002.sam");
         out2.deleteOnExit();
-        final SamReader input = SamReaderFactory.makeDefault().open(PAIRED_FILE);
+        final SamReader input = SamReaderFactory.makeDefault().open(PAIRED_FILE.toPath());
         final SAMRecordIterator inputIter = input.iterator();
-        final SamReader reader1 = SamReaderFactory.makeDefault().open(out1);
-        final SamReader reader2 = SamReaderFactory.makeDefault().open(out2);
+        final SamReader reader1 = SamReaderFactory.makeDefault().open(out1.toPath());
+        final SamReader reader2 = SamReaderFactory.makeDefault().open(out2.toPath());
         final SAMFileHeader inputHeader = input.getFileHeader();
         final SAMFileHeader reader1Header = reader1.getFileHeader();
 
@@ -134,9 +134,9 @@ public class SplitSamByNumberOfReadsTest extends CommandLineProgramTest {
         out1.deleteOnExit();
         final File out2 = new File(tmpDir, "shard_0002.sam");
         out2.deleteOnExit();
-        final SAMRecordIterator inputIter = SamReaderFactory.makeDefault().open(PAIRED_FILE).iterator();
-        final SamReader reader1 = SamReaderFactory.makeDefault().open(out1);
-        final SamReader reader2 = SamReaderFactory.makeDefault().open(out2);
+        final SAMRecordIterator inputIter = SamReaderFactory.makeDefault().open(PAIRED_FILE.toPath()).iterator();
+        final SamReader reader1 = SamReaderFactory.makeDefault().open(out1.toPath());
+        final SamReader reader2 = SamReaderFactory.makeDefault().open(out2.toPath());
 
         Assert.assertEquals(reader1.getFileHeader(), reader2.getFileHeader());
         VALIDATE_SAM_TESTER.assertSamValid(out1);
@@ -160,8 +160,8 @@ public class SplitSamByNumberOfReadsTest extends CommandLineProgramTest {
 
         final File out = new File(tmpDir, "shard_0001.sam");
         out.deleteOnExit();
-        final SamReader outReader = SamReaderFactory.makeDefault().open(out);
-        final SamReader inReader = SamReaderFactory.makeDefault().open(PAIRED_FILE);
+        final SamReader outReader = SamReaderFactory.makeDefault().open(out.toPath());
+        final SamReader inReader = SamReaderFactory.makeDefault().open(PAIRED_FILE.toPath());
         VALIDATE_SAM_TESTER.assertSamValid(out);
         Assert.assertEquals(Iterators.size(inReader.iterator()), Iterators.size(outReader.iterator()));
     }
@@ -183,9 +183,9 @@ public class SplitSamByNumberOfReadsTest extends CommandLineProgramTest {
         out1.deleteOnExit();
         final File out2 = new File(tmpDir, "shard_0002.sam");
         out2.deleteOnExit();
-        final SAMRecordIterator inputIter = SamReaderFactory.makeDefault().open(PAIRED_FILE).iterator();
-        final SamReader reader1 = SamReaderFactory.makeDefault().open(out1);
-        final SamReader reader2 = SamReaderFactory.makeDefault().open(out2);
+        final SAMRecordIterator inputIter = SamReaderFactory.makeDefault().open(PAIRED_FILE.toPath()).iterator();
+        final SamReader reader1 = SamReaderFactory.makeDefault().open(out1.toPath());
+        final SamReader reader2 = SamReaderFactory.makeDefault().open(out2.toPath());
 
         Assert.assertEquals(reader1.getFileHeader(), reader2.getFileHeader());
         VALIDATE_SAM_TESTER.assertSamValid(out1);
@@ -227,9 +227,9 @@ public class SplitSamByNumberOfReadsTest extends CommandLineProgramTest {
         out2.deleteOnExit();
         final File out3 = new File(tmpDir, "shard_0003.sam");
         out3.deleteOnExit();
-        final SAMRecordIterator inputIter = SamReaderFactory.makeDefault().open(THREE_READ_TEMPLATE).iterator();
-        final SamReader reader1 = SamReaderFactory.makeDefault().open(out1);
-        final SamReader reader2 = SamReaderFactory.makeDefault().open(out2);
+        final SAMRecordIterator inputIter = SamReaderFactory.makeDefault().open(THREE_READ_TEMPLATE.toPath()).iterator();
+        final SamReader reader1 = SamReaderFactory.makeDefault().open(out1.toPath());
+        final SamReader reader2 = SamReaderFactory.makeDefault().open(out2.toPath());
 
         Assert.assertEquals(reader1.getFileHeader(), reader2.getFileHeader());
         VALIDATE_SAM_TESTER.assertSamValid(out1);

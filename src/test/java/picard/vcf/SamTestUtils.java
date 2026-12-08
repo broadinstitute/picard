@@ -41,8 +41,8 @@ public class SamTestUtils {
 
         }
 
-        try (final SamReader in = SamReaderFactory.makeDefault().open(samFile);
-             final SAMFileWriter out = new SAMFileWriterFactory().setCreateIndex(true).makeWriter(in.getFileHeader(), true, output, referenceFasta);) {
+        try (final SamReader in = SamReaderFactory.makeDefault().open(samFile.toPath());
+             final SAMFileWriter out = new SAMFileWriterFactory().setCreateIndex(true).makeWriter(in.getFileHeader(), true, output.toPath(), IOUtil.toPath(referenceFasta));) {
             in.iterator().stream().forEach(out::addAlignment);
         }
 

@@ -123,7 +123,7 @@ public class HaplotypeMapTest {
         temp.deleteOnExit();
         haplotypeMap.writeAsVcf(temp, TEST_FASTA);
 
-        final VCFFileReader reader = new VCFFileReader(temp);
+        final VCFFileReader reader = new VCFFileReader(temp.toPath());
 
         Assert.assertEquals(reader.getFileHeader().getNGenotypeSamples(), 1, "VCF should have exactly one sample");
         Assert.assertEquals(reader.getFileHeader().getSampleNamesInOrder().get(0), HaplotypeMap.HET_GENOTYPE_FOR_PHASING, "VCF sole sample should be " + HaplotypeMap.HET_GENOTYPE_FOR_PHASING);

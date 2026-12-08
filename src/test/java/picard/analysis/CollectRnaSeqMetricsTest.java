@@ -72,7 +72,7 @@ public class CollectRnaSeqMetricsTest extends CommandLineProgramTest {
         final File samFile = File.createTempFile("tmp.collectRnaSeqMetrics.", ".sam");
         samFile.deleteOnExit();
 
-        final SAMFileWriter samWriter = new SAMFileWriterFactory().makeSAMWriter(builder.getHeader(), false, samFile);
+        final SAMFileWriter samWriter = new SAMFileWriterFactory().makeSAMWriter(builder.getHeader(), false, samFile.toPath());
         for (final SAMRecord rec: builder.getRecords()) samWriter.addAlignment(rec);
         samWriter.close();
 
@@ -82,7 +82,7 @@ public class CollectRnaSeqMetricsTest extends CommandLineProgramTest {
         rRnaIntervalList.add(rRnaInterval);
         final File rRnaIntervalsFile = File.createTempFile("tmp.rRna.", ".interval_list");
         rRnaIntervalsFile.deleteOnExit();
-        rRnaIntervalList.write(rRnaIntervalsFile);
+        rRnaIntervalList.write(rRnaIntervalsFile.toPath());
 
         // Generate the metrics.
         final File metricsFile = File.createTempFile("tmp.", ".rna_metrics");
@@ -152,7 +152,7 @@ public class CollectRnaSeqMetricsTest extends CommandLineProgramTest {
             final File samFile = File.createTempFile("tmp.collectRnaSeqMetrics.", ".sam");
             samFile.deleteOnExit();
 
-            final SAMFileWriter samWriter = new SAMFileWriterFactory().makeSAMWriter(builder.getHeader(), false, samFile);
+            final SAMFileWriter samWriter = new SAMFileWriterFactory().makeSAMWriter(builder.getHeader(), false, samFile.toPath());
             for (final SAMRecord rec: builder.getRecords()) samWriter.addAlignment(rec);
             samWriter.close();
 
@@ -162,7 +162,7 @@ public class CollectRnaSeqMetricsTest extends CommandLineProgramTest {
             rRnaIntervalList.add(rRnaInterval);
             final File rRnaIntervalsFile = File.createTempFile("tmp.rRna.", ".interval_list");
             rRnaIntervalsFile.deleteOnExit();
-            rRnaIntervalList.write(rRnaIntervalsFile);
+            rRnaIntervalList.write(rRnaIntervalsFile.toPath());
 
             // Generate the metrics.
             final File metricsFile = File.createTempFile("tmp.", ".rna_metrics");
@@ -210,7 +210,7 @@ public class CollectRnaSeqMetricsTest extends CommandLineProgramTest {
         // Add a header but no intervals
         if ( rRnaIntervalsFile != null  ) {
             final IntervalList rRnaIntervalList = new IntervalList(builder.getHeader());
-            rRnaIntervalList.write(rRnaIntervalsFile);
+            rRnaIntervalList.write(rRnaIntervalsFile.toPath());
             rRnaIntervalsFile.deleteOnExit();
         }
 
@@ -227,7 +227,7 @@ public class CollectRnaSeqMetricsTest extends CommandLineProgramTest {
         final File samFile = File.createTempFile("tmp.collectRnaSeqMetrics.", ".sam");
         samFile.deleteOnExit();
 
-        final SAMFileWriter samWriter = new SAMFileWriterFactory().makeSAMWriter(builder.getHeader(), false, samFile);
+        final SAMFileWriter samWriter = new SAMFileWriterFactory().makeSAMWriter(builder.getHeader(), false, samFile.toPath());
         for (final SAMRecord rec : builder.getRecords()) samWriter.addAlignment(rec);
         samWriter.close();
 
@@ -285,7 +285,7 @@ public class CollectRnaSeqMetricsTest extends CommandLineProgramTest {
 
         final File samFile = File.createTempFile("tmp.collectRnaSeqMetrics.", ".sam");
         samFile.deleteOnExit();
-        final SAMFileWriter samWriter = new SAMFileWriterFactory().makeSAMWriter(builder.getHeader(), false, samFile);
+        final SAMFileWriter samWriter = new SAMFileWriterFactory().makeSAMWriter(builder.getHeader(), false, samFile.toPath());
         for (final SAMRecord rec: builder.getRecords()) samWriter.addAlignment(rec);
         samWriter.close();
 
@@ -295,7 +295,7 @@ public class CollectRnaSeqMetricsTest extends CommandLineProgramTest {
         rRnaIntervalList.add(rRnaInterval);
         final File rRnaIntervalsFile = File.createTempFile("tmp.rRna.", ".interval_list");
         rRnaIntervalsFile.deleteOnExit();
-        rRnaIntervalList.write(rRnaIntervalsFile);
+        rRnaIntervalList.write(rRnaIntervalsFile.toPath());
 
         // Generate the metrics.
         final File metricsFile = File.createTempFile("tmp.", ".rna_metrics");
@@ -415,7 +415,7 @@ public class CollectRnaSeqMetricsTest extends CommandLineProgramTest {
         final File samFile = File.createTempFile("tmp.collectRnaSeqMetrics.", ".sam");
         samFile.deleteOnExit();
 
-        final SAMFileWriter samWriter = new SAMFileWriterFactory().makeSAMWriter(builder.getHeader(), false, samFile);
+        final SAMFileWriter samWriter = new SAMFileWriterFactory().makeSAMWriter(builder.getHeader(), false, samFile.toPath());
         for (final SAMRecord rec: builder.getRecords()) samWriter.addAlignment(rec);
         samWriter.close();
 
@@ -425,7 +425,7 @@ public class CollectRnaSeqMetricsTest extends CommandLineProgramTest {
         rRnaIntervalList.add(rRnaInterval);
         final File rRnaIntervalsFile = File.createTempFile("tmp.rRna.", ".interval_list");
         rRnaIntervalsFile.deleteOnExit();
-        rRnaIntervalList.write(rRnaIntervalsFile);
+        rRnaIntervalList.write(rRnaIntervalsFile.toPath());
 
         // Generate the metrics.
         final File metricsFile = File.createTempFile("tmp.", ".rna_metrics");
@@ -518,7 +518,7 @@ public class CollectRnaSeqMetricsTest extends CommandLineProgramTest {
         final File samFile = File.createTempFile("tmp.collectRnaSeqMetrics.", ".sam");
         samFile.deleteOnExit();
 
-        final SAMFileWriter samWriter = new SAMFileWriterFactory().makeSAMWriter(builder.getHeader(), false, samFile);
+        final SAMFileWriter samWriter = new SAMFileWriterFactory().makeSAMWriter(builder.getHeader(), false, samFile.toPath());
         for (final SAMRecord rec: builder.getRecords()) samWriter.addAlignment(rec);
         samWriter.close();
 
@@ -588,7 +588,7 @@ public class CollectRnaSeqMetricsTest extends CommandLineProgramTest {
         final File samFile = File.createTempFile("tmp.collectRnaSeqMetrics.", ".sam");
         samFile.deleteOnExit();
 
-        try (SAMFileWriter samWriter = new SAMFileWriterFactory().makeSAMWriter(builder.getHeader(), false, samFile)) {
+        try (SAMFileWriter samWriter = new SAMFileWriterFactory().makeSAMWriter(builder.getHeader(), false, samFile.toPath())) {
             for (final SAMRecord rec : builder.getRecords()) {
                 samWriter.addAlignment(rec);
             }
@@ -600,7 +600,7 @@ public class CollectRnaSeqMetricsTest extends CommandLineProgramTest {
         rRnaIntervalList.add(rRnaInterval);
         final File rRnaIntervalsFile = File.createTempFile("tmp.rRna.", ".interval_list");
         rRnaIntervalsFile.deleteOnExit();
-        rRnaIntervalList.write(rRnaIntervalsFile);
+        rRnaIntervalList.write(rRnaIntervalsFile.toPath());
 
         // Generate the metrics.
         final File metricsFile = File.createTempFile("tmp.", ".rna_metrics");

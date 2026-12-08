@@ -135,8 +135,8 @@ public class SamToFastqWithTagsTest extends CommandLineProgramTest {
             File f2 = new File(fname2);
             f1.deleteOnExit();
             f2.deleteOnExit();
-            IOUtil.assertFileIsReadable(f1);
-            IOUtil.assertFileIsReadable(f2);
+            IOUtil.assertFileIsReadable(f1.toPath());
+            IOUtil.assertFileIsReadable(f2.toPath());
 
             // Check that paired fastq files are same size and store them for later comparison
             outputHeaderSet1 = SamToFastqTest.createFastqReadHeaderSet(f1);
@@ -212,7 +212,7 @@ public class SamToFastqWithTagsTest extends CommandLineProgramTest {
 
         Assert.assertEquals(runPicardCommandLine(args), 0);
 
-        Iterator<FastqRecord> it = new FastqReader(f1).iterator();
+        Iterator<FastqRecord> it = new FastqReader(f1.toPath()).iterator();
         FastqRecord first = it.next();
         Assert.assertEquals(first.getReadString(), bases_1_1, testName);
         Assert.assertEquals(first.getBaseQualityString(), quals_1_1, testName);
@@ -220,7 +220,7 @@ public class SamToFastqWithTagsTest extends CommandLineProgramTest {
         Assert.assertEquals(second.getReadString(), bases_1_2, testName);
         Assert.assertEquals(second.getBaseQualityString(), quals_1_2, testName);
         if (bases_2_1 != null) {
-            it = new FastqReader(f2).iterator();
+            it = new FastqReader(f2.toPath()).iterator();
             first = it.next();
             Assert.assertEquals(first.getReadString(), bases_2_1, testName);
             Assert.assertEquals(first.getBaseQualityString(), quals_2_1, testName);

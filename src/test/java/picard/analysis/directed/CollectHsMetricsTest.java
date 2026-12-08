@@ -75,7 +75,7 @@ public class CollectHsMetricsTest extends CommandLineProgramTest {
 
     /** Writes the contents of a SAMRecordSetBuilder out to a file. */
     private File writeBam(final SAMRecordSetBuilder builder, final File f) {
-        try (final SAMFileWriter out = new SAMFileWriterFactory().makeSAMOrBAMWriter(builder.getHeader(), false, f)) {
+        try (final SAMFileWriter out = new SAMFileWriterFactory().makeSAMOrBAMWriter(builder.getHeader(), false, f.toPath())) {
             builder.forEach(out::addAlignment);
         }
         return f;
@@ -192,8 +192,8 @@ public class CollectHsMetricsTest extends CommandLineProgramTest {
         final File dir = IOUtil.createTempDir("hsmetrics.test").toFile();
         final File bs = new File(dir, "baits.interval_list").getAbsoluteFile();
         final File ts = new File(dir, "targets.interval_list").getAbsoluteFile();
-        baits.write(bs);
-        targets.write(ts);
+        baits.write(bs.toPath());
+        targets.write(ts.toPath());
         final File withDelBam = writeBam(withDeletions,  new File(dir, "with_del.bam"));
         final File withInsBam = writeBam(withInsertions, new File(dir, "with_ins.bam"));
 
@@ -208,7 +208,7 @@ public class CollectHsMetricsTest extends CommandLineProgramTest {
         runPicardCommandLine(Arrays.asList("INCLUDE_INDELS=true", "SAMPLE_SIZE=0", "TI="+ts.getPath(), "BI="+bs.getPath(), "O="+out.getPath(), "I="+withInsBam.getAbsolutePath()));
         final HsMetrics insWithIndelHandling = readMetrics(out);
 
-        IOUtil.deleteDirectoryTree(dir);
+        IOUtil.deleteDirectoryTree(dir.toPath());
 
         Assert.assertEquals(delsWithoutIndelHandling.MEAN_TARGET_COVERAGE, 90.0);  // 100X over 180/200 bases due to deletion
         Assert.assertEquals(delsWithIndelHandling.MEAN_TARGET_COVERAGE, 100.0);    // 100X with counting the deletion
@@ -236,8 +236,8 @@ public class CollectHsMetricsTest extends CommandLineProgramTest {
         final File dir = IOUtil.createTempDir("hsmetrics.test").toFile();
         final File bs = new File(dir, "baits.interval_list").getAbsoluteFile();
         final File ts = new File(dir, "targets.interval_list").getAbsoluteFile();
-        baits.write(bs);
-        targets.write(ts);
+        baits.write(bs.toPath());
+        targets.write(ts.toPath());
         final File withHighCovBam = writeBam(highCoverage, new File(dir, "fold_80.bam"));
 
         // Now run CollectHsMetrics
@@ -245,7 +245,7 @@ public class CollectHsMetricsTest extends CommandLineProgramTest {
         runPicardCommandLine(Arrays.asList("COVERAGE_CAP=10", "SAMPLE_SIZE=0", "TI="+ts.getPath(), "BI="+bs.getPath(), "O="+out.getPath(), "I="+withHighCovBam.getAbsolutePath()));
         final HsMetrics highCoverageMetrics = readMetrics(out);
 
-        IOUtil.deleteDirectoryTree(dir);
+        IOUtil.deleteDirectoryTree(dir.toPath());
         // actual coverage should not be impacted by coverage_cap
 
         Assert.assertEquals(highCoverageMetrics.MEAN_TARGET_COVERAGE, 100000.0);
@@ -274,8 +274,8 @@ public class CollectHsMetricsTest extends CommandLineProgramTest {
         final File dir = IOUtil.createTempDir("hsmetrics.test").toFile();
         final File bs = new File(dir, "baits.interval_list").getAbsoluteFile();
         final File ts = new File(dir, "targets.interval_list").getAbsoluteFile();
-        baits.write(bs);
-        targets.write(ts);
+        baits.write(bs.toPath());
+        targets.write(ts.toPath());
         final File withHighCovBam = writeBam(highCoverage, new File(dir, "high_coverage.bam"));
 
         // Now run CollectHsMetrics
@@ -283,7 +283,7 @@ public class CollectHsMetricsTest extends CommandLineProgramTest {
         runPicardCommandLine(Arrays.asList("SAMPLE_SIZE=0", "TI="+ts.getPath(), "BI="+bs.getPath(), "O="+out.getPath(), "I="+withHighCovBam.getAbsolutePath()));
         final HsMetrics highCoverageWithIndel = readMetrics(out);
 
-        IOUtil.deleteDirectoryTree(dir);
+        IOUtil.deleteDirectoryTree(dir.toPath());
 
         Assert.assertEquals(highCoverageWithIndel.MEAN_TARGET_COVERAGE, 97500.0);  // Average coverge at 975000 due to deleltion 
         Assert.assertEquals(highCoverageWithIndel.PCT_TARGET_BASES_100X, 1.0);  // 100% of bases covered at 100X coverage

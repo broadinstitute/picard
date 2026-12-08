@@ -69,9 +69,9 @@ public class VcfToAdpcTest {
 
         Assert.assertEquals(vcfToAdpc.instanceMain(new String[0]), 0);
 
-        IOUtil.assertFilesEqual(expectedAdpcBinFile, output);
-        IOUtil.assertFilesEqual(expectedSamplesFile, samplesFile);
-        IOUtil.assertFilesEqual(expectedNumMarkersFile, numMarkersFile);
+        IOUtil.assertFilesEqual(expectedAdpcBinFile.toPath(), output.toPath());
+        IOUtil.assertFilesEqual(expectedSamplesFile.toPath(), samplesFile.toPath());
+        IOUtil.assertFilesEqual(expectedNumMarkersFile.toPath(), numMarkersFile.toPath());
     }
 
     @Test

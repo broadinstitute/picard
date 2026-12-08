@@ -50,7 +50,7 @@ public class AccumulatorExecutorTest {
         // Fist, read variants via a known, functional mechanism
         final Set<String> actualVariantContextStrings = Collections.synchronizedSet(new HashSet<String>());
         for (final File testVcf : TEST_VCFS) {
-            for (final VariantContext variantContext : new VCFFileReader(testVcf)) {
+            for (final VariantContext variantContext : new VCFFileReader(testVcf.toPath())) {
                 actualVariantContextStrings.add(variantContext.toString());
             }
         }

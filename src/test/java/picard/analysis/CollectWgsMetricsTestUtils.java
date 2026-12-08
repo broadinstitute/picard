@@ -128,7 +128,7 @@ public class CollectWgsMetricsTestUtils{
         // add reads to the SAMRecordSetBuilder
         IntStream.range(0, numReads).forEach(i -> setBuilder.addPair("MediocreBaseQ" + i, 0, 1, 200, false, false, readLength + "M", readLength + "M", false, true, 40));
 
-        final SAMFileWriter writer = new SAMFileWriterFactory().setCreateIndex(true).makeBAMWriter(setBuilder.getHeader(), false, samFile);
+        final SAMFileWriter writer = new SAMFileWriterFactory().setCreateIndex(true).makeBAMWriter(setBuilder.getHeader(), false, samFile.toPath());
         setBuilder.forEach(writer::addAlignment);
         writer.close();
     }
@@ -235,7 +235,7 @@ public class CollectWgsMetricsTestUtils{
             }
 
             @Override
-            public void close() throws IOException {
+            public void close() {
 
             }
         };

@@ -184,7 +184,7 @@ public class CollectWgsMetricsTest extends CommandLineProgramTest {
 
         //Write SAM file
         try (SAMFileWriter writer = new SAMFileWriterFactory()
-                .setCreateIndex(true).makeBAMWriter(header, false, tempSamFileUnsorted)) {
+                .setCreateIndex(true).makeBAMWriter(header, false, tempSamFileUnsorted.toPath())) {
 
             for (final SAMRecord record : setBuilder) {
                 writer.addAlignment(record);
@@ -236,7 +236,7 @@ public class CollectWgsMetricsTest extends CommandLineProgramTest {
         // Write SAM file
         try (SAMFileWriter writer = new SAMFileWriterFactory()
                 .setCreateIndex(true)
-                .makeBAMWriter(samReader.getFileHeader(), false, tempSamFile)) {
+                .makeBAMWriter(samReader.getFileHeader(), false, tempSamFile.toPath())) {
             for (final SAMRecord record : samReader) {
                 writer.addAlignment(record);
             }
@@ -371,7 +371,7 @@ public class CollectWgsMetricsTest extends CommandLineProgramTest {
 
         // Write SAM file
         try (SAMFileWriter writer = new SAMFileWriterFactory()
-                .setCreateIndex(true).makeBAMWriter(setBuilder.getHeader(), false, tempSamFile)) {
+                .setCreateIndex(true).makeBAMWriter(setBuilder.getHeader(), false, tempSamFile.toPath())) {
             for (final SAMRecord record : setBuilder) {
                 writer.addAlignment(record);
             }
@@ -434,7 +434,7 @@ public class CollectWgsMetricsTest extends CommandLineProgramTest {
             setBuilder.addPair("PoorBQRead:" + i, 0, 1, 30, false, false, "10M", "10M", false, true, 10);
         }
 
-        try (SAMFileWriter writer = new SAMFileWriterFactory().setCreateIndex(true).makeBAMWriter(setBuilder.getHeader(), false, testSamFile)) {
+        try (SAMFileWriter writer = new SAMFileWriterFactory().setCreateIndex(true).makeBAMWriter(setBuilder.getHeader(), false, testSamFile.toPath())) {
             for (final SAMRecord record : setBuilder) {
                 writer.addAlignment(record);
             }
@@ -474,7 +474,7 @@ public class CollectWgsMetricsTest extends CommandLineProgramTest {
             setBuilder.addPair("Read:" + i, 0, 1, 30, false, false, "5M10000D5M", "1000D10M", false, true, 40);
         }
 
-        try (SAMFileWriter writer = new SAMFileWriterFactory().setCreateIndex(true).makeBAMWriter(setBuilder.getHeader(), false, testSamFile)) {
+        try (SAMFileWriter writer = new SAMFileWriterFactory().setCreateIndex(true).makeBAMWriter(setBuilder.getHeader(), false, testSamFile.toPath())) {
             for (final SAMRecord record : setBuilder) {
                 writer.addAlignment(record);
             }

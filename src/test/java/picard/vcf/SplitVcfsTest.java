@@ -23,7 +23,7 @@ public class SplitVcfsTest extends CommandLineProgramTest {
 
     @AfterClass
     public void teardown() {
-        IOUtil.deleteDirectoryTree(OUTPUT_DATA_PATH);
+        IOUtil.deleteDirectoryTree(OUTPUT_DATA_PATH.toPath());
     }
 
     @Test

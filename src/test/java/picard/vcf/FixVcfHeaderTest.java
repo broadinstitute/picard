@@ -76,8 +76,8 @@ public class FixVcfHeaderTest {
 
         Assert.assertEquals(program.instanceMain(new String[0]), 0);
 
-        final VCFFileReader actualReader   = new VCFFileReader(OUTPUT_VCF, false);
-        final VCFFileReader expectedReader = new VCFFileReader(outputVcf, false);
+        final VCFFileReader actualReader   = new VCFFileReader(OUTPUT_VCF.toPath(), false);
+        final VCFFileReader expectedReader = new VCFFileReader(outputVcf.toPath(), false);
 
         // Check that the headers match (order does not matter
         final VCFHeader actualHeader   = actualReader.getFileHeader();
