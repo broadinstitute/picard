@@ -148,13 +148,18 @@ public class Gene extends Interval implements Iterable<Gene.Transcript>  {
          * @param locusFunctions
          */
         public void assignLocusFunctionForRange(final int start, final LocusFunction[] locusFunctions) {
+            // Exons are sorted and non-overlapping (as RefFlatReader enforces), so a single pass over
+            // them finds the exon, if any, containing each position.
+            int exonIndex = 0;
             for (int i = Math.max(start, transcriptionStart);
                     i <= Math.min(transcriptionEnd, CoordMath.getEnd(start, locusFunctions.length)); ++i) {
 
                 if (locusFunctions[i - start].ordinal() > LocusFunction.CODING.ordinal()) continue;
 
+                while (exonIndex < exons.length && exons[exonIndex].end < i) ++exonIndex;
+
                 final LocusFunction locusFunction;
-                if (inExon(i)) {
+                if (exonIndex < exons.length && exons[exonIndex].start <= i) {
                     if (utr(i)) locusFunction = LocusFunction.UTR;
                     else locusFunction = LocusFunction.CODING;
                 } else locusFunction = LocusFunction.INTRONIC;
@@ -171,9 +176,16 @@ public class Gene extends Interval implements Iterable<Gene.Transcript>  {
          * @param coverage
          */
         public void addCoverageCounts(final int genomeStart, final int genomeEnd, final int[] coverage) {
-            for (int i=genomeStart; i<genomeEnd; ++i) {
-                final int txBase = getTranscriptCoordinate(i);
-                if (txBase > 0) coverage[txBase-1]++;
+            // Equivalent to calling getTranscriptCoordinate for each position in [genomeStart, genomeEnd),
+            // but visits each (non-overlapping) exon once instead of scanning all exons per position.
+            int exonOffset = 0;
+            for (final Exon e : exons) {
+                final int from = Math.max(genomeStart, e.start);
+                final int to = Math.min(genomeEnd - 1, e.end);
+                for (int i = from; i <= to; ++i) {
+                    coverage[i - e.start + exonOffset]++;
+                }
+                exonOffset += CoordMath.getLength(e.start, e.end);
             }
         }
 
@@ -194,19 +206,6 @@ public class Gene extends Interval implements Iterable<Gene.Transcript>  {
 
         private boolean utr(final int locus) {
             return locus < codingStart || locus > codingEnd;
-        }
-
-        private boolean inExon(final int locus) {
-            for (int i = 0; i < exons.length; ++i) {
-                final Exon exon = exons[i];
-                if (exon.start > locus) return false;
-                if (inRange(exon.start, exon.end, locus)) return true;
-            }
-            return false;
-        }
-
-        private boolean inRange(final int start, final int end, final int locus) {
-            return (locus >= start && locus <= end);
         }
 
         @Override
