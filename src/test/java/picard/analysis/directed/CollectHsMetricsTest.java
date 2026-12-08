@@ -3,6 +3,7 @@ package picard.analysis.directed;
 import htsjdk.samtools.SAMFileHeader.SortOrder;
 import htsjdk.samtools.SAMFileWriter;
 import htsjdk.samtools.SAMFileWriterFactory;
+import htsjdk.samtools.SAMReadGroupRecord;
 import htsjdk.samtools.SAMRecordSetBuilder;
 import htsjdk.samtools.metrics.MetricsFile;
 import htsjdk.samtools.util.Histogram;
@@ -20,6 +21,8 @@ import java.io.FileReader;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.util.Arrays;
+import java.util.HashMap;
+import java.util.Map;
 
 public class CollectHsMetricsTest extends CommandLineProgramTest {
     private final static File TEST_DIR = new File("testdata/picard/analysis/directed/CollectHsMetrics");
@@ -215,6 +218,55 @@ public class CollectHsMetricsTest extends CommandLineProgramTest {
 
         Assert.assertEquals(insWithoutIndelHandling.PCT_USABLE_BASES_ON_TARGET, 200/250d); // 50/250 inserted bases are not counted as on target
         Assert.assertEquals(insWithIndelHandling.PCT_USABLE_BASES_ON_TARGET,   1.0d);      // inserted bases are counted as on target
+    }
+
+    @Test
+    public void testHsMetricsWithMultipleAccumulationLevels() throws IOException {
+        final SAMRecordSetBuilder builder = new SAMRecordSetBuilder(true, SortOrder.coordinate);
+        // READ_GROUP level reports read groups by platform unit
+        builder.getHeader().getReadGroup("1").setPlatformUnit("pu1");
+        final SAMReadGroupRecord secondReadGroup = new SAMReadGroupRecord("2");
+        secondReadGroup.setSample(builder.getHeader().getReadGroup("1").getSample());
+        secondReadGroup.setPlatformUnit("pu2");
+
+        final IntervalList targets = new IntervalList(builder.getHeader());
+        targets.add(new Interval("chr1", 1000, 1199, false, "t1"));
+
+        // 60 reads in the default read group and 40 in the second one, all covering the whole target
+        for (int i = 0; i < 100; ++i) {
+            if (i == 60) {
+                builder.setReadGroup(secondReadGroup); // also adds it to the header
+            }
+            builder.addFrag("r" + i, 0, 1000, false, false, "200M", null, 30);
+        }
+
+        final File dir = IOUtil.createTempDir("hsmetrics.test").toFile();
+        final File ts = new File(dir, "targets.interval_list").getAbsoluteFile();
+        targets.write(ts);
+        final File bam = writeBam(builder, new File(dir, "two_read_groups.bam"));
+        final File out = new File(dir, "hsmetrics.txt");
+
+        Assert.assertEquals(runPicardCommandLine(Arrays.asList("SAMPLE_SIZE=0", "TI=" + ts.getPath(), "BI=" + ts.getPath(),
+                "O=" + out.getPath(), "I=" + bam.getAbsolutePath(),
+                "METRIC_ACCUMULATION_LEVEL=ALL_READS", "METRIC_ACCUMULATION_LEVEL=READ_GROUP")), 0);
+
+        final MetricsFile<HsMetrics, Integer> mFile = new MetricsFile<>();
+        mFile.read(new FileReader(out));
+        IOUtil.deleteDirectoryTree(dir);
+
+        // Each accumulation unit has its own coverage, so its median and its histograms must be its own as well
+        final Map<String, Double> expectedCoverage = new HashMap<>();
+        expectedCoverage.put(null, 100.0);
+        expectedCoverage.put("pu1", 60.0);
+        expectedCoverage.put("pu2", 40.0);
+        Assert.assertEquals(mFile.getMetrics().size(), 3);
+        for (final HsMetrics metrics : mFile.getMetrics()) {
+            final double coverage = expectedCoverage.get(metrics.READ_GROUP);
+            Assert.assertEquals(metrics.TOTAL_READS, (long) coverage);
+            Assert.assertEquals(metrics.MEAN_TARGET_COVERAGE, coverage);
+            Assert.assertEquals(metrics.MEDIAN_TARGET_COVERAGE, coverage);
+        }
+        Assert.assertEquals(mFile.getAllHistograms().size(), 6); // a coverage and a base quality histogram per unit
     }
 
     @Test
