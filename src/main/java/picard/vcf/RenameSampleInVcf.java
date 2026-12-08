@@ -127,7 +127,7 @@ public class RenameSampleInVcf extends CommandLineProgram {
         final VCFHeader outHeader = new VCFHeader(header.getMetaDataInInputOrder(), CollectionUtil.makeList(NEW_SAMPLE_NAME));
         final VariantContextWriter out = new VariantContextWriterBuilder()
                 .setOptions(options)
-                .setOutputFile(OUTPUT).setReferenceDictionary(outHeader.getSequenceDictionary()).build();
+                .setOutputPath(OUTPUT.toPath()).setReferenceDictionary(outHeader.getSequenceDictionary()).build();
         out.writeHeader(outHeader);
 
         for (final VariantContext ctx : in) {

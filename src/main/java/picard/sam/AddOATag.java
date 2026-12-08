@@ -99,7 +99,7 @@ public class AddOATag extends CommandLineProgram {
         if (intervalList == null) {
             return null;
         }
-        List<Interval> intervals = IntervalList.fromFile(intervalList).uniqued().getIntervals();
+        List<Interval> intervals = IntervalList.fromPath(intervalList.toPath()).uniqued().getIntervals();
         OverlapDetector<Interval> detector = new OverlapDetector<>(lhsBuffer, rhsBuffer);
         detector.addAll(intervals, intervals);
         return detector;

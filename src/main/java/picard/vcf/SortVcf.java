@@ -84,7 +84,7 @@ public class SortVcf extends CommandLineProgram {
 
         SAMSequenceDictionary samSequenceDictionary = null;
         if (SEQUENCE_DICTIONARY != null) {
-            samSequenceDictionary = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(REFERENCE_SEQUENCE)).getFileHeader(SEQUENCE_DICTIONARY).getSequenceDictionary();
+            samSequenceDictionary = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(REFERENCE_SEQUENCE)).getFileHeader(SEQUENCE_DICTIONARY.toPath()).getSequenceDictionary();
             CloserUtil.close(SEQUENCE_DICTIONARY);
         }
 
@@ -152,12 +152,12 @@ public class SortVcf extends CommandLineProgram {
         // NB: The default MAX_RECORDS_IN_RAM may not be appropriate here. VariantContexts are smaller than SamRecords
         // We would have to play around empirically to find an appropriate value. We are not performing this optimization at this time.
         final SortingCollection<VariantContext> sorter =
-                SortingCollection.newInstance(
+                SortingCollection.newInstanceFromPaths(
                         VariantContext.class,
                         new VCFRecordCodec(outputHeader, VALIDATION_STRINGENCY != ValidationStringency.STRICT),
                         outputHeader.getVCFRecordComparator(),
                         MAX_RECORDS_IN_RAM,
-                        TMP_DIR);
+                        IOUtil.filesToPaths(TMP_DIR));
         int readerCount = 1;
         for (final VCFFileReader reader : readers) {
             log.info("Reading entries from input file " + readerCount);
@@ -177,7 +177,7 @@ public class SortVcf extends CommandLineProgram {
         final VariantContextWriter out = new VariantContextWriterBuilder().
                 setReferenceDictionary(outputHeader.getSequenceDictionary()).
                 setOptions(options).
-                setOutputFile(OUTPUT).build();
+                setOutputPath(OUTPUT.toPath()).build();
         out.writeHeader(outputHeader);
         for (final VariantContext variantContext : sortedOutput) {
             out.add(variantContext);

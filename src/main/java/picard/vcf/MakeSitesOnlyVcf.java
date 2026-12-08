@@ -97,7 +97,7 @@ public class MakeSitesOnlyVcf extends CommandLineProgram {
 
         // Setup the site-only file writer
         final VariantContextWriterBuilder builder = new VariantContextWriterBuilder()
-                .setOutputFile(OUTPUT)
+                .setOutputPath(OUTPUT.toPath())
                 .setReferenceDictionary(sequenceDictionary);
         if (CREATE_INDEX)
             builder.setOption(Options.INDEX_ON_THE_FLY);

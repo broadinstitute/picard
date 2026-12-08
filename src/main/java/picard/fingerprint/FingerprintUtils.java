@@ -89,7 +89,7 @@ public class FingerprintUtils {
                                                                 final ReferenceSequenceFile ref) {
         final VariantContextWriter variantContextWriter = new VariantContextWriterBuilder()
                 .setReferenceDictionary(ref.getSequenceDictionary())
-                .setOutputFile(outputFile).build();
+                .setOutputPath(outputFile.toPath()).build();
 
         final Set<VCFHeaderLine> lines = new LinkedHashSet<>();
         lines.add(new VCFHeaderLine("reference", referenceSequenceFileName.getAbsolutePath()));

@@ -187,7 +187,7 @@ public class MergePedIntoVcf extends CommandLineProgram {
                           final VCFHeader vcfHeader, ZCallPedFile zCallPedFile) {
 
         try(VariantContextWriter writer = new VariantContextWriterBuilder()
-                .setOutputFile(output)
+                .setOutputPath(output.toPath())
                 .setReferenceDictionary(dict)
                 .setOptions(VariantContextWriterBuilder.DEFAULT_OPTIONS)
                 .build()) {

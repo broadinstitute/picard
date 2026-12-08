@@ -58,6 +58,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
+import java.util.List;
 
 /**
  * Tool for replacing or fixing up a VCF header.
@@ -201,7 +202,7 @@ public class FixVcfHeader extends CommandLineProgram {
 
         final VariantContextWriter writer = new VariantContextWriterBuilder()
                 .setOption(Options.INDEX_ON_THE_FLY)
-                .setOutputFile(OUTPUT)
+                .setOutputPath(OUTPUT.toPath())
                 .unsetOption(Options.ALLOW_MISSING_FIELDS_IN_HEADER) // we should not have missing fields anymore!
                 .setReferenceDictionary(outHeader.getSequenceDictionary()).build();
         writer.writeHeader(outHeader);
@@ -219,8 +220,8 @@ public class FixVcfHeader extends CommandLineProgram {
     }
 
     private void enforceSameSamples(final VCFHeader readerHeader, final VCFHeader inputHeader) {
-        final ArrayList<String> readerSamples = readerHeader.getSampleNamesInOrder();
-        final ArrayList<String> inputSamples = inputHeader.getSampleNamesInOrder();
+        final List<String> readerSamples = readerHeader.getSampleNamesInOrder();
+        final List<String> inputSamples = inputHeader.getSampleNamesInOrder();
         if (readerSamples.size() != inputSamples.size()) {
             throw new PicardException("The input VCF had a different # of samples than the input VCF header.");
         }

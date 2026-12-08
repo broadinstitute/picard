@@ -222,7 +222,7 @@ public class MergeVcfs extends CommandLineProgram {
         }
 
         final VariantContextWriterBuilder builder = new VariantContextWriterBuilder()
-                .setOutputFile(OUTPUT)
+                .setOutputPath(OUTPUT.toPath())
                 .setReferenceDictionary(sequenceDictionary);
 
         if (CREATE_INDEX) {

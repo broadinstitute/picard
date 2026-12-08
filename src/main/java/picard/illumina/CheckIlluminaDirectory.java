@@ -135,15 +135,15 @@ public class CheckIlluminaDirectory extends CommandLineProgram {
 
                 final File laneDir = new File(BASECALLS_DIR, IlluminaFileUtil.longLaneStr(lane));
 
-                final File[] cycleDirs = IOUtil.getFilesMatchingRegexp(laneDir, IlluminaFileUtil.CYCLE_SUBDIRECTORY_PATTERN);
+                final File[] cycleDirs = IlluminaFileUtil.getFilesMatchingRegexp(laneDir, IlluminaFileUtil.CYCLE_SUBDIRECTORY_PATTERN);
 
                 //check all bcls/cbcls
                 final List<File> cbcls = new ArrayList<>();
                 Arrays.asList(cycleDirs)
                         .forEach(cycleDir -> cbcls.addAll(
-                                Arrays.asList(IOUtil.getFilesMatchingRegexp(
+                                Arrays.asList(IlluminaFileUtil.getFilesMatchingRegexp(
                                         cycleDir, "^" + IlluminaFileUtil.longLaneStr(lane) + "_(\\d{1,5}).cbcl$"))));
-                IOUtil.assertFilesAreReadable(cbcls);
+                IOUtil.assertPathsAreReadable(IOUtil.filesToPaths(cbcls));
 
                 //check all pf filter files
                 final Pattern laneTileRegex = Pattern.compile(ParameterizedFileUtil.escapePeriods(
@@ -155,7 +155,7 @@ public class CheckIlluminaDirectory extends CommandLineProgram {
                         tiles.add(Integer.valueOf(tileMatcher.group(1)));
                     }
                 }
-                IOUtil.assertFilesAreReadable(Arrays.asList(filterFiles));
+                IOUtil.assertPathsAreReadable(IOUtil.filesToPaths(Arrays.asList(filterFiles)));
                 tiles.sort(TILE_NUMBER_COMPARATOR);
 
                 //check s.locs

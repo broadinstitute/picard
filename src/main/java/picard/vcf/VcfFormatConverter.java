@@ -102,7 +102,7 @@ public class VcfFormatConverter extends CommandLineProgram {
         }
 
         final VariantContextWriterBuilder builder = new VariantContextWriterBuilder()
-                .setOutputFile(OUTPUT)
+                .setOutputPath(OUTPUT.toPath())
                 .setReferenceDictionary(sequenceDictionary);
         if (CREATE_INDEX)
             builder.setOption(Options.INDEX_ON_THE_FLY);

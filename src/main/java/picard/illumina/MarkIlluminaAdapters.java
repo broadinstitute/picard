@@ -156,7 +156,7 @@ public class MarkIlluminaAdapters extends CommandLineProgram {
         IOUtil.assertFileIsReadable(INPUT.toPath());
         IOUtil.assertFileIsWritable(METRICS.toPath());
 
-        final SamReader in = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(REFERENCE_SEQUENCE)).open(INPUT);
+        final SamReader in = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(REFERENCE_SEQUENCE)).open(INPUT.toPath());
         final SAMFileHeader.SortOrder order = in.getFileHeader().getSortOrder();
         SAMFileWriter out = null;
         if (OUTPUT != null) {

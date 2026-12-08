@@ -444,24 +444,24 @@ public class EstimateLibraryComplexity extends AbstractOpticalDuplicateFinderCom
         final boolean useBarcodes = (null != BARCODE_TAG || null != READ_ONE_BARCODE_TAG || null != READ_TWO_BARCODE_TAG);
 
         if (!useBarcodes) {
-            sorter = SortingCollection.newInstance(PairedReadSequence.class,
+            sorter = SortingCollection.newInstanceFromPaths(PairedReadSequence.class,
                     new PairedReadCodec(),
                     new PairedReadComparator(),
                     MAX_RECORDS_IN_RAM,
-                    TMP_DIR);
+                    IOUtil.filesToPaths(TMP_DIR));
         } else {
-            sorter = SortingCollection.newInstance(PairedReadSequence.class,
+            sorter = SortingCollection.newInstanceFromPaths(PairedReadSequence.class,
                     new PairedReadWithBarcodesCodec(),
                     new PairedReadComparator(),
                     MAX_RECORDS_IN_RAM,
-                    TMP_DIR);
+                    IOUtil.filesToPaths(TMP_DIR));
         }
 
         // Loop through the input files and pick out the read sequences etc.
         final ProgressLogger progress = new ProgressLogger(log, (int) 1e6, "Read");
         for (final File f : INPUT) {
             final Map<String, PairedReadSequence> pendingByName = new HashMap<String, PairedReadSequence>();
-            final SamReader in = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(REFERENCE_SEQUENCE)).open(f);
+            final SamReader in = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(REFERENCE_SEQUENCE)).open(f.toPath());
             readGroups.addAll(in.getFileHeader().getReadGroups());
 
             for (final SAMRecord rec : in) {

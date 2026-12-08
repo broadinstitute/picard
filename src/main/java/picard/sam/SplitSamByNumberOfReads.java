@@ -99,7 +99,7 @@ public class SplitSamByNumberOfReads extends CommandLineProgram {
         }
         IOUtil.assertDirectoryIsWritable(OUTPUT.toPath());
         final SamReaderFactory readerFactory = SamReaderFactory.makeDefault();
-        final SamReader reader = readerFactory.referenceSequence(IOUtil.toPath(REFERENCE_SEQUENCE)).open(INPUT);
+        final SamReader reader = readerFactory.referenceSequence(IOUtil.toPath(REFERENCE_SEQUENCE)).open(INPUT.toPath());
         final String extension = reader.type().fileExtension();
 
         final SAMFileHeader header = reader.getFileHeader();
@@ -115,7 +115,7 @@ public class SplitSamByNumberOfReads extends CommandLineProgram {
 
         final ProgressLogger firstPassProgress = new ProgressLogger(log, 1000000, "Counted");
         if (TOTAL_READS_IN_INPUT == 0) {
-            final SamReader firstPassReader = readerFactory.referenceSequence(IOUtil.toPath(REFERENCE_SEQUENCE)).open(INPUT);
+            final SamReader firstPassReader = readerFactory.referenceSequence(IOUtil.toPath(REFERENCE_SEQUENCE)).open(INPUT.toPath());
             log.info("First pass traversal to count number of reads is beginning. If number of reads " +
                     "is known, use TOTAL_READS_IN_INPUT to skip first traversal.");
             for (SAMRecord rec : firstPassReader) {

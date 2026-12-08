@@ -103,7 +103,7 @@ public abstract class SinglePassSamProgram extends CommandLineProgram {
 
         // Setup the standard inputs
         IOUtil.assertFileIsReadable(input.toPath());
-        final SamReader in = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(referenceSequence)).open(input);
+        final SamReader in = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(referenceSequence)).open(input.toPath());
 
         // Optionally load up the reference sequence and double check sequence dictionaries
         final ReferenceSequenceFileWalker walker;

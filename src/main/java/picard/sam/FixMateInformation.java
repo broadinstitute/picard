@@ -134,7 +134,7 @@ public class FixMateInformation extends CommandLineProgram {
         final List<SamReader> readers = new ArrayList<>();
         for (final File f : INPUT) {
             IOUtil.assertFileIsReadable(f.toPath());
-            final SamReader reader = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(REFERENCE_SEQUENCE)).open(f);
+            final SamReader reader = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(REFERENCE_SEQUENCE)).open(f.toPath());
             readers.add(reader);
             if (reader.getFileHeader().getSortOrder() != SortOrder.queryname) allQueryNameSorted = false;
         }
@@ -187,11 +187,11 @@ public class FixMateInformation extends CommandLineProgram {
                 iterator = new SamPairUtil.SetMateInfoIterator(new PeekableIterator<>(tmp), ADD_MATE_CIGAR, IGNORE_MISSING_MATES);
             } else {
                 log.info("Sorting input into queryname order.");
-                final SortingCollection<SAMRecord> sorter = SortingCollection.newInstance(SAMRecord.class,
+                final SortingCollection<SAMRecord> sorter = SortingCollection.newInstanceFromPaths(SAMRecord.class,
                         new BAMRecordCodec(header),
                         new SAMRecordQueryNameComparator(),
                         MAX_RECORDS_IN_RAM,
-                        TMP_DIR);
+                        IOUtil.filesToPaths(TMP_DIR));
                 while (tmp.hasNext()) {
                     sorter.add(tmp.next());
 

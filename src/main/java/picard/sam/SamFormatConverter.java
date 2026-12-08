@@ -79,7 +79,7 @@ public class SamFormatConverter extends CommandLineProgram {
     public static void convert(final File input, final File output, final File referenceSequence, final Boolean createIndex) {
         IOUtil.assertFileIsReadable(input.toPath());
         IOUtil.assertFileIsWritable(output.toPath());
-        final SamReader reader = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(referenceSequence)).open(input);
+        final SamReader reader = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(referenceSequence)).open(input.toPath());
         final SAMFileWriter writer = new SAMFileWriterFactory().makeWriter(reader.getFileHeader(), true, output.toPath(), IOUtil.toPath(referenceSequence));
         if (createIndex && writer.getFileHeader().getSortOrder() != SAMFileHeader.SortOrder.coordinate) {
             throw new PicardException("Can't CREATE_INDEX unless sort order is coordinate");

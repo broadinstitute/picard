@@ -193,7 +193,7 @@ public class CollectIndependentReplicateMetrics extends CommandLineProgram {
         // get an iterator to reads that overlap the heterozygous sites
         final SamReader in = SamReaderFactory.makeDefault()
                 .referenceSequence(IOUtil.toPath(REFERENCE_SEQUENCE))
-                .open(INPUT);
+                .open(INPUT.toPath());
 
         if (!in.hasIndex()) {
             throw new PicardException("INPUT file must have an index.");

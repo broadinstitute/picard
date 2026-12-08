@@ -364,7 +364,7 @@ public class HaplotypeMap {
     public void writeAsVcf(final File output, final File refFile) throws FileNotFoundException {
         ReferenceSequenceFile ref = new IndexedFastaSequenceFile(refFile.toPath());
         try (VariantContextWriter writer = new VariantContextWriterBuilder()
-                .setOutputFile(output)
+                .setOutputPath(output.toPath())
                 .setReferenceDictionary(ref.getSequenceDictionary())
                 .build()) {
 

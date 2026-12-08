@@ -111,7 +111,7 @@ public class ReplaceSamHeader extends CommandLineProgram {
     }
 
     private void standardReheader(final SAMFileHeader replacementHeader) {
-        final SamReader recordReader = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(REFERENCE_SEQUENCE)).validationStringency(ValidationStringency.SILENT).open(INPUT);
+        final SamReader recordReader = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(REFERENCE_SEQUENCE)).validationStringency(ValidationStringency.SILENT).open(INPUT.toPath());
         if (replacementHeader.getSortOrder() != recordReader.getFileHeader().getSortOrder()) {
             throw new PicardException("Sort orders of INPUT (" + recordReader.getFileHeader().getSortOrder().name() +
                     ") and HEADER (" + replacementHeader.getSortOrder().name() + ") do not agree.");

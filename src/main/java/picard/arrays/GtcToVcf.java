@@ -524,7 +524,7 @@ public class GtcToVcf extends CommandLineProgram {
                           final VCFHeader vcfHeader) {
 
         try (final VariantContextWriter writer = new VariantContextWriterBuilder()
-                .setOutputFile(output)
+                .setOutputPath(output.toPath())
                 .setReferenceDictionary(dict)
                 .setOptions(VariantContextWriterBuilder.DEFAULT_OPTIONS)
                 .build()) {

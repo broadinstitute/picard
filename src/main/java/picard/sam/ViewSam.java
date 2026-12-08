@@ -157,7 +157,7 @@ public class ViewSam extends CommandLineProgram {
             } else {
                 IOUtil.assertFileIsReadable(INTERVAL_LIST.toPath());
 
-                final List<Interval> intervals = IntervalList.fromFile(INTERVAL_LIST).uniqued().getIntervals();
+                final List<Interval> intervals = IntervalList.fromPath(INTERVAL_LIST.toPath()).uniqued().getIntervals();
                 samRecordsIterator = new SamRecordIntervalIteratorFactory().makeSamRecordIntervalIterator(samReader, intervals, samReader.hasIndex());
             }
             final AsciiWriter writer = new AsciiWriter(printStream);

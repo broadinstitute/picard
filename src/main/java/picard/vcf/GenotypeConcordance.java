@@ -489,7 +489,7 @@ public class GenotypeConcordance extends CommandLineProgram {
         if (OUTPUT_VCF) {
             final File outputVcfFile = new File(OUTPUT + OUTPUT_VCF_FILE_EXTENSION);
             final VariantContextWriterBuilder builder = new VariantContextWriterBuilder()
-                    .setOutputFile(outputVcfFile)
+                    .setOutputPath(outputVcfFile.toPath())
                     .setReferenceDictionary(callReader.getFileHeader().getSequenceDictionary())
                     .setOption(Options.ALLOW_MISSING_FIELDS_IN_HEADER)
                     .setOption(Options.INDEX_ON_THE_FLY);

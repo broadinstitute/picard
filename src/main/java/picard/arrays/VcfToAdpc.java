@@ -51,6 +51,8 @@ import java.io.OutputStreamWriter;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.nio.file.Path;
+import java.util.stream.Collectors;
 
 /**
  * A simple program to convert a Genotyping Arrays VCF to an ADPC file (Illumina intensity data file).
@@ -98,8 +100,8 @@ public class VcfToAdpc extends CommandLineProgram {
 
     @Override
     protected int doWork() {
-        final List<File> inputs = IOUtil.unrollFiles(VCF, IOUtil.VCF_EXTENSIONS);
-        IOUtil.assertFilesAreReadable(inputs);
+        final List<File> inputs = IOUtil.unrollPaths(IOUtil.filesToPaths(VCF), IOUtil.VCF_EXTENSIONS).stream().map(Path::toFile).collect(Collectors.toList());
+        IOUtil.assertPathsAreReadable(IOUtil.filesToPaths(inputs));
         IOUtil.assertFileIsWritable(SAMPLES_FILE.toPath());
         IOUtil.assertFileIsWritable(NUM_MARKERS_FILE.toPath());
         IOUtil.assertFileIsWritable(OUTPUT.toPath());

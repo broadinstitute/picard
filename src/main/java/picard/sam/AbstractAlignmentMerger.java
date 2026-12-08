@@ -373,7 +373,7 @@ public abstract class AbstractAlignmentMerger {
      */
     public void mergeAlignment(final File referenceFasta) {
         // Open the file of unmapped records and write the read groups to the the header for the merged file
-        final SamReader unmappedSam = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(referenceFasta)).open(this.unmappedBamFile);
+        final SamReader unmappedSam = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(referenceFasta)).open(this.unmappedBamFile.toPath());
 
         final CloseableIterator<SAMRecord> unmappedIterator = unmappedSam.iterator();
         this.header.setReadGroups(unmappedSam.getFileHeader().getReadGroups());

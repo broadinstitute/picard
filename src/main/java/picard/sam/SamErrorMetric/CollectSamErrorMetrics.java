@@ -511,7 +511,7 @@ public class CollectSamErrorMetrics extends CommandLineProgram {
                 IOUtil.assertFileIsReadable(IOUtil.getPath(VCF));
             }
             IOUtil.assertFileIsReadable(REFERENCE_SEQUENCE.toPath());
-            IOUtil.assertFilesAreReadable(INTERVALS);
+            IOUtil.assertPathsAreReadable(IOUtil.filesToPaths(INTERVALS));
         }
         catch (final IOException e) {
             log.error(e, "A problem occurred:", e.getMessage());
@@ -762,7 +762,7 @@ public class CollectSamErrorMetrics extends CommandLineProgram {
             }
 
             log.info("Reading IntervalList ", intervalListFile, ".");
-            final IntervalList temp = IntervalList.fromFile(intervalListFile);
+            final IntervalList temp = IntervalList.fromPath(intervalListFile.toPath());
             sequenceDictionary.assertSameDictionary(temp.getHeader().getSequenceDictionary());
 
             if (regionOfInterest == null) {

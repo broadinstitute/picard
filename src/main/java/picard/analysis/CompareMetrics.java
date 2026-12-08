@@ -138,7 +138,7 @@ public class CompareMetrics extends CommandLineProgram {
 
     @Override
     protected int doWork() {
-        IOUtil.assertFilesAreReadable(INPUT);
+        IOUtil.assertPathsAreReadable(IOUtil.filesToPaths(INPUT));
         try {
             final int retVal = compareMetricsFiles(INPUT.get(0), INPUT.get(1));
             final String status = retVal == 0 ? "equal" : "NOT equal";

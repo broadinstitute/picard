@@ -88,7 +88,7 @@ public class CollectTargetedPcrMetrics extends CollectTargetedMetrics<TargetedPc
      */
     @Override
     protected IntervalList getProbeIntervals() {
-        return IntervalList.fromFile(AMPLICON_INTERVALS);
+        return IntervalList.fromPath(AMPLICON_INTERVALS.toPath());
     }
 
     /**

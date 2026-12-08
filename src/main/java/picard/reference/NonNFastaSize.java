@@ -88,7 +88,7 @@ public class NonNFastaSize extends CommandLineProgram {
         final ReferenceSequenceMask referenceSequenceMask;
         if (INTERVALS != null) {
             IOUtil.assertFileIsReadable(INTERVALS.toPath());
-            final IntervalList intervalList = IntervalList.fromFile(INTERVALS);
+            final IntervalList intervalList = IntervalList.fromPath(INTERVALS.toPath());
             referenceSequenceMask = new IntervalListReferenceSequenceMask(intervalList);
         } else {
             final SAMFileHeader header = new SAMFileHeader();

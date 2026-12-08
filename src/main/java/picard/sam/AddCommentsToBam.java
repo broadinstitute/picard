@@ -58,7 +58,7 @@ public class AddCommentsToBam extends CommandLineProgram {
             throw new PicardException("SAM files are not supported");
         }
 
-        final SAMFileHeader samFileHeader = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(REFERENCE_SEQUENCE)).getFileHeader(INPUT);
+        final SAMFileHeader samFileHeader = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(REFERENCE_SEQUENCE)).getFileHeader(INPUT.toPath());
         for (final String comment : COMMENT) {
             if (comment.contains("\n")) {
                 throw new PicardException("Comments can not contain a new line");

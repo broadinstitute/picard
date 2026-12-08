@@ -154,7 +154,7 @@ private static final String R_SCRIPT = "picard/analysis/rrbsQc.R";
         final File PLOTS_OUT = new File(METRICS_FILE_PREFIX + PDF_FILE_EXTENSION);
         assertIoFiles(SUMMARY_OUT, DETAILS_OUT, PLOTS_OUT);
 
-        final SamReader samReader = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(REFERENCE_SEQUENCE)).open(INPUT);
+        final SamReader samReader = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(REFERENCE_SEQUENCE)).open(INPUT.toPath());
         if (!ASSUME_SORTED && samReader.getFileHeader().getSortOrder() != SAMFileHeader.SortOrder.coordinate) {
             throw new PicardException("The input file " + INPUT.getAbsolutePath() + " does not appear to be coordinate sorted");
         }

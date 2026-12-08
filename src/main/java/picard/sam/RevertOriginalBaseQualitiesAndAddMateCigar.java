@@ -77,7 +77,7 @@ public class RevertOriginalBaseQualitiesAndAddMateCigar extends CommandLineProgr
         log.info(skipSamFile.getMessage(MAX_RECORDS_TO_EXAMINE));
         if (skipSamFile.canSkip()) return 0;
 
-        final SamReader in = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(REFERENCE_SEQUENCE)).enable(SamReaderFactory.Option.EAGERLY_DECODE).open(INPUT);
+        final SamReader in = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(REFERENCE_SEQUENCE)).enable(SamReaderFactory.Option.EAGERLY_DECODE).open(INPUT.toPath());
         final SAMFileHeader inHeader = in.getFileHeader();
 
         // Build the output writer based on the correct sort order
@@ -161,7 +161,7 @@ public class RevertOriginalBaseQualitiesAndAddMateCigar extends CommandLineProgr
      */
     public static CanSkipSamFile canSkipSAMFile(final File inputFile, final int maxRecordsToExamine, boolean revertOriginalBaseQualities,
                                                 final File referenceFasta) {
-        final SamReader in = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(referenceFasta)).enable(SamReaderFactory.Option.EAGERLY_DECODE).open(inputFile);
+        final SamReader in = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(referenceFasta)).enable(SamReaderFactory.Option.EAGERLY_DECODE).open(inputFile.toPath());
         final Iterator<SAMRecord> iterator = in.iterator();
         int numRecordsExamined = 0;
         CanSkipSamFile returnType = CanSkipSamFile.FOUND_NO_EVIDENCE;

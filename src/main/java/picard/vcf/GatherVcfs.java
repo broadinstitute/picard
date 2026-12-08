@@ -246,7 +246,7 @@ public class GatherVcfs extends CommandLineProgram {
         }
         final VariantContextWriter out = new VariantContextWriterBuilder()
                 .setOptions(options)
-                .setOutputFile(outputFile)
+                .setOutputPath(outputFile.toPath())
                 .setReferenceDictionary(sequenceDictionary)
                 .build();
 

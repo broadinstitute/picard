@@ -33,6 +33,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import java.nio.file.Path;
+import java.util.stream.Collectors;
 
 /**
  * A simple program to combine multiple genotyping array VCFs into one VCF
@@ -113,8 +115,8 @@ public class CombineGenotypingArrayVcfs extends CommandLineProgram {
     @Override
     public int doWork() {
         log.info("Checking inputs.");
-        final List<File> UNROLLED_INPUT = IOUtil.unrollFiles(INPUT, FileExtensions.VCF_LIST.toArray(new String[0]));
-        IOUtil.assertFilesAreReadable(UNROLLED_INPUT);
+        final List<File> UNROLLED_INPUT = IOUtil.unrollPaths(IOUtil.filesToPaths(INPUT), FileExtensions.VCF_LIST.toArray(new String[0])).stream().map(Path::toFile).collect(Collectors.toList());
+        IOUtil.assertPathsAreReadable(IOUtil.filesToPaths(UNROLLED_INPUT));
         IOUtil.assertFileIsWritable(OUTPUT.toPath());
 
         final SAMSequenceDictionary sequenceDictionary = VCFFileReader.getSequenceDictionary(UNROLLED_INPUT.get(0).toPath());
@@ -145,7 +147,7 @@ public class CombineGenotypingArrayVcfs extends CommandLineProgram {
         }
 
         final VariantContextWriterBuilder builder = new VariantContextWriterBuilder()
-                .setOutputFile(OUTPUT)
+                .setOutputPath(OUTPUT.toPath())
                 .setReferenceDictionary(sequenceDictionary);
         if (CREATE_INDEX) {
             builder.setOption(Options.INDEX_ON_THE_FLY);

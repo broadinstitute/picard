@@ -181,7 +181,7 @@ static final String USAGE_DETAILS = "<p>This tool collects metrics about the fra
     /** Gets the SamReader from which records will be examined.  This will also set the header so that it is available in
      *  */
     protected SamReader getSamReader() {
-        final SamReader in = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(REFERENCE_SEQUENCE)).open(INPUT);
+        final SamReader in = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(REFERENCE_SEQUENCE)).open(INPUT.toPath());
         this.header        = in.getFileHeader();
         return in;
     }
@@ -268,7 +268,7 @@ static final String USAGE_DETAILS = "<p>This tool collects metrics about the fra
         final IntervalList intervals;
         if (INTERVALS != null) {
             IOUtil.assertFileIsReadable(INTERVALS.toPath());
-            intervals = IntervalList.fromFile(INTERVALS);
+            intervals = IntervalList.fromPath(INTERVALS.toPath());
         } else {
             intervals = new IntervalList(this.header);
             for (final SAMSequenceRecord rec : this.header.getSequenceDictionary().getSequences()) {
@@ -379,9 +379,9 @@ static final String USAGE_DETAILS = "<p>This tool collects metrics about the fra
      */
     protected AbstractLocusIterator getLocusIterator(final SamReader in) {
         if (USE_FAST_ALGORITHM) {
-            return (INTERVALS != null) ? new EdgeReadIterator(in, IntervalList.fromFile(INTERVALS)) : new EdgeReadIterator(in);
+            return (INTERVALS != null) ? new EdgeReadIterator(in, IntervalList.fromPath(INTERVALS.toPath())) : new EdgeReadIterator(in);
         }
-        SamLocusIterator iterator = (INTERVALS != null) ? new SamLocusIterator(in, IntervalList.fromFile(INTERVALS)) : new SamLocusIterator(in);
+        SamLocusIterator iterator = (INTERVALS != null) ? new SamLocusIterator(in, IntervalList.fromPath(INTERVALS.toPath())) : new SamLocusIterator(in);
         iterator.setMaxReadsToAccumulatePerLocus(LOCUS_ACCUMULATION_CAP);
         iterator.setEmitUncoveredLoci(true);
         iterator.setQualityScoreCutoff(0);

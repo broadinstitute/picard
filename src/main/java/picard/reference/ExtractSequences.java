@@ -92,7 +92,7 @@ public class ExtractSequences extends CommandLineProgram {
         IOUtil.assertFileIsReadable(REFERENCE_SEQUENCE.toPath());
         IOUtil.assertFileIsWritable(OUTPUT.toPath());
 
-        final IntervalList intervals = IntervalList.fromFile(INTERVAL_LIST);
+        final IntervalList intervals = IntervalList.fromPath(INTERVAL_LIST.toPath());
         final ReferenceSequenceFile ref = ReferenceSequenceFileFactory.getReferenceSequenceFile(REFERENCE_SEQUENCE.toPath());
         SequenceDictionaryUtils.assertSequenceDictionariesEqual(
                 intervals.getHeader().getSequenceDictionary(),

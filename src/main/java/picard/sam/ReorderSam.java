@@ -121,7 +121,7 @@ public class ReorderSam extends CommandLineProgram {
         IOUtil.assertFileIsReadable(SEQUENCE_DICTIONARY.toPath());
         IOUtil.assertFileIsWritable(OUTPUT.toPath());
 
-        try (SamReader in = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(REFERENCE_SEQUENCE)).open(INPUT)) {
+        try (SamReader in = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(REFERENCE_SEQUENCE)).open(INPUT.toPath())) {
 
             final SAMSequenceDictionary outputDictionary = SAMSequenceDictionaryExtractor.extractDictionary(SEQUENCE_DICTIONARY.toPath());
 

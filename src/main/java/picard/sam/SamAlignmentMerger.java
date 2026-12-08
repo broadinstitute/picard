@@ -153,10 +153,10 @@ public class SamAlignmentMerger extends AbstractAlignmentMerger {
         }
 
         if (alignedSamFile != null) {
-            alignedSamFile.forEach(IOUtil::assertFileIsReadable);
+            alignedSamFile.forEach(f -> IOUtil.assertFileIsReadable(f.toPath()));
         } else {
-            read1AlignedSamFile.forEach(IOUtil::assertFileIsReadable);
-            read2AlignedSamFile.forEach(IOUtil::assertFileIsReadable);
+            read1AlignedSamFile.forEach(f -> IOUtil.assertFileIsReadable(f.toPath()));
+            read2AlignedSamFile.forEach(f -> IOUtil.assertFileIsReadable(f.toPath()));
         }
 
         this.alignedSamFile = alignedSamFile;
@@ -214,7 +214,7 @@ public class SamAlignmentMerger extends AbstractAlignmentMerger {
             final List<SAMFileHeader> headers = new ArrayList<>(alignedSamFile.size());
             final List<SamReader> readers = new ArrayList<>(alignedSamFile.size());
             for (final File f : this.alignedSamFile) {
-                final SamReader r = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(referenceFasta)).open(f);
+                final SamReader r = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(referenceFasta)).open(f.toPath());
                 headers.add(r.getFileHeader());
                 readers.add(r);
 
@@ -326,12 +326,12 @@ public class SamAlignmentMerger extends AbstractAlignmentMerger {
             final List<SamReader> read1 = new ArrayList<>(read1Alignments.size());
             final List<SamReader> read2 = new ArrayList<>(read2Alignments.size());
             for (final File f : read1Alignments) {
-                final SamReader r = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(referenceFasta)).open(f);
+                final SamReader r = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(referenceFasta)).open(f.toPath());
                 headers.add(r.getFileHeader());
                 read1.add(r);
             }
             for (final File f : read2Alignments) {
-                final SamReader r = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(referenceFasta)).open(f);
+                final SamReader r = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(referenceFasta)).open(f.toPath());
                 headers.add(r.getFileHeader());
                 read2.add(r);
             }

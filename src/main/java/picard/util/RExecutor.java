@@ -65,7 +65,7 @@ public class RExecutor {
     public static int executeFromClasspath(final String rScriptName, final String... arguments) {
         final File scriptFile = writeScriptFile(rScriptName);
         final int returnCode = executeFromFile(scriptFile, arguments);
-        htsjdk.samtools.util.IOUtil.deleteFiles(scriptFile);
+        htsjdk.samtools.util.IOUtil.deletePaths(scriptFile.toPath());
         return returnCode;
     }
 

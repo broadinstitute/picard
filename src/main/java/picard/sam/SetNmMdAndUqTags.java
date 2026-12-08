@@ -119,7 +119,7 @@ public class SetNmMdAndUqTags extends CommandLineProgram {
     protected int doWork() {
         IOUtil.assertFileIsReadable(INPUT.toPath());
         IOUtil.assertFileIsWritable(OUTPUT.toPath());
-        final SamReader reader = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(REFERENCE_SEQUENCE)).open(INPUT);
+        final SamReader reader = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(REFERENCE_SEQUENCE)).open(INPUT.toPath());
 
         if (reader.getFileHeader().getSortOrder() != SAMFileHeader.SortOrder.coordinate) {
             throw new SAMException("Input must be coordinate-sorted for this program to run. Found: " + reader.getFileHeader().getSortOrder());

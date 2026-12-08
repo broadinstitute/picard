@@ -238,7 +238,7 @@ public class CollectAlignmentSummaryMetrics extends SinglePassSamProgram {
                 doc = "Reference sequence file. Note that while this argument isn't required, without it a small subset (MISMATCH-related) of the metrics cannot be calculated. " +
                         "Note also that if a reference sequence is provided, it must be accompanied by a sequence dictionary.",
                 optional = true)
-        public File REFERENCE_SEQUENCE = Defaults.REFERENCE_FASTA;
+        public File REFERENCE_SEQUENCE = Defaults.REFERENCE_FASTA == null ? null : Defaults.REFERENCE_FASTA.toFile();
 
         @Override
         public File getReferenceFile() {

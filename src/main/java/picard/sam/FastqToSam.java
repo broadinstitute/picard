@@ -581,7 +581,7 @@ public class FastqToSam extends CommandLineProgram {
 
     /** Little utility to give error messages corresponding to line numbers in the input files. */
     private String error(final FastqReader freader, final String str) {
-        return str +" at line "+freader.getLineNumber() +" in file "+freader.getFile().getAbsolutePath();
+        return str +" at line "+freader.getLineNumber() +" in file "+freader.getPath().toAbsolutePath();
     }
 
     @Override

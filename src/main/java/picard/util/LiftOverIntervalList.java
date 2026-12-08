@@ -142,7 +142,7 @@ public class LiftOverIntervalList extends CommandLineProgram {
         final LiftOver liftOver = new LiftOver(CHAIN.toPath());
         liftOver.setLiftOverMinMatch(MIN_LIFTOVER_PCT);
 
-        final IntervalList intervalList = IntervalList.fromFile(INPUT);
+        final IntervalList intervalList = IntervalList.fromPath(INPUT.toPath());
         final IntervalList rejects = new IntervalList(intervalList.getHeader());
 
         final long baseCount = intervalList.getBaseCount();

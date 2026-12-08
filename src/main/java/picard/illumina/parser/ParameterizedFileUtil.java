@@ -171,7 +171,7 @@ public abstract class ParameterizedFileUtil {
     protected File getRunFile(final File baseDirectory, final Pattern pattern) {
         if (baseDirectory.exists()) {
             IOUtil.assertDirectoryIsReadable(baseDirectory.toPath());
-            final File[] files = IOUtil.getFilesMatchingRegexp(baseDirectory, pattern);
+            final File[] files = IlluminaFileUtil.getFilesMatchingRegexp(baseDirectory, pattern);
             if (files.length == 1) {
                 return files[0];
             }
@@ -186,7 +186,7 @@ public abstract class ParameterizedFileUtil {
         final IlluminaFileMap fileMap = new IlluminaFileMap();
         if (baseDirectory.exists()) {
             IOUtil.assertDirectoryIsReadable(baseDirectory.toPath());
-            final File[] files = IOUtil.getFilesMatchingRegexp(baseDirectory, pattern);
+            final File[] files = IlluminaFileUtil.getFilesMatchingRegexp(baseDirectory, pattern);
             for (final File file : files) {
                 if (!skipEmptyFiles || file.length() > 0) {
                     fileMap.put(fileToTile(file.getName()), file);

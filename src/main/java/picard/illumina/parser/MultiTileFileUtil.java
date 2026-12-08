@@ -30,7 +30,7 @@ public abstract class MultiTileFileUtil<OUTPUT_RECORD extends IlluminaData> exte
         } else {
             tileIndex = null;
         }
-        final File[] filesMatchingRegexp = IOUtil.getFilesMatchingRegexp(base, matchPattern);
+        final File[] filesMatchingRegexp = IlluminaFileUtil.getFilesMatchingRegexp(base, matchPattern);
         if (filesMatchingRegexp == null || filesMatchingRegexp.length == 0) {
             dataFile = null;
         } else if (filesMatchingRegexp.length == 1) {
@@ -73,7 +73,7 @@ public abstract class MultiTileFileUtil<OUTPUT_RECORD extends IlluminaData> exte
             bciFileFaker.fakeBciFile(bci, expectedTiles);
             tileIndex = new TileIndex(bci);
             faker.fakeFile(base, expectedTiles, lane, extension);
-            final File[] filesMatchingRegexp = IOUtil.getFilesMatchingRegexp(base, matchPattern);
+            final File[] filesMatchingRegexp = IlluminaFileUtil.getFilesMatchingRegexp(base, matchPattern);
             if (filesMatchingRegexp == null || filesMatchingRegexp.length == 0) {
                 dataFile = null;
             } else if (filesMatchingRegexp.length == 1) {

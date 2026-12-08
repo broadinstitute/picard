@@ -134,7 +134,7 @@ public class CreateExtendedIlluminaManifest extends CommandLineProgram {
         return new ReferenceArgumentCollection() {
             @Argument(shortName = StandardOptionDefinitions.REFERENCE_SHORT_NAME, common=false,
                     doc = "The reference sequence (fasta) for the TARGET genome build.")
-            public final File REFERENCE_SEQUENCE = Defaults.REFERENCE_FASTA;
+            public final File REFERENCE_SEQUENCE = Defaults.REFERENCE_FASTA == null ? null : Defaults.REFERENCE_FASTA.toFile();
 
             @Override
             public File getReferenceFile() {

@@ -400,7 +400,7 @@ static final String USAGE_DETAILS = "<p>This tool is used to design custom bait 
 
         // Load up the targets and the reference
         final IntervalList targets;
-        final IntervalList originalTargets = IntervalList.fromFile(TARGETS);
+        final IntervalList originalTargets = IntervalList.fromPath(TARGETS.toPath());
 
         {
             // Apply padding

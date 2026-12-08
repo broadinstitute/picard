@@ -190,7 +190,7 @@ static final String USAGE_DETAILS = "<p>This tool examines two sources of sequen
         baitBiasSummaryOut   = new File(OUTPUT + SequencingArtifactMetrics.BAIT_BIAS_SUMMARY_EXT + outext);
         baitBiasDetailsOut   = new File(OUTPUT + SequencingArtifactMetrics.BAIT_BIAS_DETAILS_EXT + outext);
         errorSummaryFile     = new File(OUTPUT + SequencingArtifactMetrics.ERROR_SUMMARY_EXT + outext);
-        IOUtil.assertFilesAreWritable(Arrays.asList(preAdapterSummaryOut, preAdapterDetailsOut, baitBiasSummaryOut, baitBiasDetailsOut, errorSummaryFile));
+        IOUtil.assertPathsAreWritable(IOUtil.filesToPaths(Arrays.asList(preAdapterSummaryOut, preAdapterDetailsOut, baitBiasSummaryOut, baitBiasDetailsOut, errorSummaryFile)));
 
         for (final SAMReadGroupRecord rec : header.getReadGroups()) {
             samples.add(getOrElse(rec.getSample(), UNKNOWN_SAMPLE));
@@ -200,7 +200,7 @@ static final String USAGE_DETAILS = "<p>This tool examines two sources of sequen
         if (INTERVALS != null) {
             IOUtil.assertFileIsReadable(INTERVALS.toPath());
 
-            final IntervalList intervalList = IntervalList.fromFile(INTERVALS).uniqued();
+            final IntervalList intervalList = IntervalList.fromPath(INTERVALS.toPath()).uniqued();
             intervalMask = new IntervalListReferenceSequenceMask(intervalList);
 
             if (DB_SNP != null) {

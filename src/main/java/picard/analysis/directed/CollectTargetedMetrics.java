@@ -119,8 +119,8 @@ public abstract class CollectTargetedMetrics<METRIC extends MultilevelMetrics, C
         IOUtil.assertFileIsWritable(OUTPUT.toPath());
         if (PER_TARGET_COVERAGE != null) IOUtil.assertFileIsWritable(PER_TARGET_COVERAGE.toPath());
 
-        final SamReader reader = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(REFERENCE_SEQUENCE)).open(INPUT);
-        final IntervalList targetIntervals = IntervalList.fromFiles(TARGET_INTERVALS);
+        final SamReader reader = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(REFERENCE_SEQUENCE)).open(INPUT.toPath());
+        final IntervalList targetIntervals = IntervalList.fromPaths(IOUtil.filesToPaths(TARGET_INTERVALS));
 
         // Validate that the targets and baits have the same references as the reads file
         SequenceDictionaryUtils.assertSequenceDictionariesEqual(

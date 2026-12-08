@@ -76,7 +76,7 @@ public class RnaSeqMetricsCollector extends SAMRecordMultiLevelCollector<RnaSeqM
         final OverlapDetector<Interval> ribosomalSequenceOverlapDetector = new OverlapDetector<Interval>(0, 0);
         if (ribosomalIntervalsFile != null) {
 
-            final IntervalList ribosomalIntervals = IntervalList.fromFile(ribosomalIntervalsFile);
+            final IntervalList ribosomalIntervals = IntervalList.fromPath(ribosomalIntervalsFile.toPath());
             if (ribosomalIntervals.size() == 0) {
                 log.warn("The RIBOSOMAL_INTERVALS file, " + ribosomalIntervalsFile.getAbsolutePath() + " does not contain intervals");
             }

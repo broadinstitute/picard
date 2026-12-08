@@ -318,13 +318,13 @@ public class TileMetricsUtil {
     }
 
     public static Map<Integer, File> renderPhasingMetricsFilesFromBasecallingDirectory(File illuminaRunDirectory) {
-        File[] cycleDirs = IOUtil.getFilesMatchingRegexp(new File(illuminaRunDirectory, INTEROP_SUBDIRECTORY_NAME),
+        File[] cycleDirs = IlluminaFileUtil.getFilesMatchingRegexp(new File(illuminaRunDirectory, INTEROP_SUBDIRECTORY_NAME),
                 IlluminaFileUtil.CYCLE_SUBDIRECTORY_PATTERN);
 
         Map<Integer, File> phasingMetrics = new HashMap<>();
         Arrays.asList(cycleDirs)
                 .forEach(cycleDir -> {
-                    File[] filesMatchingRegexp = IOUtil.getFilesMatchingRegexp(
+                    File[] filesMatchingRegexp = IlluminaFileUtil.getFilesMatchingRegexp(
                             cycleDir, "EmpiricalPhasingMetricsOut.bin");
                     if (filesMatchingRegexp.length > 0) {
                         phasingMetrics.put(PerTilePerCycleFileUtil.getCycleFromDir(cycleDir),

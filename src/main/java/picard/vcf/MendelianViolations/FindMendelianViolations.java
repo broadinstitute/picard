@@ -287,7 +287,7 @@ public class FindMendelianViolations extends CommandLineProgram {
                 LOG.info(String.format("Writing %s violation VCF to %s", trio.getFamilyId(), outputFile.getAbsolutePath()));
 
                 final VariantContextWriter out = new VariantContextWriterBuilder()
-                        .setOutputFile(outputFile)
+                        .setOutputPath(outputFile.toPath())
                         .unsetOption(INDEX_ON_THE_FLY)
                         .build();
 

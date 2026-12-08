@@ -40,7 +40,7 @@ public class OptionalReferenceArgumentCollection implements ReferenceArgumentCol
     private final static Log log = Log.getInstance(OptionalReferenceArgumentCollection.class);
 
     @Argument(shortName = StandardOptionDefinitions.REFERENCE_SHORT_NAME, doc = "Reference sequence file.", common = true, optional = true)
-    public PicardHtsPath REFERENCE_SEQUENCE = Defaults.REFERENCE_FASTA == null ? null : new PicardHtsPath(Defaults.REFERENCE_FASTA.getAbsolutePath());
+    public PicardHtsPath REFERENCE_SEQUENCE = Defaults.REFERENCE_FASTA == null ? null : new PicardHtsPath(Defaults.REFERENCE_FASTA.toAbsolutePath().toString());
 
     @Override
     public File getReferenceFile() {

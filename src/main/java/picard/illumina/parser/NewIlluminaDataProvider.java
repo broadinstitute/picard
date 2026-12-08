@@ -50,18 +50,18 @@ class NewIlluminaDataProvider extends BaseIlluminaDataProvider {
         currentTile = tileOrder.first();
         final File laneDir = new File(basecallDirectory, IlluminaFileUtil.longLaneStr(lane));
 
-        final File[] cycleDirs = IOUtil.getFilesMatchingRegexp(laneDir, IlluminaFileUtil.CYCLE_SUBDIRECTORY_PATTERN);
+        final File[] cycleDirs = IlluminaFileUtil.getFilesMatchingRegexp(laneDir, IlluminaFileUtil.CYCLE_SUBDIRECTORY_PATTERN);
 
         //CBCLs
         final List<File> cbcls = Arrays.stream(cycleDirs)
-                .flatMap(cycleDir -> Arrays.stream(IOUtil.getFilesMatchingRegexp(cycleDir,
+                .flatMap(cycleDir -> Arrays.stream(IlluminaFileUtil.getFilesMatchingRegexp(cycleDir,
                         "^" + IlluminaFileUtil.longLaneStr(lane) + "_(\\d{1,5}).cbcl$"))).collect(Collectors.toList());
 
         if (cbcls.size() == 0) {
             throw new PicardException("No CBCL files found.");
         }
 
-        IOUtil.assertFilesAreReadable(cbcls);
+        IOUtil.assertPathsAreReadable(IOUtil.filesToPaths(cbcls));
         //locs
         final List<AbstractIlluminaPositionFileReader.PositionInfo> locs = new ArrayList<>();
         final File locsFile = new File(basecallDirectory.getParentFile(), AbstractIlluminaPositionFileReader.S_LOCS_FILE);
@@ -87,7 +87,7 @@ class NewIlluminaDataProvider extends BaseIlluminaDataProvider {
                 ParameterizedFileUtil.makeLaneTileRegex(".filter", lane)));
         final File[] filterFiles = getTiledFiles(laneDir, laneTileRegex);
 
-        IOUtil.assertFilesAreReadable(Arrays.asList(filterFiles));
+        IOUtil.assertPathsAreReadable(IOUtil.filesToPaths(Arrays.asList(filterFiles)));
 
         Map<Integer, File> filterFileMap = new HashMap<>();
         for (File filterFile : filterFiles) {

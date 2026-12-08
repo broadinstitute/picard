@@ -385,7 +385,7 @@ public class SamToBfqWriter {
     private int countWritableRecords() {
         int count = 0;
 
-        final SamReader reader = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(referenceSequence)).open(samFile);
+        final SamReader reader = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(referenceSequence)).open(samFile.toPath());
         if (!reader.getFileHeader().getSortOrder().equals(SAMFileHeader.SortOrder.queryname)) {
             //this is a fix for issue PIC-274: It looks like BamToBfqWriter requires that the input BAM is queryname sorted,
             //but it doesn't check this early, nor produce an understandable error message."

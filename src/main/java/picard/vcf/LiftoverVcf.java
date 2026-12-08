@@ -292,7 +292,7 @@ public class LiftoverVcf extends CommandLineProgram {
             @Argument(shortName = StandardOptionDefinitions.REFERENCE_SHORT_NAME, common=false,
                     doc = "The reference sequence (fasta) for the TARGET genome build (i.e., the new one.  The fasta file must have an " +
                                 "accompanying sequence dictionary (.dict file).")
-            public File REFERENCE_SEQUENCE = Defaults.REFERENCE_FASTA;
+            public File REFERENCE_SEQUENCE = Defaults.REFERENCE_FASTA == null ? null : Defaults.REFERENCE_FASTA.toFile();
 
             @Override
             public File getReferenceFile() {
@@ -365,13 +365,13 @@ public class LiftoverVcf extends CommandLineProgram {
         this.acceptedRecords = new VariantContextWriterBuilder()
             .modifyOption(Options.ALLOW_MISSING_FIELDS_IN_HEADER, ALLOW_MISSING_FIELDS_IN_HEADER)
             .modifyOption(Options.INDEX_ON_THE_FLY,!DISABLE_SORT)
-            .setOutputFile(OUTPUT)
+            .setOutputPath(OUTPUT.toPath())
             .setReferenceDictionary(walker.getSequenceDictionary())
             .build();
         
         this.acceptedRecords.writeHeader(outHeader);
 
-        rejectedRecords = new VariantContextWriterBuilder().setOutputFile(REJECT)
+        rejectedRecords = new VariantContextWriterBuilder().setOutputPath(REJECT.toPath())
                 .unsetOption(Options.INDEX_ON_THE_FLY)
                 .modifyOption(Options.ALLOW_MISSING_FIELDS_IN_HEADER, ALLOW_MISSING_FIELDS_IN_HEADER)
                 .build();
@@ -399,11 +399,11 @@ public class LiftoverVcf extends CommandLineProgram {
         else {
             log.info("Lifting variants over and sorting (not yet writing the output file.)");
     
-            sorter = SortingCollection.newInstance(VariantContext.class,
+            sorter = SortingCollection.newInstanceFromPaths(VariantContext.class,
                     new VCFRecordCodec(outHeader, ALLOW_MISSING_FIELDS_IN_HEADER || VALIDATION_STRINGENCY != ValidationStringency.STRICT),
                     outHeader.getVCFRecordComparator(),
                     MAX_RECORDS_IN_RAM,
-                    TMP_DIR);
+                    IOUtil.filesToPaths(TMP_DIR));
             }
 
         ProgressLogger progress = new ProgressLogger(log, 1000000, "read");

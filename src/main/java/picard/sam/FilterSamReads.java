@@ -240,7 +240,7 @@ public class FilterSamReads extends CommandLineProgram {
     private void filterReads(final FilteringSamIterator filteringIterator) {
 
         // get OUTPUT header from INPUT and overwrite it if necessary
-        final SAMFileHeader fileHeader = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(REFERENCE_SEQUENCE)).getFileHeader(INPUT);
+        final SAMFileHeader fileHeader = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(REFERENCE_SEQUENCE)).getFileHeader(INPUT.toPath());
         final SAMFileHeader.SortOrder inputSortOrder = fileHeader.getSortOrder();
         if (SORT_ORDER != null) {
             fileHeader.setSortOrder(SORT_ORDER);
@@ -280,8 +280,8 @@ public class FilterSamReads extends CommandLineProgram {
         final File readsFile =
                 new File(OUTPUT.getParentFile(), IOUtil.basename(samOrBamFile.toPath()) + ".reads");
         IOUtil.assertFileIsWritable(readsFile.toPath());
-        try (final SamReader reader = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(REFERENCE_SEQUENCE)).open(samOrBamFile);
-             final BufferedWriter bw = IOUtil.openFileForBufferedWriting(readsFile.toPath(), false)) {
+        try (final SamReader reader = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(REFERENCE_SEQUENCE)).open(samOrBamFile.toPath());
+             final BufferedWriter bw = IOUtil.openFileForBufferedWriting(readsFile.toPath())) {
 
             for (final SAMRecord rec : reader) {
                 bw.write(rec.toString() + "\n");
@@ -292,7 +292,7 @@ public class FilterSamReads extends CommandLineProgram {
 
     private List<Interval> getIntervalList (final File intervalFile) throws IOException {
         IOUtil.assertFileIsReadable(intervalFile.toPath());
-        return IntervalList.fromFile(intervalFile).getIntervals();
+        return IntervalList.fromPath(intervalFile.toPath()).getIntervals();
     }
 
     @Override
@@ -303,7 +303,7 @@ public class FilterSamReads extends CommandLineProgram {
             IOUtil.assertFileIsWritable(OUTPUT.toPath());
             if (WRITE_READS_FILES) writeReadsFile(INPUT);
 
-            final SamReader samReader = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(REFERENCE_SEQUENCE)).open(INPUT);
+            final SamReader samReader = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(REFERENCE_SEQUENCE)).open(INPUT.toPath());
             final FilteringSamIterator filteringIterator;
 
             // Used for exclude/include tag filter which expects a List<Object> input so casting here

@@ -98,8 +98,8 @@ public class SplitVcfs extends CommandLineProgram {
         if (CREATE_INDEX)
             builder.setOption(Options.INDEX_ON_THE_FLY);
 
-        final VariantContextWriter snpWriter = builder.setOutputFile(SNP_OUTPUT).build();
-        final VariantContextWriter indelWriter = builder.setOutputFile(INDEL_OUTPUT).build();
+        final VariantContextWriter snpWriter = builder.setOutputPath(SNP_OUTPUT.toPath()).build();
+        final VariantContextWriter indelWriter = builder.setOutputPath(INDEL_OUTPUT.toPath()).build();
         snpWriter.writeHeader(fileHeader);
         indelWriter.writeHeader(fileHeader);
 

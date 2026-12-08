@@ -26,7 +26,7 @@ public class MultiTileBclFileUtil extends ParameterizedFileUtil {
         this.basecallLaneDir = basecallLaneDir;
         bci = new File(basecallLaneDir, "s_" + lane + ".bci");
         // Do this once rather than when deciding if these files exist and again later.
-        final File[] cycleFiles = IOUtil.getFilesMatchingRegexp(base, matchPattern);
+        final File[] cycleFiles = IlluminaFileUtil.getFilesMatchingRegexp(base, matchPattern);
         if (bci.exists()) {
             tileIndex = new TileIndex(bci);
             if (cycleFiles != null) {

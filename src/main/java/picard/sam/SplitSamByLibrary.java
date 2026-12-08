@@ -120,7 +120,7 @@ public class SplitSamByLibrary extends CommandLineProgram {
 
         SAMFileWriter unknown = null;
         final Map<String, SAMFileWriter> libraryToWriter = new HashMap<>();
-        try(SamReader reader = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(REFERENCE_SEQUENCE)).open(INPUT)) {
+        try(SamReader reader = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(REFERENCE_SEQUENCE)).open(INPUT.toPath())) {
             final Map<String, List<SAMReadGroupRecord>> libraryToRg = new HashMap<>();
             final SAMFileWriterFactory factory = new SAMFileWriterFactory();
             final String extension = "." + reader.type().fileExtension();
