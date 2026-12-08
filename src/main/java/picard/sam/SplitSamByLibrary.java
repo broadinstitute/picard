@@ -115,12 +115,12 @@ public class SplitSamByLibrary extends CommandLineProgram {
 
     @Override
     protected int doWork()  {
-        IOUtil.assertFileIsReadable(INPUT);
-        IOUtil.assertDirectoryIsWritable(OUTPUT);
+        IOUtil.assertFileIsReadable(INPUT.toPath());
+        IOUtil.assertDirectoryIsWritable(OUTPUT.toPath());
 
         SAMFileWriter unknown = null;
         final Map<String, SAMFileWriter> libraryToWriter = new HashMap<>();
-        try(SamReader reader = SamReaderFactory.makeDefault().referenceSequence(REFERENCE_SEQUENCE).open(INPUT)) {
+        try(SamReader reader = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(REFERENCE_SEQUENCE)).open(INPUT.toPath())) {
             final Map<String, List<SAMReadGroupRecord>> libraryToRg = new HashMap<>();
             final SAMFileWriterFactory factory = new SAMFileWriterFactory();
             final String extension = "." + reader.type().fileExtension();
@@ -151,8 +151,8 @@ public class SplitSamByLibrary extends CommandLineProgram {
                 final SAMFileHeader header = reader.getFileHeader().clone();
                 header.setReadGroups(entry.getValue());
                 libraryToWriter.put(lib, factory.makeWriter(header, true,
-                        new File(OUTPUT, IOUtil.makeFileNameSafe(lib) + extension),
-                        REFERENCE_SEQUENCE));
+                        new File(OUTPUT, IOUtil.makeFileNameSafe(lib) + extension).toPath(),
+                        IOUtil.toPath(REFERENCE_SEQUENCE)));
             }
 
             for (final SAMRecord sam : reader) {
@@ -162,8 +162,8 @@ public class SplitSamByLibrary extends CommandLineProgram {
                 } else {
                     if (unknown == null) {
                         unknown = factory.makeWriter(unknownHeader, true,
-                                new File(OUTPUT, "unknown" + extension),
-                                REFERENCE_SEQUENCE);
+                                new File(OUTPUT, "unknown" + extension).toPath(),
+                                IOUtil.toPath(REFERENCE_SEQUENCE));
                     }
                     unknown.addAlignment(sam);
                 }

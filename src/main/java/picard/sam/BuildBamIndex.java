@@ -101,11 +101,11 @@ public class BuildBamIndex extends CommandLineProgram {
             }
         }
 
-        IOUtil.assertFileIsWritable(OUTPUT);
+        IOUtil.assertFileIsWritable(OUTPUT.toPath());
         final SamReader bam;
 
 
-        bam = SamReaderFactory.makeDefault().referenceSequence(REFERENCE_SEQUENCE)
+        bam = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(REFERENCE_SEQUENCE))
                 .disable(SamReaderFactory.Option.EAGERLY_DECODE)
                 .enable(SamReaderFactory.Option.INCLUDE_SOURCE_IN_RECORDS)
                 .open(SamInputResource.of(inputPath));
@@ -118,7 +118,7 @@ public class BuildBamIndex extends CommandLineProgram {
             throw new SAMException("Input bam file must be sorted by coordinate");
         }
 
-        BAMIndexer.createIndex(bam, OUTPUT);
+        BAMIndexer.createIndex(bam, OUTPUT.toPath());
 
         log.info("Successfully wrote bam index file " + OUTPUT);
         CloserUtil.close(bam);

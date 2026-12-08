@@ -134,9 +134,9 @@ public class CollectIlluminaBasecallingMetrics extends CommandLineProgram {
     @Override
     protected int doWork() {
         // File and Directory Validation
-        IOUtil.assertDirectoryIsReadable(BASECALLS_DIR);
+        IOUtil.assertDirectoryIsReadable(BASECALLS_DIR.toPath());
         if (OUTPUT == null) OUTPUT = new File(BASECALLS_DIR, String.format("LANE%s_basecalling_metrics", LANE));
-        IOUtil.assertFileIsWritable(OUTPUT);
+        IOUtil.assertFileIsWritable(OUTPUT.toPath());
 
         final IlluminaDataProviderFactory factory;
         final ReadStructure readStructure = new ReadStructure(READ_STRUCTURE);
@@ -148,7 +148,7 @@ public class CollectIlluminaBasecallingMetrics extends CommandLineProgram {
                     new HashSet<>(Arrays.asList(IlluminaDataType.PF, IlluminaDataType.Position)));
         } else {
             // Grab expected barcode data from barcodeData.<LANE>
-            IOUtil.assertFileIsReadable(INPUT);
+            IOUtil.assertFileIsReadable(INPUT.toPath());
             final TabbedTextFileWithHeaderParser barcodesParser = new TabbedTextFileWithHeaderParser(INPUT);
             for (final TabbedTextFileWithHeaderParser.Row row : barcodesParser) {
                 final String barcodeName = row.getField(BARCODE_NAME_COLUMN);

@@ -149,12 +149,12 @@ public class SortSam extends CommandLineProgram {
 
 
     protected int doWork() {
-        IOUtil.assertFileIsReadable(INPUT);
-        IOUtil.assertFileIsWritable(OUTPUT);
-        final SamReader reader = SamReaderFactory.makeDefault().referenceSequence(REFERENCE_SEQUENCE).open(INPUT);
+        IOUtil.assertFileIsReadable(INPUT.toPath());
+        IOUtil.assertFileIsWritable(OUTPUT.toPath());
+        final SamReader reader = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(REFERENCE_SEQUENCE)).open(INPUT.toPath());
         ;
         reader.getFileHeader().setSortOrder(SORT_ORDER.getSortOrder());
-        final SAMFileWriter writer = new SAMFileWriterFactory().makeWriter(reader.getFileHeader(), false, OUTPUT, REFERENCE_SEQUENCE);
+        final SAMFileWriter writer = new SAMFileWriterFactory().makeWriter(reader.getFileHeader(), false, OUTPUT.toPath(), IOUtil.toPath(REFERENCE_SEQUENCE));
         writer.setProgressLogger(
                 new ProgressLogger(log, (int) 1e7, "Wrote", "records from a sorting collection"));
 

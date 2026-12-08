@@ -60,7 +60,7 @@ def ensureBuildPrerequisites(buildPrerequisitesMessage) {
 
 ensureBuildPrerequisites(buildPrerequisitesMessage)
 
-final htsjdkVersion = System.getProperty('htsjdk.version', '5.0.0')
+final htsjdkVersion = System.getProperty('htsjdk.version', '6.0.0')
 final log4jVersion = System.getProperty('log4j.version', '2.20.0')
 
 dependencies {

@@ -77,8 +77,8 @@ public class BamIndexStats extends CommandLineProgram {
 
         if (INPUT.getName().endsWith(BAMIndex.BAMIndexSuffix))
                log.warn("INPUT should be the BAM file name, not its index file");
-        IOUtil.assertFileIsReadable(INPUT);
-        BAMIndexMetaData.printIndexStats(INPUT);
+        IOUtil.assertFileIsReadable(INPUT.toPath());
+        BAMIndexMetaData.printIndexStats(INPUT.toPath());
 
         return 0;
     }

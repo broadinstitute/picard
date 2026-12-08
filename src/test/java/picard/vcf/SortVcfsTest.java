@@ -102,7 +102,7 @@ public class SortVcfsTest extends AbstractVcfMergingClpTester {
      * @param expectedVariantContextCount the total number of variant context entries from all input files that were merged/sorted
      */
     private void validateSortingResults(final File output, final int expectedVariantContextCount) {
-        final VCFFileReader outputReader = new VCFFileReader(output, false);
+        final VCFFileReader outputReader = new VCFFileReader(output.toPath(), false);
         final VariantContextComparator outputComparator = outputReader.getFileHeader().getVCFRecordComparator();
         VariantContext last = null;
         int variantContextCount = 0;

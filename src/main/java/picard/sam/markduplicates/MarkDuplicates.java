@@ -43,6 +43,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.nio.file.Path;
 
 /**
  * A better duplication marking algorithm that handles all cases including clipped
@@ -255,8 +256,8 @@ public class MarkDuplicates extends AbstractMarkDuplicatesCommandLineProgram imp
      */
     protected int doWork() {
         IOUtil.assertInputsAreValid(INPUT);
-        IOUtil.assertFileIsWritable(OUTPUT);
-        IOUtil.assertFileIsWritable(METRICS_FILE);
+        IOUtil.assertFileIsWritable(OUTPUT.toPath());
+        IOUtil.assertFileIsWritable(METRICS_FILE.toPath());
 
         final boolean useBarcodes = (null != BARCODE_TAG || null != READ_ONE_BARCODE_TAG || null != READ_TWO_BARCODE_TAG);
 
@@ -307,7 +308,7 @@ public class MarkDuplicates extends AbstractMarkDuplicatesCommandLineProgram imp
         // Key: previous PG ID on a SAM Record (or null).  Value: New PG ID to replace it.
         final Map<String, String> chainedPgIds = getChainedPgIds(outputHeader);
 
-        try (SAMFileWriter out = new SAMFileWriterFactory().makeWriter(outputHeader, true, OUTPUT,REFERENCE_SEQUENCE)){
+        try (SAMFileWriter out = new SAMFileWriterFactory().makeWriter(outputHeader, true, OUTPUT.toPath(),IOUtil.toPath(REFERENCE_SEQUENCE))){
 
             // Now copy over the file while marking all the necessary indexes as duplicates
             long recordInFileIndex = 0;
@@ -502,16 +503,16 @@ public class MarkDuplicates extends AbstractMarkDuplicatesCommandLineProgram imp
             diskCodec.setForceSerialization();
         }
 
-        this.pairSort = SortingCollection.newInstance(ReadEndsForMarkDuplicates.class,
+        this.pairSort = SortingCollection.newInstanceFromPaths(ReadEndsForMarkDuplicates.class,
                 pairCodec,
                 new ReadEndsMDComparator(useBarcodes),
                 maxInMemory,
-                TMP_DIR);
-        this.fragSort = SortingCollection.newInstance(ReadEndsForMarkDuplicates.class,
+                IOUtil.filesToPaths(TMP_DIR));
+        this.fragSort = SortingCollection.newInstanceFromPaths(ReadEndsForMarkDuplicates.class,
                 fragCodec,
                 new ReadEndsMDComparator(useBarcodes),
                 maxInMemory,
-                TMP_DIR);
+                IOUtil.filesToPaths(TMP_DIR));
 
         final SamHeaderAndIterator headerAndIterator = openInputs(true);
         final SAMFileHeader.SortOrder assumedSortOrder = headerAndIterator.header.getSortOrder();
@@ -730,17 +731,17 @@ public class MarkDuplicates extends AbstractMarkDuplicatesCommandLineProgram imp
         // If we're also tracking optical duplicates, reduce maxInMemory, since we'll need two sorting collections
         if (indexOpticalDuplicates) {
             maxInMemory /= ((entryOverhead + SortingLongCollection.SIZEOF) / entryOverhead);
-            this.opticalDuplicateIndexes = new SortingLongCollection(maxInMemory, TMP_DIR.toArray(new File[TMP_DIR.size()]));
+            this.opticalDuplicateIndexes = new SortingLongCollection(maxInMemory, IOUtil.filesToPaths(TMP_DIR).toArray(new Path[0]));
         }
         log.info("Will retain up to " + maxInMemory + " duplicate indices before spilling to disk.");
-        this.duplicateIndexes = new SortingLongCollection(maxInMemory, TMP_DIR.toArray(new File[TMP_DIR.size()]));
+        this.duplicateIndexes = new SortingLongCollection(maxInMemory, IOUtil.filesToPaths(TMP_DIR).toArray(new Path[0]));
         if (TAG_DUPLICATE_SET_MEMBERS) {
             final RepresentativeReadIndexerCodec representativeIndexCodec = new RepresentativeReadIndexerCodec();
-            this.representativeReadIndicesForDuplicates = SortingCollection.newInstance(RepresentativeReadIndexer.class,
+            this.representativeReadIndicesForDuplicates = SortingCollection.newInstanceFromPaths(RepresentativeReadIndexer.class,
                     representativeIndexCodec,
                     Comparator.comparing(read -> read.readIndexInFile),
                     maxInMemory,
-                    TMP_DIR);
+                    IOUtil.filesToPaths(TMP_DIR));
         }
     }
     public void generateDuplicateIndexes(final boolean useBarcodes, final boolean indexOpticalDuplicates) {

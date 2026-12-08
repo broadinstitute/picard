@@ -133,8 +133,8 @@ public class FixMateInformation extends CommandLineProgram {
         boolean allQueryNameSorted = true;
         final List<SamReader> readers = new ArrayList<>();
         for (final File f : INPUT) {
-            IOUtil.assertFileIsReadable(f);
-            final SamReader reader = SamReaderFactory.makeDefault().referenceSequence(REFERENCE_SEQUENCE).open(f);
+            IOUtil.assertFileIsReadable(f.toPath());
+            final SamReader reader = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(REFERENCE_SEQUENCE)).open(f.toPath());
             readers.add(reader);
             if (reader.getFileHeader().getSortOrder() != SortOrder.queryname) allQueryNameSorted = false;
         }
@@ -145,7 +145,7 @@ public class FixMateInformation extends CommandLineProgram {
         final boolean differentOutputSpecified = OUTPUT != null;
 
         if (differentOutputSpecified) {
-            IOUtil.assertFileIsWritable(OUTPUT);
+            IOUtil.assertFileIsWritable(OUTPUT.toPath());
         } else if (INPUT.size() != 1) {
             throw new PicardException("Must specify either an explicit OUTPUT file or a single INPUT file to be overridden.");
         } else {
@@ -153,8 +153,8 @@ public class FixMateInformation extends CommandLineProgram {
             final File dir = soleInput.getParentFile().getAbsoluteFile();
             final String extension = parseExtension(soleInput);
             try {
-                IOUtil.assertFileIsWritable(soleInput);
-                IOUtil.assertDirectoryIsWritable(dir);
+                IOUtil.assertFileIsWritable(soleInput.toPath());
+                IOUtil.assertDirectoryIsWritable(dir.toPath());
                 OUTPUT = File.createTempFile(soleInput.getName() + ".being_fixed.", extension, dir);
             } catch (final IOException ioe) {
                 throw new RuntimeIOException("Could not create tmp file in " + dir.getAbsolutePath());
@@ -187,11 +187,11 @@ public class FixMateInformation extends CommandLineProgram {
                 iterator = new SamPairUtil.SetMateInfoIterator(new PeekableIterator<>(tmp), ADD_MATE_CIGAR, IGNORE_MISSING_MATES);
             } else {
                 log.info("Sorting input into queryname order.");
-                final SortingCollection<SAMRecord> sorter = SortingCollection.newInstance(SAMRecord.class,
+                final SortingCollection<SAMRecord> sorter = SortingCollection.newInstanceFromPaths(SAMRecord.class,
                         new BAMRecordCodec(header),
                         new SAMRecordQueryNameComparator(),
                         MAX_RECORDS_IN_RAM,
-                        TMP_DIR);
+                        IOUtil.filesToPaths(TMP_DIR));
                 while (tmp.hasNext()) {
                     sorter.add(tmp.next());
 
@@ -288,7 +288,7 @@ public class FixMateInformation extends CommandLineProgram {
 
     protected void createSamFileWriter(final SAMFileHeader header) {
         out = new SAMFileWriterFactory().makeWriter(header,
-                header.getSortOrder() == SortOrder.queryname, OUTPUT, REFERENCE_SEQUENCE);
+                header.getSortOrder() == SortOrder.queryname, OUTPUT.toPath(), IOUtil.toPath(REFERENCE_SEQUENCE));
 
     }
 

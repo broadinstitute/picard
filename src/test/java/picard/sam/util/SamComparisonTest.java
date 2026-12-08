@@ -124,8 +124,8 @@ public class SamComparisonTest {
             final long expectedDupDiffer,
             final boolean areEqual) throws IOException
     {
-        try (final SamReader samReader1 = SamReaderFactory.makeDefault().open(new File(TEST_FILES_DIR, f1));
-             final SamReader samReader2 = SamReaderFactory.makeDefault().open(new File(TEST_FILES_DIR, f2)))
+        try (final SamReader samReader1 = SamReaderFactory.makeDefault().open(new File(TEST_FILES_DIR, f1).toPath());
+             final SamReader samReader2 = SamReaderFactory.makeDefault().open(new File(TEST_FILES_DIR, f2).toPath()))
         {
             final SAMComparisonArgumentCollection argumentCollection = new SAMComparisonArgumentCollection();
             argumentCollection.LENIENT_DUP = lenientDup;

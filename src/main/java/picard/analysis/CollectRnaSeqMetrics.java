@@ -163,7 +163,7 @@ static final String USAGE_DETAILS = "<p>This tool takes a SAM/BAM file containin
     @Override
     protected void setup(final SAMFileHeader header, final File samFile) {
 
-        if (CHART_OUTPUT != null) IOUtil.assertFileIsWritable(CHART_OUTPUT);
+        if (CHART_OUTPUT != null) IOUtil.assertFileIsWritable(CHART_OUTPUT.toPath());
 
         final OverlapDetector<Gene> geneOverlapDetector = GeneAnnotationReader.loadRefFlat(REF_FLAT, header.getSequenceDictionary());
         LOG.info("Loaded " + geneOverlapDetector.getAll().size() + " genes.");

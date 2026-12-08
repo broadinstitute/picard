@@ -153,15 +153,15 @@ public class MarkIlluminaAdapters extends CommandLineProgram {
 
     @Override
     protected int doWork() {
-        IOUtil.assertFileIsReadable(INPUT);
-        IOUtil.assertFileIsWritable(METRICS);
+        IOUtil.assertFileIsReadable(INPUT.toPath());
+        IOUtil.assertFileIsWritable(METRICS.toPath());
 
-        final SamReader in = SamReaderFactory.makeDefault().referenceSequence(REFERENCE_SEQUENCE).open(INPUT);
+        final SamReader in = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(REFERENCE_SEQUENCE)).open(INPUT.toPath());
         final SAMFileHeader.SortOrder order = in.getFileHeader().getSortOrder();
         SAMFileWriter out = null;
         if (OUTPUT != null) {
-            IOUtil.assertFileIsWritable(OUTPUT);
-            out = new SAMFileWriterFactory().makeWriter(in.getFileHeader(), true, OUTPUT, REFERENCE_SEQUENCE);
+            IOUtil.assertFileIsWritable(OUTPUT.toPath());
+            out = new SAMFileWriterFactory().makeWriter(in.getFileHeader(), true, OUTPUT.toPath(), IOUtil.toPath(REFERENCE_SEQUENCE));
         }
 
         final Histogram<Integer> histo = new Histogram<Integer>("clipped_bases", "read_count");

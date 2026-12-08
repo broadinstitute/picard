@@ -76,12 +76,12 @@ public class CheckDuplicateMarking extends CommandLineProgram {
 
     @Override
     protected int doWork() {
-        IOUtil.assertFileIsReadable(INPUT);
+        IOUtil.assertFileIsReadable(INPUT.toPath());
         if (OUTPUT != null) {
-            IOUtil.assertFileIsWritable(OUTPUT);
+            IOUtil.assertFileIsWritable(OUTPUT.toPath());
         }
 
-        try (SamReader reader = SamReaderFactory.makeDefault().referenceSequence(REFERENCE_SEQUENCE).open(INPUT)) {
+        try (SamReader reader = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(REFERENCE_SEQUENCE)).open(INPUT.toPath())) {
 
             checkDuplicateMarkingsInIterator(getSortedRecordsFromReader(reader));
             if (numBadRecords > 0) {

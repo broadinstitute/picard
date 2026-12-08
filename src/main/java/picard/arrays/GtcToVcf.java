@@ -226,11 +226,11 @@ public class GtcToVcf extends CommandLineProgram {
     @Override
     protected String[] customCommandLineValidation() {
 
-        IOUtil.assertFileIsReadable(INPUT);
-        IOUtil.assertFileIsReadable(EXTENDED_ILLUMINA_MANIFEST);
-        IOUtil.assertFileIsReadable(ILLUMINA_BEAD_POOL_MANIFEST_FILE);
-        IOUtil.assertFileIsWritable(OUTPUT);
-        refSeq = ReferenceSequenceFileFactory.getReferenceSequenceFile(REFERENCE_SEQUENCE);
+        IOUtil.assertFileIsReadable(INPUT.toPath());
+        IOUtil.assertFileIsReadable(EXTENDED_ILLUMINA_MANIFEST.toPath());
+        IOUtil.assertFileIsReadable(ILLUMINA_BEAD_POOL_MANIFEST_FILE.toPath());
+        IOUtil.assertFileIsWritable(OUTPUT.toPath());
+        refSeq = ReferenceSequenceFileFactory.getReferenceSequenceFile(REFERENCE_SEQUENCE.toPath());
         final SAMSequenceDictionary sequenceDictionary = refSeq.getSequenceDictionary();
         final String assembly = sequenceDictionary.getSequence(0).getAssembly();
         if (assembly == null) {
@@ -241,10 +241,10 @@ public class GtcToVcf extends CommandLineProgram {
         }
 
         if (FINGERPRINT_GENOTYPES_VCF_FILE != null) {
-            IOUtil.assertFileIsReadable(FINGERPRINT_GENOTYPES_VCF_FILE);
+            IOUtil.assertFileIsReadable(FINGERPRINT_GENOTYPES_VCF_FILE.toPath());
         }
         if (GENDER_GTC != null) {
-            IOUtil.assertFileIsReadable(GENDER_GTC);
+            IOUtil.assertFileIsReadable(GENDER_GTC.toPath());
         }
 
         return super.customCommandLineValidation();
@@ -275,7 +275,7 @@ public class GtcToVcf extends CommandLineProgram {
 
     static Sex getFingerprintSex(final File file) {
         if (file != null) {
-            try (VCFFileReader reader = new VCFFileReader(file, false)) {
+            try (VCFFileReader reader = new VCFFileReader(file.toPath(), false)) {
                 final VCFHeader header = reader.getFileHeader();
                 final VCFHeaderLine gender = header.getMetaDataLine("gender");
                 if (gender != null) {
@@ -524,7 +524,7 @@ public class GtcToVcf extends CommandLineProgram {
                           final VCFHeader vcfHeader) {
 
         try (final VariantContextWriter writer = new VariantContextWriterBuilder()
-                .setOutputFile(output)
+                .setOutputPath(output.toPath())
                 .setReferenceDictionary(dict)
                 .setOptions(VariantContextWriterBuilder.DEFAULT_OPTIONS)
                 .build()) {

@@ -76,11 +76,11 @@ public class CollectArraysVariantCallingMetrics extends CommandLineProgram {
     @Override
     protected int doWork() {
 
-        IOUtil.assertFileIsReadable(INPUT);
-        IOUtil.assertFileIsReadable(DBSNP);
-        if (SEQUENCE_DICTIONARY != null) IOUtil.assertFileIsReadable(SEQUENCE_DICTIONARY);
+        IOUtil.assertFileIsReadable(INPUT.toPath());
+        IOUtil.assertFileIsReadable(DBSNP.toPath());
+        if (SEQUENCE_DICTIONARY != null) IOUtil.assertFileIsReadable(SEQUENCE_DICTIONARY.toPath());
 
-        final VCFFileReader variantReader = new VCFFileReader(INPUT, true);
+        final VCFFileReader variantReader = new VCFFileReader(INPUT.toPath(), true);
         final VCFHeader vcfHeader = variantReader.getFileHeader();
         CloserUtil.close(variantReader);
 

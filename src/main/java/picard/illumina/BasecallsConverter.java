@@ -1,6 +1,7 @@
 package picard.illumina;
 
 import htsjdk.io.AsyncWriterPool;
+import picard.illumina.parser.IlluminaFileUtil;
 import htsjdk.io.Writer;
 import htsjdk.samtools.util.IOUtil;
 import picard.PicardException;
@@ -200,7 +201,7 @@ public abstract class BasecallsConverter<CLUSTER_OUTPUT_RECORD> {
      * @return A file array of all of the tile based files that match the regex pattern.
      */
     public static File[] getTiledFiles(final File baseDirectory, final Pattern pattern) {
-        return IOUtil.getFilesMatchingRegexp(baseDirectory, pattern);
+        return IlluminaFileUtil.getFilesMatchingRegexp(baseDirectory, pattern);
     }
 
     /**

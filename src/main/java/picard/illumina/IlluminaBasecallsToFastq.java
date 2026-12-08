@@ -256,9 +256,9 @@ public class IlluminaBasecallsToFastq extends ExtractBarcodesProgram {
 
         final LinkedList<String> errors = new LinkedList<>();
 
-        IOUtil.assertDirectoryIsReadable(BASECALLS_DIR);
+        IOUtil.assertDirectoryIsReadable(BASECALLS_DIR.toPath());
         if (BARCODES_DIR != null) {
-            IOUtil.assertDirectoryIsReadable(BARCODES_DIR);
+            IOUtil.assertDirectoryIsReadable(BARCODES_DIR.toPath());
         }
 
         if (NUM_PROCESSORS == 0) {
@@ -314,7 +314,7 @@ public class IlluminaBasecallsToFastq extends ExtractBarcodesProgram {
 
         inputReadStructure = new ReadStructure(READ_STRUCTURE);
         if (MULTIPLEX_PARAMS != null) {
-            IOUtil.assertFileIsReadable(MULTIPLEX_PARAMS);
+            IOUtil.assertFileIsReadable(MULTIPLEX_PARAMS.toPath());
         }
 
         if (OUTPUT_PREFIX != null) {
@@ -434,7 +434,7 @@ public class IlluminaBasecallsToFastq extends ExtractBarcodesProgram {
      */
     private Writer<ClusterData> buildWriter(final File outputPrefix, final int numSamples) {
         final File outputDir = outputPrefix.getAbsoluteFile().getParentFile();
-        IOUtil.assertDirectoryIsWritable(outputDir);
+        IOUtil.assertDirectoryIsWritable(outputDir.toPath());
         final String prefixString = outputPrefix.getName();
         final String suffixString = COMPRESS_OUTPUTS ? "fastq.gz" : "fastq";
 
@@ -517,7 +517,7 @@ public class IlluminaBasecallsToFastq extends ExtractBarcodesProgram {
             try {
                 OutputStream os = Files.newOutputStream(outputPath);
                 if (IOUtil.hasGzipFileExtension(outputPath)) {
-                    os = new BlockCompressedOutputStream(os, (File) null, COMPRESSION_LEVEL);
+                    os = new BlockCompressedOutputStream(os, IOUtil.toPath((File) null), COMPRESSION_LEVEL);
                 } else {
                     os = IOUtil.maybeBufferOutputStream(os);
                 }

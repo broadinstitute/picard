@@ -181,22 +181,22 @@ static final String USAGE_DETAILS = "<p>This tool collects metrics about the fra
     /** Gets the SamReader from which records will be examined.  This will also set the header so that it is available in
      *  */
     protected SamReader getSamReader() {
-        final SamReader in = SamReaderFactory.makeDefault().referenceSequence(REFERENCE_SEQUENCE).open(INPUT);
+        final SamReader in = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(REFERENCE_SEQUENCE)).open(INPUT.toPath());
         this.header        = in.getFileHeader();
         return in;
     }
 
     @Override
     protected int doWork() {
-        IOUtil.assertFileIsReadable(INPUT);
-        IOUtil.assertFileIsWritable(OUTPUT);
-        IOUtil.assertFileIsReadable(REFERENCE_SEQUENCE);
+        IOUtil.assertFileIsReadable(INPUT.toPath());
+        IOUtil.assertFileIsWritable(OUTPUT.toPath());
+        IOUtil.assertFileIsReadable(REFERENCE_SEQUENCE.toPath());
         INTERVALS = intervalArgumentCollection.getIntervalFile();
         if (INTERVALS != null) {
-            IOUtil.assertFileIsReadable(INTERVALS);
+            IOUtil.assertFileIsReadable(INTERVALS.toPath());
         }
         if (THEORETICAL_SENSITIVITY_OUTPUT != null) {
-            IOUtil.assertFileIsWritable(THEORETICAL_SENSITIVITY_OUTPUT);
+            IOUtil.assertFileIsWritable(THEORETICAL_SENSITIVITY_OUTPUT.toPath());
         }
 
         // it doesn't make sense for the locus accumulation cap to be lower than the coverage cap
@@ -207,7 +207,7 @@ static final String USAGE_DETAILS = "<p>This tool collects metrics about the fra
 
         // Setup all the inputs
         final ProgressLogger progress = new ProgressLogger(log, 10000000, "Processed", "loci");
-        final ReferenceSequenceFileWalker refWalker = new ReferenceSequenceFileWalker(REFERENCE_SEQUENCE);
+        final ReferenceSequenceFileWalker refWalker = new ReferenceSequenceFileWalker(REFERENCE_SEQUENCE.toPath());
         final SamReader in = getSamReader();
         final AbstractLocusIterator iterator = getLocusIterator(in);
 
@@ -267,8 +267,8 @@ static final String USAGE_DETAILS = "<p>This tool collects metrics about the fra
     protected IntervalList getIntervalsToExamine() {
         final IntervalList intervals;
         if (INTERVALS != null) {
-            IOUtil.assertFileIsReadable(INTERVALS);
-            intervals = IntervalList.fromFile(INTERVALS);
+            IOUtil.assertFileIsReadable(INTERVALS.toPath());
+            intervals = IntervalList.fromPath(INTERVALS.toPath());
         } else {
             intervals = new IntervalList(this.header);
             for (final SAMSequenceRecord rec : this.header.getSequenceDictionary().getSequences()) {
@@ -379,9 +379,9 @@ static final String USAGE_DETAILS = "<p>This tool collects metrics about the fra
      */
     protected AbstractLocusIterator getLocusIterator(final SamReader in) {
         if (USE_FAST_ALGORITHM) {
-            return (INTERVALS != null) ? new EdgeReadIterator(in, IntervalList.fromFile(INTERVALS)) : new EdgeReadIterator(in);
+            return (INTERVALS != null) ? new EdgeReadIterator(in, IntervalList.fromPath(INTERVALS.toPath())) : new EdgeReadIterator(in);
         }
-        SamLocusIterator iterator = (INTERVALS != null) ? new SamLocusIterator(in, IntervalList.fromFile(INTERVALS)) : new SamLocusIterator(in);
+        SamLocusIterator iterator = (INTERVALS != null) ? new SamLocusIterator(in, IntervalList.fromPath(INTERVALS.toPath())) : new SamLocusIterator(in);
         iterator.setMaxReadsToAccumulatePerLocus(LOCUS_ACCUMULATION_CAP);
         iterator.setEmitUncoveredLoci(true);
         iterator.setQualityScoreCutoff(0);

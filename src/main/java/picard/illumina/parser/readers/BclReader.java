@@ -125,7 +125,7 @@ public class BclReader extends BaseBclReader implements CloseableIterator<BclDat
     public static long getNumberOfClusters(final File file) {
         InputStream stream = null;
         try {
-            if (isBlockGzipped(file)) stream = new BlockCompressedInputStream(IOUtil.maybeBufferedSeekableStream(file));
+            if (isBlockGzipped(file)) stream = new BlockCompressedInputStream(IOUtil.maybeBufferedSeekableStream(file.toPath()));
             else if (isGzipped(file)) stream = new GZIPInputStream(IOUtil.maybeBufferInputStream(new FileInputStream(file)));
             else stream = IOUtil.maybeBufferInputStream(new FileInputStream(file));
 

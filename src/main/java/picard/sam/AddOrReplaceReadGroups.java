@@ -145,10 +145,10 @@ public class AddOrReplaceReadGroups extends CommandLineProgram {
 
     protected int doWork() {
         IOUtil.assertInputIsValid(INPUT);
-        IOUtil.assertFileIsWritable(OUTPUT);
+        IOUtil.assertFileIsWritable(OUTPUT.toPath());
 
         final SamReader in = SamReaderFactory.makeDefault()
-            .referenceSequence(REFERENCE_SEQUENCE)
+            .referenceSequence(IOUtil.toPath(REFERENCE_SEQUENCE))
             .open(SamInputResource.of(INPUT));
 
         // create the read-group we'll be using
@@ -176,8 +176,8 @@ public class AddOrReplaceReadGroups extends CommandLineProgram {
 
         final SAMFileWriter outWriter = new SAMFileWriterFactory().makeWriter(outHeader,
                 outHeader.getSortOrder() == inHeader.getSortOrder(),
-                OUTPUT,
-                REFERENCE_SEQUENCE);
+                OUTPUT.toPath(),
+                IOUtil.toPath(REFERENCE_SEQUENCE));
 
         final ProgressLogger progress = new ProgressLogger(log);
         for (final SAMRecord read : in) {

@@ -175,7 +175,7 @@ public class MergeVcfs extends CommandLineProgram {
         SAMSequenceDictionary sequenceDictionary = null;
 
         if (SEQUENCE_DICTIONARY != null)
-            sequenceDictionary = SamReaderFactory.makeDefault().referenceSequence(REFERENCE_SEQUENCE).open(SEQUENCE_DICTIONARY.toPath()).getFileHeader().getSequenceDictionary();
+            sequenceDictionary = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(REFERENCE_SEQUENCE)).open(SEQUENCE_DICTIONARY.toPath()).getFileHeader().getSequenceDictionary();
 
         for (final Path path : unrolledPaths) {
             IOUtil.assertFileIsReadable(path);
@@ -222,7 +222,7 @@ public class MergeVcfs extends CommandLineProgram {
         }
 
         final VariantContextWriterBuilder builder = new VariantContextWriterBuilder()
-                .setOutputFile(OUTPUT)
+                .setOutputPath(OUTPUT.toPath())
                 .setReferenceDictionary(sequenceDictionary);
 
         if (CREATE_INDEX) {

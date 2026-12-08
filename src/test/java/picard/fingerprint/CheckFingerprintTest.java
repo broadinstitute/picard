@@ -71,7 +71,7 @@ public class CheckFingerprintTest extends CommandLineProgramTest {
 
     @AfterClass
     private void rmTemp() {
-        IOUtil.deleteDirectoryTree(tempFolder);
+        IOUtil.deleteDirectoryTree(tempFolder.toPath());
     }
 
     @DataProvider(name = "badData")

@@ -130,7 +130,7 @@ public abstract class CommandLineProgram {
 
     // This is retained for compatibility with existing code that depends on accessing it, and is populated
     // after argument parsing using the value established by the user in the referenceSequence argument collection.
-    protected File REFERENCE_SEQUENCE = Defaults.REFERENCE_FASTA;
+    protected File REFERENCE_SEQUENCE = Defaults.REFERENCE_FASTA == null ? null : Defaults.REFERENCE_FASTA.toFile();
 
     @ArgumentCollection(doc="Special Arguments that have meaning to the argument parsing system.  " +
                 "It is unlikely these will ever need to be accessed by the command line program")

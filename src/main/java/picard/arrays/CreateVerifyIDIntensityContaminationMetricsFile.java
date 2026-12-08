@@ -74,9 +74,9 @@ public class CreateVerifyIDIntensityContaminationMetricsFile extends CommandLine
 
     @Override
     protected int doWork() {
-        IOUtil.assertFileIsReadable(INPUT);
+        IOUtil.assertFileIsReadable(INPUT.toPath());
         final File metricsFile = new File(OUTPUT + "." + FILE_EXTENSION);
-        IOUtil.assertFileIsWritable(metricsFile);
+        IOUtil.assertFileIsWritable(metricsFile.toPath());
 
         final MetricsFile<VerifyIDIntensityContaminationMetrics, ?> verifyIDIntensityContaminationMetricsFile = getMetricsFile();
 

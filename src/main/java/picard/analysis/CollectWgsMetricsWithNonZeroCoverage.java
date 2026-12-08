@@ -143,9 +143,9 @@ public class CollectWgsMetricsWithNonZeroCoverage extends CollectWgsMetrics {
     @Override
     protected int doWork() {
         if(CHART_OUTPUT != null) {
-            IOUtil.assertFileIsWritable(CHART_OUTPUT);
+            IOUtil.assertFileIsWritable(CHART_OUTPUT.toPath());
         }
-        IOUtil.assertFileIsReadable(INPUT);
+        IOUtil.assertFileIsReadable(INPUT.toPath());
 
         // Initialize the SamReader, so the header is available prior to super.doWork, for getIntervalsToExamine call. */
         getSamReader();

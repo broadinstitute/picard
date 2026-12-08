@@ -325,10 +325,10 @@ public class FastqToSam extends CommandLineProgram {
         if (FASTQ2 != null) {
             IOUtil.assertFileIsReadable(FASTQ2.toPath());
         }
-        IOUtil.assertFileIsWritable(OUTPUT);
+        IOUtil.assertFileIsWritable(OUTPUT.toPath());
 
         final SAMFileHeader header = createSamFileHeader();
-        final SAMFileWriter writer = new SAMFileWriterFactory().makeWriter(header, false, OUTPUT, REFERENCE_SEQUENCE);
+        final SAMFileWriter writer = new SAMFileWriterFactory().makeWriter(header, false, OUTPUT.toPath(), IOUtil.toPath(REFERENCE_SEQUENCE));
 
         final FastqReader reader1 = fileToFastqReader(FASTQ.toPath());
         if (reader1.hasNext()) {
@@ -581,7 +581,7 @@ public class FastqToSam extends CommandLineProgram {
 
     /** Little utility to give error messages corresponding to line numbers in the input files. */
     private String error(final FastqReader freader, final String str) {
-        return str +" at line "+freader.getLineNumber() +" in file "+freader.getFile().getAbsolutePath();
+        return str +" at line "+freader.getLineNumber() +" in file "+freader.getPath().toAbsolutePath();
     }
 
     @Override

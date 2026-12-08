@@ -58,7 +58,7 @@ public class VcfToIntervalListTest extends CommandLineProgramTest {
 
         Assert.assertTrue(outputFile.exists());
 
-        final List<Interval> intervals = IntervalList.fromFile(outputFile).getIntervals();
+        final List<Interval> intervals = IntervalList.fromPath(outputFile.toPath()).getIntervals();
 
         Assert.assertEquals(intervals.size(), expectedIntervalsSize);
 

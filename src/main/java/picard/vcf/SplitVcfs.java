@@ -86,7 +86,7 @@ public class SplitVcfs extends CommandLineProgram {
 
         final SAMSequenceDictionary sequenceDictionary;
         sequenceDictionary = SEQUENCE_DICTIONARY != null
-                ? SamReaderFactory.makeDefault().referenceSequence(REFERENCE_SEQUENCE).getFileHeader(SEQUENCE_DICTIONARY.toPath()).getSequenceDictionary()
+                ? SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(REFERENCE_SEQUENCE)).getFileHeader(SEQUENCE_DICTIONARY.toPath()).getSequenceDictionary()
                 : fileHeader.getSequenceDictionary();
         if (CREATE_INDEX && sequenceDictionary == null) {
             throw new PicardException("A sequence dictionary must be available (either through the input file or by setting it explicitly) when creating indexed output.");
@@ -98,8 +98,8 @@ public class SplitVcfs extends CommandLineProgram {
         if (CREATE_INDEX)
             builder.setOption(Options.INDEX_ON_THE_FLY);
 
-        final VariantContextWriter snpWriter = builder.setOutputFile(SNP_OUTPUT).build();
-        final VariantContextWriter indelWriter = builder.setOutputFile(INDEL_OUTPUT).build();
+        final VariantContextWriter snpWriter = builder.setOutputPath(SNP_OUTPUT.toPath()).build();
+        final VariantContextWriter indelWriter = builder.setOutputPath(INDEL_OUTPUT.toPath()).build();
         snpWriter.writeHeader(fileHeader);
         indelWriter.writeHeader(fileHeader);
 

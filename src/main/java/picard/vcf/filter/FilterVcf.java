@@ -97,13 +97,13 @@ public class FilterVcf extends CommandLineProgram {
 
     @Override
     protected int doWork() {
-        IOUtil.assertFileIsReadable(INPUT);
-        IOUtil.assertFileIsWritable(OUTPUT);
+        IOUtil.assertFileIsReadable(INPUT.toPath());
+        IOUtil.assertFileIsWritable(OUTPUT.toPath());
 
         VCFFileReader in = null;
         VariantContextWriter out = null;
         try {// try/finally used to close 'in' and 'out'
-            in = new VCFFileReader(INPUT, false);
+            in = new VCFFileReader(INPUT.toPath(), false);
             final List<VariantFilter> variantFilters = new ArrayList<>(4);
             variantFilters.add(new AlleleBalanceFilter(MIN_AB));
             variantFilters.add(new FisherStrandFilter(MAX_FS));
@@ -136,7 +136,7 @@ public class FilterVcf extends CommandLineProgram {
                 }
                 variantContextWriterBuilder.setReferenceDictionary(sequenceDictionary);
             }
-            out = variantContextWriterBuilder.setOutputFile(OUTPUT).build();
+            out = variantContextWriterBuilder.setOutputPath(OUTPUT.toPath()).build();
             header.addMetaDataLine(new VCFFilterHeaderLine("AllGtsFiltered", "Site filtered out because all genotypes are filtered out."));
             header.addMetaDataLine(new VCFFormatHeaderLine("FT", VCFHeaderLineCount.UNBOUNDED, VCFHeaderLineType.String, "Genotype filters."));
             for (final VariantFilter filter : variantFilters) {
@@ -172,10 +172,10 @@ public class FilterVcf extends CommandLineProgram {
         private final File scriptFile;
 
         private VariantContextJavascriptFilter(final File scriptFile, final VCFHeader header) throws IOException {
-            super(scriptFile, header);
+            super(scriptFile.toPath(), header);
             this.scriptFile = scriptFile;
            /* create filter name using file basename */
-            String fname = IOUtil.basename(scriptFile);
+            String fname = IOUtil.basename(scriptFile.toPath());
             if (fname.isEmpty()) fname = "JSFILTER";
             this.filterName = fname;
         }

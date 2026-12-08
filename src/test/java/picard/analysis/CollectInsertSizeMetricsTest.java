@@ -409,7 +409,7 @@ public class CollectInsertSizeMetricsTest extends CommandLineProgramTest {
         // Add one to make the an odd # of pairs for the median
         setBuilder.addPair("query:" + queryIndex, 0, 1, 50, false, false, "10M", "10M", false, true, 60);
 
-        final SAMFileWriter writer = new SAMFileWriterFactory().setCreateIndex(true).makeBAMWriter(setBuilder.getHeader(), false, testSamFile);
+        final SAMFileWriter writer = new SAMFileWriterFactory().setCreateIndex(true).makeBAMWriter(setBuilder.getHeader(), false, testSamFile.toPath());
         setBuilder.forEach(writer::addAlignment);
         writer.close();
 

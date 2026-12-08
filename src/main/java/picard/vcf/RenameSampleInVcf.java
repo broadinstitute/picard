@@ -107,10 +107,10 @@ public class RenameSampleInVcf extends CommandLineProgram {
 
     @Override
     protected int doWork() {
-        IOUtil.assertFileIsReadable(INPUT);
-        IOUtil.assertFileIsWritable(OUTPUT);
+        IOUtil.assertFileIsReadable(INPUT.toPath());
+        IOUtil.assertFileIsWritable(OUTPUT.toPath());
 
-        final VCFFileReader in = new VCFFileReader(INPUT, false);
+        final VCFFileReader in = new VCFFileReader(INPUT.toPath(), false);
         final VCFHeader header = in.getFileHeader();
 
         if (header.getGenotypeSamples().size() > 1) {
@@ -127,7 +127,7 @@ public class RenameSampleInVcf extends CommandLineProgram {
         final VCFHeader outHeader = new VCFHeader(header.getMetaDataInInputOrder(), CollectionUtil.makeList(NEW_SAMPLE_NAME));
         final VariantContextWriter out = new VariantContextWriterBuilder()
                 .setOptions(options)
-                .setOutputFile(OUTPUT).setReferenceDictionary(outHeader.getSequenceDictionary()).build();
+                .setOutputPath(OUTPUT.toPath()).setReferenceDictionary(outHeader.getSequenceDictionary()).build();
         out.writeHeader(outHeader);
 
         for (final VariantContext ctx : in) {

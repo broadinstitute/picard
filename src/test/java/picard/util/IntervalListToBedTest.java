@@ -53,8 +53,8 @@ public class IntervalListToBedTest {
         };
         Assert.assertEquals(program.instanceMain(args), 0);
 
-        final List<String> expected = IOUtil.slurpLines(bedFile);
-        final List<String> actual = IOUtil.slurpLines(tmp);
+        final List<String> expected = IOUtil.slurpLines(bedFile.toPath());
+        final List<String> actual = IOUtil.slurpLines(tmp.toPath());
 
         // Make sure we got the same number of entries!
         Assert.assertEquals(actual.size(), expected.size());

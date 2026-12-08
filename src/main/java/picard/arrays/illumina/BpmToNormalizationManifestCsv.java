@@ -51,9 +51,9 @@ public class BpmToNormalizationManifestCsv extends CommandLineProgram {
 
     @Override
     protected int doWork() {
-        IOUtil.assertFileIsReadable(INPUT);
-        IOUtil.assertFileIsReadable(CLUSTER_FILE);
-        IOUtil.assertFileIsWritable(OUTPUT);
+        IOUtil.assertFileIsReadable(INPUT.toPath());
+        IOUtil.assertFileIsReadable(CLUSTER_FILE.toPath());
+        IOUtil.assertFileIsWritable(OUTPUT.toPath());
 
         final InfiniumEGTFile infiniumEGTFile;
         try {

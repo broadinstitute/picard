@@ -155,7 +155,7 @@ public class CollectUmiPrevalenceMetrics extends CommandLineProgram {
         final ProgressLogger progress = new ProgressLogger(log, PROGRESS_STEP_INTERVAL, "examined", "duplicate sets");
 
         try (SamReader in = SamReaderFactory.makeDefault()
-                .referenceSequence(REFERENCE_SEQUENCE)
+                .referenceSequence(IOUtil.toPath(REFERENCE_SEQUENCE))
                 .open(INPUT.toPath())) {
 
             IOUtil.assertFileIsWritable(OUTPUT.toPath());

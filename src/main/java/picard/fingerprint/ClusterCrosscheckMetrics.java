@@ -123,8 +123,8 @@ public class ClusterCrosscheckMetrics extends CommandLineProgram {
 
     @Override
     protected int doWork() {
-        IOUtil.assertFileIsReadable(INPUT);
-        if(OUTPUT != null) IOUtil.assertFileIsWritable(OUTPUT);
+        IOUtil.assertFileIsReadable(INPUT.toPath());
+        if(OUTPUT != null) IOUtil.assertFileIsWritable(OUTPUT.toPath());
 
         final MetricsFile<CrosscheckMetric, ?> metricsFile = getMetricsFile();
 

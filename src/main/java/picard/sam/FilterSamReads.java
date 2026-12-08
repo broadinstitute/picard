@@ -240,7 +240,7 @@ public class FilterSamReads extends CommandLineProgram {
     private void filterReads(final FilteringSamIterator filteringIterator) {
 
         // get OUTPUT header from INPUT and overwrite it if necessary
-        final SAMFileHeader fileHeader = SamReaderFactory.makeDefault().referenceSequence(REFERENCE_SEQUENCE).getFileHeader(INPUT);
+        final SAMFileHeader fileHeader = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(REFERENCE_SEQUENCE)).getFileHeader(INPUT.toPath());
         final SAMFileHeader.SortOrder inputSortOrder = fileHeader.getSortOrder();
         if (SORT_ORDER != null) {
             fileHeader.setSortOrder(SORT_ORDER);
@@ -255,7 +255,7 @@ public class FilterSamReads extends CommandLineProgram {
                 OUTPUT.getName() + " [sortorder=" + fileHeader.getSortOrder().name() + "]");
 
         // create OUTPUT file
-        final SAMFileWriter outputWriter = new SAMFileWriterFactory().makeWriter(fileHeader, presorted, OUTPUT, REFERENCE_SEQUENCE);
+        final SAMFileWriter outputWriter = new SAMFileWriterFactory().makeWriter(fileHeader, presorted, OUTPUT.toPath(), IOUtil.toPath(REFERENCE_SEQUENCE));
 
         final ProgressLogger progress = new ProgressLogger(log, (int) 1e6, "Written");
 
@@ -278,32 +278,32 @@ public class FilterSamReads extends CommandLineProgram {
      */
     private void writeReadsFile(final File samOrBamFile) throws IOException {
         final File readsFile =
-                new File(OUTPUT.getParentFile(), IOUtil.basename(samOrBamFile) + ".reads");
-        IOUtil.assertFileIsWritable(readsFile);
-        try (final SamReader reader = SamReaderFactory.makeDefault().referenceSequence(REFERENCE_SEQUENCE).open(samOrBamFile);
-             final BufferedWriter bw = IOUtil.openFileForBufferedWriting(readsFile, false)) {
+                new File(OUTPUT.getParentFile(), IOUtil.basename(samOrBamFile.toPath()) + ".reads");
+        IOUtil.assertFileIsWritable(readsFile.toPath());
+        try (final SamReader reader = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(REFERENCE_SEQUENCE)).open(samOrBamFile.toPath());
+             final BufferedWriter bw = IOUtil.openFileForBufferedWriting(readsFile.toPath())) {
 
             for (final SAMRecord rec : reader) {
                 bw.write(rec.toString() + "\n");
             }
         }
-        IOUtil.assertFileIsReadable(readsFile);
+        IOUtil.assertFileIsReadable(readsFile.toPath());
     }
 
     private List<Interval> getIntervalList (final File intervalFile) throws IOException {
-        IOUtil.assertFileIsReadable(intervalFile);
-        return IntervalList.fromFile(intervalFile).getIntervals();
+        IOUtil.assertFileIsReadable(intervalFile.toPath());
+        return IntervalList.fromPath(intervalFile.toPath()).getIntervals();
     }
 
     @Override
     protected int doWork() {
 
         try {
-            IOUtil.assertFileIsReadable(INPUT);
-            IOUtil.assertFileIsWritable(OUTPUT);
+            IOUtil.assertFileIsReadable(INPUT.toPath());
+            IOUtil.assertFileIsWritable(OUTPUT.toPath());
             if (WRITE_READS_FILES) writeReadsFile(INPUT);
 
-            final SamReader samReader = SamReaderFactory.makeDefault().referenceSequence(REFERENCE_SEQUENCE).open(INPUT);
+            final SamReader samReader = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(REFERENCE_SEQUENCE)).open(INPUT.toPath());
             final FilteringSamIterator filteringIterator;
 
             // Used for exclude/include tag filter which expects a List<Object> input so casting here
@@ -322,16 +322,16 @@ public class FilterSamReads extends CommandLineProgram {
                     break;
                 case includeReadList:
                     filteringIterator = new FilteringSamIterator(samReader.iterator(),
-                            new ReadNameFilter(READ_LIST_FILE, true));
+                            new ReadNameFilter(READ_LIST_FILE.toPath(), true));
                     break;
                 case excludeReadList:
                     filteringIterator = new FilteringSamIterator(samReader.iterator(),
-                            new ReadNameFilter(READ_LIST_FILE, false));
+                            new ReadNameFilter(READ_LIST_FILE.toPath(), false));
                     break;
                 case includeJavascript:
                     filteringIterator = new FilteringSamIterator(samReader.iterator(),
                             new JavascriptSamRecordFilter(
-                                    JAVASCRIPT_FILE,
+                                    JAVASCRIPT_FILE.toPath(),
                                     samReader.getFileHeader()));
                     break;
                 case includePairedIntervals:
@@ -352,7 +352,7 @@ public class FilterSamReads extends CommandLineProgram {
 
             filterReads(filteringIterator);
 
-            IOUtil.assertFileIsReadable(OUTPUT);
+            IOUtil.assertFileIsReadable(OUTPUT.toPath());
             if (WRITE_READS_FILES) writeReadsFile(OUTPUT);
             return 0;
 

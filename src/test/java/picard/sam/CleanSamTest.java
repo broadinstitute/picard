@@ -62,11 +62,11 @@ public class CleanSamTest extends CommandLineProgramTest {
         validator.setIgnoreWarnings(true);
         validator.setVerbose(true, 1000);
         validator.setErrorsToIgnore(Arrays.asList(SAMValidationError.Type.MISSING_READ_GROUP));
-        SamReader samReader = SamReaderFactory.makeDefault().validationStringency(ValidationStringency.LENIENT).open(cleanedFile);
+        SamReader samReader = SamReaderFactory.makeDefault().validationStringency(ValidationStringency.LENIENT).open(cleanedFile.toPath());
         final SAMRecord rec = samReader.iterator().next();
         samReader.close();
         Assert.assertEquals(rec.getCigarString(), expectedCigar);
-        samReader = SamReaderFactory.makeDefault().validationStringency(ValidationStringency.LENIENT).open(cleanedFile);
+        samReader = SamReaderFactory.makeDefault().validationStringency(ValidationStringency.LENIENT).open(cleanedFile.toPath());
         final boolean validated = validator.validateSamFileVerbose(samReader, null);
         samReader.close();
         Assert.assertTrue(validated, "ValidateSamFile failed");

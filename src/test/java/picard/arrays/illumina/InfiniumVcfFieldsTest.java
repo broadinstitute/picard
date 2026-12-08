@@ -19,7 +19,7 @@ public class InfiniumVcfFieldsTest {
 
     @Test
     public void testGetValueFromVcfOtherHeaderLine() throws ParseException {
-        try (final VCFFileReader in = new VCFFileReader(TEST_VCF_FILE, false)) {
+        try (final VCFFileReader in = new VCFFileReader(TEST_VCF_FILE.toPath(), false)) {
             final VCFHeader header = in.getFileHeader();
             Assert.assertEquals(InfiniumVcfFields.getOptionalValueFromVcfOtherHeaderLine(header, InfiniumVcfFields.PIPELINE_VERSION), "IlluminaGenotypingArray_v1.5");
             Assert.assertEquals(InfiniumVcfFields.getIntegerFromVcfOtherHeaderLine(header, InfiniumVcfFields.ANALYSIS_VERSION_NUMBER).intValue(), 1);
@@ -40,7 +40,7 @@ public class InfiniumVcfFieldsTest {
 
     @Test(expectedExceptions = IllegalArgumentException.class)
     public void testGetNonExistentIntegerFromVcfOtherHeaderLine() {
-        try (final VCFFileReader in = new VCFFileReader(TEST_VCF_FILE, false)) {
+        try (final VCFFileReader in = new VCFFileReader(TEST_VCF_FILE.toPath(), false)) {
             final VCFHeader header = in.getFileHeader();
             InfiniumVcfFields.getIntegerFromVcfOtherHeaderLine(header, "nothing");
         }
@@ -48,7 +48,7 @@ public class InfiniumVcfFieldsTest {
 
     @Test(expectedExceptions = IllegalArgumentException.class)
     public void testGetNonExistentValueFromVcfOtherHeaderLine() {
-        try (final VCFFileReader in = new VCFFileReader(TEST_VCF_FILE, false)) {
+        try (final VCFFileReader in = new VCFFileReader(TEST_VCF_FILE.toPath(), false)) {
             final VCFHeader header = in.getFileHeader();
             InfiniumVcfFields.getValueFromVcfOtherHeaderLine(header, "nothing");
         }
@@ -56,7 +56,7 @@ public class InfiniumVcfFieldsTest {
 
     @Test(expectedExceptions = IllegalArgumentException.class)
     public void testGetNonExistentDateFromVcfOtherHeaderLine() {
-        try (final VCFFileReader in = new VCFFileReader(TEST_VCF_FILE, false)) {
+        try (final VCFFileReader in = new VCFFileReader(TEST_VCF_FILE.toPath(), false)) {
             final VCFHeader header = in.getFileHeader();
             InfiniumVcfFields.getDateFromVcfOtherHeaderLine(header, "nothing", autocallDateFormat);
         }
@@ -64,7 +64,7 @@ public class InfiniumVcfFieldsTest {
 
     @Test(expectedExceptions = IllegalArgumentException.class)
     public void testGetWronglyFormattedDateFromVcfOtherHeaderLine() {
-        try (final VCFFileReader in = new VCFFileReader(TEST_VCF_FILE, false)) {
+        try (final VCFFileReader in = new VCFFileReader(TEST_VCF_FILE.toPath(), false)) {
             final VCFHeader header = in.getFileHeader();
             final String badlyFormattedDateString = "04/18/2019";
             header.addMetaDataLine(new VCFHeaderLine("badDate", badlyFormattedDateString));

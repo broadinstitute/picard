@@ -68,7 +68,7 @@ public class GcBiasUtils {
     // each gc content bin (0-100% gc)
     /////////////////////////////////////////////////////////////////////////////
     public static int[] calculateRefWindowsByGc(final int windows, final File referenceSequence, final int windowSize) {
-        final ReferenceSequenceFile refFile = ReferenceSequenceFileFactory.getReferenceSequenceFile(referenceSequence);
+        final ReferenceSequenceFile refFile = ReferenceSequenceFileFactory.getReferenceSequenceFile(referenceSequence.toPath());
         ReferenceSequence ref;
 
         final int [] windowsByGc = new int [windows];

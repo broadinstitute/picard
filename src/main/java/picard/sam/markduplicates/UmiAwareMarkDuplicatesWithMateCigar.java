@@ -132,7 +132,7 @@ public class UmiAwareMarkDuplicatesWithMateCigar extends SimpleMarkDuplicatesWit
     @Override
     protected int doWork() {
         // Before we do anything, make sure the UMI_METRICS_FILE can be written to.
-        IOUtil.assertFileIsWritable(UMI_METRICS_FILE);
+        IOUtil.assertFileIsWritable(UMI_METRICS_FILE.toPath());
 
         // Perform Mark Duplicates work
         final int retval = super.doWork();

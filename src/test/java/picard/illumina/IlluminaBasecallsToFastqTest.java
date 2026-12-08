@@ -78,8 +78,8 @@ public class IlluminaBasecallsToFastqTest extends CommandLineProgramTest {
                 "FLOWCELL_BARCODE=abcdeACXX",
                 "MAX_RECORDS_IN_RAM=100" //force spill to disk to test encode/decode
         });
-        IOUtil.assertFilesEqual(outputFastq1, new File(TEST_DATA_DIR, "nonBarcoded.1.fastq"));
-        IOUtil.assertFilesEqual(outputFastq2, new File(TEST_DATA_DIR, "nonBarcoded.2.fastq"));
+        IOUtil.assertFilesEqual(outputFastq1.toPath(), new File(TEST_DATA_DIR, "nonBarcoded.1.fastq").toPath());
+        IOUtil.assertFilesEqual(outputFastq2.toPath(), new File(TEST_DATA_DIR, "nonBarcoded.2.fastq").toPath());
     }
 
     @Test
@@ -105,8 +105,8 @@ public class IlluminaBasecallsToFastqTest extends CommandLineProgramTest {
             args.add("ADAPTERS_TO_CHECK=" + adapterPair);
         }
         runPicardCommandLine(args);
-        IOUtil.assertFilesEqual(outputFastq1, new File(TEST_DATA_DIR, "nonBarcoded.1.fastq"));
-        IOUtil.assertFilesEqual(outputFastq2, new File(TEST_DATA_DIR, "nonBarcoded.2.fastq"));
+        IOUtil.assertFilesEqual(outputFastq1.toPath(), new File(TEST_DATA_DIR, "nonBarcoded.1.fastq").toPath());
+        IOUtil.assertFilesEqual(outputFastq2.toPath(), new File(TEST_DATA_DIR, "nonBarcoded.2.fastq").toPath());
     }
 
     @Test
@@ -130,8 +130,8 @@ public class IlluminaBasecallsToFastqTest extends CommandLineProgramTest {
                 "FIVE_PRIME_ADAPTER=CGGCC",
                 "THREE_PRIME_ADAPTER=TGGGC"
         });
-        IOUtil.assertFilesEqual(outputFastq1, new File(TEST_DATA_DIR, "adapterTrimmed.1.fastq"));
-        IOUtil.assertFilesEqual(outputFastq2, new File(TEST_DATA_DIR, "adapterTrimmed.2.fastq"));
+        IOUtil.assertFilesEqual(outputFastq1.toPath(), new File(TEST_DATA_DIR, "adapterTrimmed.1.fastq").toPath());
+        IOUtil.assertFilesEqual(outputFastq2.toPath(), new File(TEST_DATA_DIR, "adapterTrimmed.2.fastq").toPath());
     }
 
     @Test
@@ -154,8 +154,8 @@ public class IlluminaBasecallsToFastqTest extends CommandLineProgramTest {
                 "MAX_RECORDS_IN_RAM=100", //force spill to disk to test encode/decode,
                 "TRIMMING_QUALITY=10"
         });
-        IOUtil.assertFilesEqual(outputFastq1, new File(TEST_DATA_DIR, "qualityTrimmed.1.fastq"));
-        IOUtil.assertFilesEqual(outputFastq2, new File(TEST_DATA_DIR, "qualityTrimmed.2.fastq"));
+        IOUtil.assertFilesEqual(outputFastq1.toPath(), new File(TEST_DATA_DIR, "qualityTrimmed.1.fastq").toPath());
+        IOUtil.assertFilesEqual(outputFastq2.toPath(), new File(TEST_DATA_DIR, "qualityTrimmed.2.fastq").toPath());
     }
 
     @Test
@@ -180,8 +180,8 @@ public class IlluminaBasecallsToFastqTest extends CommandLineProgramTest {
                 "FIVE_PRIME_ADAPTER=CGGCC",
                 "THREE_PRIME_ADAPTER=TGGGC"
         });
-        IOUtil.assertFilesEqual(outputFastq1, new File(TEST_DATA_DIR, "qualityAdapterTrimmed.1.fastq"));
-        IOUtil.assertFilesEqual(outputFastq2, new File(TEST_DATA_DIR, "qualityAdapterTrimmed.2.fastq"));
+        IOUtil.assertFilesEqual(outputFastq1.toPath(), new File(TEST_DATA_DIR, "qualityAdapterTrimmed.1.fastq").toPath());
+        IOUtil.assertFilesEqual(outputFastq2.toPath(), new File(TEST_DATA_DIR, "qualityAdapterTrimmed.2.fastq").toPath());
     }
 
     @Test
@@ -210,7 +210,7 @@ public class IlluminaBasecallsToFastqTest extends CommandLineProgramTest {
                     filePrefix + ".barcode_1.fastq"
             };
             for (final String filename : filenames) {
-                IOUtil.assertFilesEqual(new File(outputDir, filename), new File(TEST_DATA_DIR, filename));
+                IOUtil.assertFilesEqual(new File(outputDir, filename).toPath(), new File(TEST_DATA_DIR, filename).toPath());
             }
 
         } finally {
@@ -263,7 +263,7 @@ public class IlluminaBasecallsToFastqTest extends CommandLineProgramTest {
     }
 
     private List<FastqRecord> slurpReads(final File f) {
-        final FastqReader in = new FastqReader(f);
+        final FastqReader in = new FastqReader(f.toPath());
         final List<FastqRecord> recs = new ArrayList<>();
         for (final FastqRecord r : in) {
           recs.add(r);
@@ -358,7 +358,7 @@ public class IlluminaBasecallsToFastqTest extends CommandLineProgramTest {
         File expected = new File(testDataDir, filename);
         if(actual.length() == 0 && expected.length() == 0) return;
         if (sort) {
-            IOUtil.assertFilesEqual(actual, expected);
+            IOUtil.assertFilesEqual(actual.toPath(), expected.toPath());
         } else {
             compareFastqs(actual, expected);
         }

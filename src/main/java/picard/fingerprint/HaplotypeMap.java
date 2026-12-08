@@ -71,7 +71,7 @@ public class HaplotypeMap {
      */
 
     private void fromVcf(final File file) {
-        try ( final VCFFileReader reader = new VCFFileReader(file, false)) {
+        try ( final VCFFileReader reader = new VCFFileReader(file.toPath(), false)) {
 
             final SAMSequenceDictionary dict = reader.getFileHeader().getSequenceDictionary();
 
@@ -169,7 +169,7 @@ public class HaplotypeMap {
 
     private void fromHaplotypeDatabase(final File file) {
 
-        try(BufferedReader in = new BufferedReader(new InputStreamReader(IOUtil.openFileForReading(file)))){
+        try(BufferedReader in = new BufferedReader(new InputStreamReader(IOUtil.openFileForReading(file.toPath())))){
             // Setup a reader and parse the header
             final StringBuilder builder = new StringBuilder(4096);
             String line = null;
@@ -362,17 +362,17 @@ public class HaplotypeMap {
     }
 
     public void writeAsVcf(final File output, final File refFile) throws FileNotFoundException {
-        ReferenceSequenceFile ref = new IndexedFastaSequenceFile(refFile);
+        ReferenceSequenceFile ref = new IndexedFastaSequenceFile(refFile.toPath());
         try (VariantContextWriter writer = new VariantContextWriterBuilder()
-                .setOutputFile(output)
+                .setOutputPath(output.toPath())
                 .setReferenceDictionary(ref.getSequenceDictionary())
                 .build()) {
 
             final VCFHeader vcfHeader = new VCFHeader(
-                    VCFUtils.withUpdatedContigsAsLines(Collections.emptySet(), refFile, header.getSequenceDictionary(), false),
+                    VCFUtils.withUpdatedContigsAsLines(Collections.emptySet(), refFile.toPath(), header.getSequenceDictionary(), false),
                     Collections.singleton(HET_GENOTYPE_FOR_PHASING));
 
-            VCFUtils.withUpdatedContigsAsLines(Collections.emptySet(), refFile, header.getSequenceDictionary(), false);
+            VCFUtils.withUpdatedContigsAsLines(Collections.emptySet(), refFile.toPath(), header.getSequenceDictionary(), false);
 
             vcfHeader.addMetaDataLine(new VCFHeaderLine(VCFHeaderVersion.VCF4_2.getFormatString(), VCFHeaderVersion.VCF4_2.getVersionString()));
             vcfHeader.addMetaDataLine(new VCFInfoHeaderLine(VCFConstants.ALLELE_FREQUENCY_KEY, VCFHeaderLineCount.A, VCFHeaderLineType.Float, "Allele Frequency, for each ALT allele, in the same order as listed"));
@@ -455,7 +455,7 @@ public class HaplotypeMap {
     /** Writes out a HaplotypeMap file with the contents of this map. */
     public void writeToFile(final File file) {
         try {
-            final BufferedWriter out = new BufferedWriter(new OutputStreamWriter(IOUtil.openFileForWriting(file)));
+            final BufferedWriter out = new BufferedWriter(new OutputStreamWriter(IOUtil.openFileForWriting(file.toPath())));
             final FormatUtil format = new FormatUtil();
 
             // Write out the header

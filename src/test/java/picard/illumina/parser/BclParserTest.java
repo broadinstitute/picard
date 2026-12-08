@@ -228,7 +228,7 @@ public class BclParserTest {
         } catch (final Exception thrExc) {
             exc = thrExc;
         } finally {
-            IOUtil.deleteDirectoryTree(basecallDir);
+            IOUtil.deleteDirectoryTree(basecallDir.toPath());
         }
         if (exc != null) {
             if (exc.getClass() == PicardException.class) {
@@ -255,7 +255,7 @@ public class BclParserTest {
                             }
                         }
 
-                        IOUtil.copyFile(file, new File(cycleDir, file.getName()));
+                        IOUtil.copyPath(file.toPath(), new File(cycleDir, file.getName()).toPath());
                     }
                 }
             }

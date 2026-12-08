@@ -37,7 +37,7 @@ public class CollectSequencingArtifactMetricsTest extends CommandLineProgramTest
 
     @AfterTest
     public void tearDown() throws IOException {
-        IOUtil.deleteDirectoryTree(globalTempOutputDir);
+        IOUtil.deleteDirectoryTree(globalTempOutputDir.toPath());
     }
 
     /**

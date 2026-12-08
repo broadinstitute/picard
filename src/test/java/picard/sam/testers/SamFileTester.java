@@ -412,9 +412,9 @@ public abstract class SamFileTester extends CommandLineProgramTest {
                 return newFasta;
             });
 
-            writer = samFileWriterFactory.makeWriter(samRecordSetBuilder.getHeader(), true, input, fasta.toFile());
+            writer = samFileWriterFactory.makeWriter(samRecordSetBuilder.getHeader(), true, input.toPath(), IOUtil.toPath(fasta.toFile()));
         } else {
-            writer = samFileWriterFactory.makeWriter(samRecordSetBuilder.getHeader(), true, input, null);
+            writer = samFileWriterFactory.makeWriter(samRecordSetBuilder.getHeader(), true, input.toPath(), null);
         }
 
         for(final SAMRecord a : samRecordSetBuilder.getRecords()) {

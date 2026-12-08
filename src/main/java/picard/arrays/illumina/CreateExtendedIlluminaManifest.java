@@ -134,7 +134,7 @@ public class CreateExtendedIlluminaManifest extends CommandLineProgram {
         return new ReferenceArgumentCollection() {
             @Argument(shortName = StandardOptionDefinitions.REFERENCE_SHORT_NAME, common=false,
                     doc = "The reference sequence (fasta) for the TARGET genome build.")
-            public final File REFERENCE_SEQUENCE = Defaults.REFERENCE_FASTA;
+            public final File REFERENCE_SEQUENCE = Defaults.REFERENCE_FASTA == null ? null : Defaults.REFERENCE_FASTA.toFile();
 
             @Override
             public File getReferenceFile() {
@@ -153,21 +153,21 @@ public class CreateExtendedIlluminaManifest extends CommandLineProgram {
             final Map<String, ReferenceSequenceFile> referenceSequenceMap = new HashMap<>();
             final Map<String, File> chainFilesMap = new HashMap<>();
 
-            referenceSequenceMap.put(TARGET_BUILD, ReferenceSequenceFileFactory.getReferenceSequenceFile(REFERENCE_SEQUENCE));
+            referenceSequenceMap.put(TARGET_BUILD, ReferenceSequenceFileFactory.getReferenceSequenceFile(REFERENCE_SEQUENCE.toPath()));
 
             for (int i = 0; i < SUPPORTED_BUILD.size(); i++) {
-                referenceSequenceMap.put(SUPPORTED_BUILD.get(i), ReferenceSequenceFileFactory.getReferenceSequenceFile(SUPPORTED_REFERENCE_FILE.get(i)));
+                referenceSequenceMap.put(SUPPORTED_BUILD.get(i), ReferenceSequenceFileFactory.getReferenceSequenceFile(SUPPORTED_REFERENCE_FILE.get(i).toPath()));
                 chainFilesMap.put(SUPPORTED_BUILD.get(i), SUPPORTED_CHAIN_FILE.get(i));
             }
 
             // Open the Original Illumina Manifest
             final IlluminaManifest manifestFile = new IlluminaManifest(INPUT);
 
-            IOUtil.assertFileIsWritable(OUTPUT);
+            IOUtil.assertFileIsWritable(OUTPUT.toPath());
             if (BAD_ASSAYS_FILE != null) {
-                IOUtil.assertFileIsWritable(BAD_ASSAYS_FILE);
+                IOUtil.assertFileIsWritable(BAD_ASSAYS_FILE.toPath());
             }
-            IOUtil.assertFileIsWritable(REPORT_FILE);
+            IOUtil.assertFileIsWritable(REPORT_FILE.toPath());
 
             IntervalList manifestSnpIntervals = new IntervalList(sequenceDictionary);
             IntervalList manifestIndelIntervals = new IntervalList(sequenceDictionary);
@@ -600,17 +600,17 @@ public class CreateExtendedIlluminaManifest extends CommandLineProgram {
 
     @Override
     protected String[] customCommandLineValidation() {
-        IOUtil.assertFileIsReadable(INPUT);
+        IOUtil.assertFileIsReadable(INPUT.toPath());
         if (CLUSTER_FILE != null) {
-            IOUtil.assertFileIsReadable(CLUSTER_FILE);
+            IOUtil.assertFileIsReadable(CLUSTER_FILE.toPath());
         }
         if (DBSNP_FILE != null) {
-            IOUtil.assertFileIsReadable(DBSNP_FILE);
+            IOUtil.assertFileIsReadable(DBSNP_FILE.toPath());
         }
 
-        IOUtil.assertFileIsReadable(REFERENCE_SEQUENCE);
-        for (File f : SUPPORTED_REFERENCE_FILE) IOUtil.assertFileIsReadable(f);
-        for (File f : SUPPORTED_CHAIN_FILE) IOUtil.assertFileIsReadable(f);
+        IOUtil.assertFileIsReadable(REFERENCE_SEQUENCE.toPath());
+        for (File f : SUPPORTED_REFERENCE_FILE) IOUtil.assertFileIsReadable(f.toPath());
+        for (File f : SUPPORTED_CHAIN_FILE) IOUtil.assertFileIsReadable(f.toPath());
 
         final List<String> errors = new ArrayList<>();
 
@@ -654,7 +654,7 @@ public class CreateExtendedIlluminaManifest extends CommandLineProgram {
 
         Map<String, String> manifestLocusToRsId = new HashMap<>();
 
-        final VCFFileReader dbSnpReader = new VCFFileReader(dbSnpFile, true);
+        final VCFFileReader dbSnpReader = new VCFFileReader(dbSnpFile.toPath(), true);
         final Iterator<VariantContext> dbSnpIterator = new ByIntervalListVariantContextIterator(dbSnpReader, intervals);
         while (dbSnpIterator.hasNext()) {
             VariantContext variantContext = dbSnpIterator.next();

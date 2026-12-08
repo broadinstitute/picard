@@ -119,7 +119,7 @@ public class GenotypeConcordanceTest {
 
     @AfterClass
     public void tearDown() {
-        IOUtil.deleteDirectoryTree(OUTPUT_DATA_PATH);
+        IOUtil.deleteDirectoryTree(OUTPUT_DATA_PATH.toPath());
     }
 
     @DataProvider(name = "genotypeConcordanceTestFileData")
@@ -549,8 +549,8 @@ public class GenotypeConcordanceTest {
         final Path truthVcfPath = Paths.get(TEST_DATA_PATH.toAbsolutePath().toString(), NORMALIZE_ALLELES_TRUTH);
         final Path callVcfPath  = Paths.get(TEST_DATA_PATH.toAbsolutePath().toString(), NORMALIZE_ALLELES_CALL);
 
-        final VCFFileReader truthReader = new VCFFileReader(truthVcfPath.toFile(), false);
-        final VCFFileReader callReader  = new VCFFileReader(callVcfPath.toFile(), false);
+        final VCFFileReader truthReader = new VCFFileReader(truthVcfPath.toFile().toPath(), false);
+        final VCFFileReader callReader  = new VCFFileReader(callVcfPath.toFile().toPath(), false);
 
         final Iterator<VariantContext> truthIterator = truthReader.iterator();
         final Iterator<VariantContext> callIterator = callReader.iterator();

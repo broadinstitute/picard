@@ -84,7 +84,7 @@ public class TestFilterVcf {
         //count the number of reads
         final int expectedNumber = 4;
         int count = 0;
-        VCFFileReader in = new VCFFileReader(filterer.OUTPUT, false);
+        VCFFileReader in = new VCFFileReader(filterer.OUTPUT.toPath(), false);
         CloseableIterator<VariantContext> iter = in.iterator();
         while (iter.hasNext()) {
             final VariantContext ctx = iter.next();
@@ -108,7 +108,7 @@ public class TestFilterVcf {
     @Test(dataProvider = "goodInputVcfs")
     public void testNoFiltering(final File input) throws Exception {
         final File out = testFiltering(input, ".vcf.gz", 0, 0, 0, Double.MAX_VALUE);
-        final VCFFileReader in = new VCFFileReader(out, false);
+        final VCFFileReader in = new VCFFileReader(out.toPath(), false);
         for (final VariantContext ctx : in) {
             if (!ctx.filtersWereApplied() || ctx.isFiltered()) {
                 Assert.fail("Context should not have been filtered: " + ctx.toString());
@@ -271,7 +271,7 @@ public class TestFilterVcf {
      */
     private ListMap<String, String> slurpFilters(final File vcf) {
         final ListMap<String, String> map = new ListMap<>();
-        final VCFFileReader in = new VCFFileReader(vcf, false);
+        final VCFFileReader in = new VCFFileReader(vcf.toPath(), false);
         for (final VariantContext ctx : in) {
             if (ctx.isNotFiltered()) continue;
             for (final String filter : ctx.getFilters()) {

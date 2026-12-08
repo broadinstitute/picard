@@ -71,13 +71,13 @@ public class UpdateVcfSequenceDictionary extends CommandLineProgram {
 
     @Override
     protected int doWork() {
-        IOUtil.assertFileIsReadable(INPUT);
-        IOUtil.assertFileIsReadable(SEQUENCE_DICTIONARY);
-        IOUtil.assertFileIsWritable(OUTPUT);
+        IOUtil.assertFileIsReadable(INPUT.toPath());
+        IOUtil.assertFileIsReadable(SEQUENCE_DICTIONARY.toPath());
+        IOUtil.assertFileIsWritable(OUTPUT.toPath());
 
         final SAMSequenceDictionary samSequenceDictionary = SAMSequenceDictionaryExtractor.extractDictionary(SEQUENCE_DICTIONARY.toPath());
 
-        final VCFFileReader fileReader = new VCFFileReader(INPUT, false);
+        final VCFFileReader fileReader = new VCFFileReader(INPUT.toPath(), false);
         final VCFHeader fileHeader = fileReader.getFileHeader();
 
         final VariantContextWriterBuilder builder = new VariantContextWriterBuilder()
@@ -86,7 +86,7 @@ public class UpdateVcfSequenceDictionary extends CommandLineProgram {
         if (CREATE_INDEX)
             builder.setOption(Options.INDEX_ON_THE_FLY);
 
-        final VariantContextWriter vcfWriter = builder.setOutputFile(OUTPUT).build();
+        final VariantContextWriter vcfWriter = builder.setOutputPath(OUTPUT.toPath()).build();
         fileHeader.setSequenceDictionary(samSequenceDictionary);
         vcfWriter.writeHeader(fileHeader);
 

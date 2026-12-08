@@ -56,7 +56,7 @@ public class ByIntervalListVariantContextIteratorTest {
     }
 
     private VCFFileReader getReader(final File file) {
-        return new VCFFileReader(file, true);
+        return new VCFFileReader(file.toPath(), true);
     }
 
     private SAMFileHeader getSAMFileHeader() {

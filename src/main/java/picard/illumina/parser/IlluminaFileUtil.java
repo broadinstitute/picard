@@ -47,6 +47,22 @@ import java.util.stream.Collectors;
 public class IlluminaFileUtil {
     public static final Pattern CYCLE_SUBDIRECTORY_PATTERN = Pattern.compile("^C(\\d+)\\.1$");
 
+    /**
+     * Returns the files in the given directory whose names match the regexp, or null if the directory
+     * cannot be listed (for example, if it does not exist).
+     */
+    public static File[] getFilesMatchingRegexp(final File directory, final String regexp) {
+        return getFilesMatchingRegexp(directory, Pattern.compile(regexp));
+    }
+
+    /**
+     * Returns the files in the given directory whose names match the regexp, or null if the directory
+     * cannot be listed (for example, if it does not exist).
+     */
+    public static File[] getFilesMatchingRegexp(final File directory, final Pattern regexp) {
+        return directory.listFiles((dir, name) -> regexp.matcher(name).matches());
+    }
+
     public enum SupportedIlluminaFormat {
         Bcl,
         Cbcl,
@@ -182,7 +198,7 @@ public class IlluminaFileUtil {
      * Return the list of tiles we would expect for this lane based on the metrics found in InterOp/TileMetricsOut.bin
      */
     public List<Integer> getExpectedTiles() {
-        IOUtil.assertFileIsReadable(tileMetricsOut);
+        IOUtil.assertFileIsReadable(tileMetricsOut.toPath());
         //Used just to ensure predictable ordering
         final TreeSet<Integer> expectedTiles = new TreeSet<>();
 
@@ -287,7 +303,7 @@ public class IlluminaFileUtil {
 
     public static boolean hasCbcls(final File basecallDir, final int lane) {
         final File laneDir = new File(basecallDir, IlluminaFileUtil.longLaneStr(lane));
-        final File[] cycleDirs = IOUtil.getFilesMatchingRegexp(laneDir, IlluminaFileUtil.CYCLE_SUBDIRECTORY_PATTERN);
+        final File[] cycleDirs = IlluminaFileUtil.getFilesMatchingRegexp(laneDir, IlluminaFileUtil.CYCLE_SUBDIRECTORY_PATTERN);
 
         // Either the lane or the cycle directory do not exist!
         if (cycleDirs == null) {
@@ -298,7 +314,7 @@ public class IlluminaFileUtil {
         final List<File> cbcls = new ArrayList<>();
         Arrays.asList(cycleDirs)
                 .forEach(cycleDir -> cbcls.addAll(
-                        Arrays.asList(IOUtil.getFilesMatchingRegexp(
+                        Arrays.asList(IlluminaFileUtil.getFilesMatchingRegexp(
                                 cycleDir, "^" + IlluminaFileUtil.longLaneStr(lane) + "_(\\d{1,5}).cbcl$"))));
 
         return cbcls.size() > 0;

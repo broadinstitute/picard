@@ -128,8 +128,8 @@ public class CalculateFingerprintMetrics extends CommandLineProgram {
         if (TEST_INPUT_READABILITY) {
             IOUtil.assertPathsAreReadable(inputPaths);
         }
-        IOUtil.assertFileIsReadable(HAPLOTYPE_MAP);
-        IOUtil.assertFileIsWritable(OUTPUT);
+        IOUtil.assertFileIsReadable(HAPLOTYPE_MAP.toPath());
+        IOUtil.assertFileIsWritable(OUTPUT.toPath());
 
         final FingerprintChecker checker = new FingerprintChecker(HAPLOTYPE_MAP);
 

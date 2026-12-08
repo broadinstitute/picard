@@ -88,19 +88,19 @@ public class ExtractSequences extends CommandLineProgram {
 
     @Override
     protected int doWork() {
-        IOUtil.assertFileIsReadable(INTERVAL_LIST);
-        IOUtil.assertFileIsReadable(REFERENCE_SEQUENCE);
-        IOUtil.assertFileIsWritable(OUTPUT);
+        IOUtil.assertFileIsReadable(INTERVAL_LIST.toPath());
+        IOUtil.assertFileIsReadable(REFERENCE_SEQUENCE.toPath());
+        IOUtil.assertFileIsWritable(OUTPUT.toPath());
 
-        final IntervalList intervals = IntervalList.fromFile(INTERVAL_LIST);
-        final ReferenceSequenceFile ref = ReferenceSequenceFileFactory.getReferenceSequenceFile(REFERENCE_SEQUENCE);
+        final IntervalList intervals = IntervalList.fromPath(INTERVAL_LIST.toPath());
+        final ReferenceSequenceFile ref = ReferenceSequenceFileFactory.getReferenceSequenceFile(REFERENCE_SEQUENCE.toPath());
         SequenceDictionaryUtils.assertSequenceDictionariesEqual(
                 intervals.getHeader().getSequenceDictionary(),
                 INTERVAL_LIST.getAbsolutePath(),
                 ref.getSequenceDictionary(),
                 REFERENCE_SEQUENCE.getAbsolutePath());
 
-        final BufferedWriter out = IOUtil.openFileForBufferedWriting(OUTPUT);
+        final BufferedWriter out = IOUtil.openFileForBufferedWriting(OUTPUT.toPath());
 
         for (final Interval interval : intervals) {
             final ReferenceSequence seq = ref.getSubsequenceAt(interval.getContig(), interval.getStart(), interval.getEnd());

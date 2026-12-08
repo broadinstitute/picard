@@ -49,7 +49,7 @@ public class SortGffTest extends CommandLineProgramTest {
 
         new SortGff().instanceMain(args);
 
-        IOUtil.assertFilesEqual(expectedOutputGff, outGff);
+        IOUtil.assertFilesEqual(expectedOutputGff.toPath(), outGff.toPath());
     }
 
     @DataProvider(name = "testSortByDictDataProvider")
@@ -74,6 +74,6 @@ public class SortGffTest extends CommandLineProgramTest {
 
         new SortGff().instanceMain(args);
 
-        IOUtil.assertFilesEqual(expectedOutputGff, outGff);
+        IOUtil.assertFilesEqual(expectedOutputGff.toPath(), outGff.toPath());
     }
 }

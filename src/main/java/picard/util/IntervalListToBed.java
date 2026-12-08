@@ -74,12 +74,12 @@ public class IntervalListToBed extends CommandLineProgram {
 
     @Override
     protected int doWork() {
-        IOUtil.assertFileIsReadable(INPUT);
-        IOUtil.assertFileIsWritable(OUTPUT);
+        IOUtil.assertFileIsReadable(INPUT.toPath());
+        IOUtil.assertFileIsWritable(OUTPUT.toPath());
 
         try (final AbstractFeatureReader<Interval, LineIterator> intervalsReader = AbstractFeatureReader.getFeatureReader(INPUT.getPath(), new IntervalListCodec(), false);
              CloseableIterator<Interval> intervalsToUse = getSortedIntervals(intervalsReader);
-             final BufferedWriter out = IOUtil.openFileForBufferedWriting(OUTPUT)) {
+             final BufferedWriter out = IOUtil.openFileForBufferedWriting(OUTPUT.toPath())) {
             intervalsToUse.stream().forEach(i -> generateOutput(i, out));
             return 0;
         } catch (Exception e) {

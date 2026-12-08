@@ -156,10 +156,10 @@ public class SamToFastqWithTags extends SamToFastq {
             final File result = (OUTPUT_DIR != null)
                     ? new File(OUTPUT_DIR, fileName)
                     : new File(FASTQ.getParent(), fileName);
-            IOUtil.assertFileIsWritable(result);
+            IOUtil.assertFileIsWritable(result.toPath());
             tagFiles.add(result);
         }
-        return tagFiles.stream().map(factory::newWriter).collect(Collectors.toList());
+        return tagFiles.stream().map(f -> factory.newWriter(f.toPath())).collect(Collectors.toList());
     }
 
     // Sets up the Groupings of Sequence Tags, Quality Tags, and Separator Strings so we dont have to calculate them for every loop

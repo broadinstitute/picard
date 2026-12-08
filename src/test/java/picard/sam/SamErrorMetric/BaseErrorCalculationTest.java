@@ -114,7 +114,7 @@ public class BaseErrorCalculationTest {
 
         try (
                 final ReferenceSequenceFileWalker referenceSequenceFileWalker =
-                        new ReferenceSequenceFileWalker(CommandLineProgramTest.CHR_M_REFERENCE)) {
+                        new ReferenceSequenceFileWalker(CommandLineProgramTest.CHR_M_REFERENCE.toPath())) {
 
             final SAMRecordSetBuilder builder = new SAMRecordSetBuilder();
             builder.getHeader().setSequenceDictionary(referenceSequenceFileWalker.getSequenceDictionary());
@@ -126,7 +126,7 @@ public class BaseErrorCalculationTest {
 
             try (final SAMFileWriter writer = new SAMFileWriterFactory()
                     .setCompressionLevel(2)
-                    .makeBAMWriter(builder.getHeader(), false, temp)) {
+                    .makeBAMWriter(builder.getHeader(), false, temp.toPath())) {
                 builder.forEach(writer::addAlignment);
             }
         }
@@ -137,8 +137,8 @@ public class BaseErrorCalculationTest {
     public void testOverlappingErrorCalculatorWithManyReads(final File temp) throws IOException {
 
         try (final ReferenceSequenceFileWalker referenceSequenceFileWalker =
-                     new ReferenceSequenceFileWalker(CommandLineProgramTest.CHR_M_REFERENCE.getAbsoluteFile());
-             final SamLocusIterator samLocusIterator = new SamLocusIterator(SamReaderFactory.make().open(temp));
+                     new ReferenceSequenceFileWalker(CommandLineProgramTest.CHR_M_REFERENCE.getAbsoluteFile().toPath());
+             final SamLocusIterator samLocusIterator = new SamLocusIterator(SamReaderFactory.make().open(temp.toPath()));
              final SamLocusAndReferenceIterator samLocusAndReferences = new SamLocusAndReferenceIterator(
                      referenceSequenceFileWalker, samLocusIterator)) {
 

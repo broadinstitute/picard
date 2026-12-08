@@ -107,7 +107,7 @@ public class CollectQualityYieldMetricsFlow extends SinglePassSamProgram {
 
     @Override
     protected void setup(final SAMFileHeader header, final File samFile) {
-        IOUtil.assertFileIsWritable(OUTPUT);
+        IOUtil.assertFileIsWritable(OUTPUT.toPath());
         this.collector = new QualityYieldMetricsCollectorFlow(INCLUDE_SECONDARY_ALIGNMENTS, INCLUDE_SUPPLEMENTAL_ALIGNMENTS, fbargs);
     }
 

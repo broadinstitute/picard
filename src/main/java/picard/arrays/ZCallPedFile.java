@@ -74,12 +74,12 @@ class ZCallPedFile {
      */
     public static ZCallPedFile fromFile(final File pedFile,
                                         final File mapFile) throws FileNotFoundException {
-        final String[] pedFileLines = IOUtil.slurpLines(pedFile).toArray(new String[0]);
+        final String[] pedFileLines = IOUtil.slurpLines(pedFile.toPath()).toArray(new String[0]);
         if (pedFileLines.length > 1) {
             throw new PicardException("Only single-sample .ped files are supported.");
         }
-        final String[] pedFileFields = IOUtil.slurp(pedFile).split("\\s");
-        final String[] mapFileLines = IOUtil.slurpLines(mapFile).toArray(new String[0]);
+        final String[] pedFileFields = IOUtil.slurp(pedFile.toPath()).split("\\s");
+        final String[] mapFileLines = IOUtil.slurpLines(mapFile.toPath()).toArray(new String[0]);
 
         final ZCallPedFile zCallPedFile = new ZCallPedFile();
 

@@ -324,9 +324,9 @@ public class GenotypeConcordance extends CommandLineProgram {
         final File summaryMetricsFile     = new File(OUTPUT + SUMMARY_METRICS_FILE_EXTENSION);
         final File detailedMetricsFile    = new File(OUTPUT + DETAILED_METRICS_FILE_EXTENSION);
         final File contingencyMetricsFile = new File(OUTPUT + CONTINGENCY_METRICS_FILE_EXTENSION);
-        IOUtil.assertFileIsWritable(summaryMetricsFile);
-        IOUtil.assertFileIsWritable(detailedMetricsFile);
-        IOUtil.assertFileIsWritable(contingencyMetricsFile);
+        IOUtil.assertFileIsWritable(summaryMetricsFile.toPath());
+        IOUtil.assertFileIsWritable(detailedMetricsFile.toPath());
+        IOUtil.assertFileIsWritable(contingencyMetricsFile.toPath());
 
         final GenotypeConcordanceSchemeFactory schemeFactory = new GenotypeConcordanceSchemeFactory();
         final GenotypeConcordanceScheme scheme = schemeFactory.getScheme(MISSING_SITES_HOM_REF);
@@ -489,7 +489,7 @@ public class GenotypeConcordance extends CommandLineProgram {
         if (OUTPUT_VCF) {
             final File outputVcfFile = new File(OUTPUT + OUTPUT_VCF_FILE_EXTENSION);
             final VariantContextWriterBuilder builder = new VariantContextWriterBuilder()
-                    .setOutputFile(outputVcfFile)
+                    .setOutputPath(outputVcfFile.toPath())
                     .setReferenceDictionary(callReader.getFileHeader().getSequenceDictionary())
                     .setOption(Options.ALLOW_MISSING_FIELDS_IN_HEADER)
                     .setOption(Options.INDEX_ON_THE_FLY);

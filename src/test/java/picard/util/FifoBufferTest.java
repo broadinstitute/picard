@@ -7,6 +7,7 @@ import org.testng.annotations.Test;
 
 import java.io.BufferedOutputStream;
 import java.io.File;
+import java.nio.file.Path;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -58,8 +59,8 @@ public class FifoBufferTest {
         }
 
         // Run the input file through the FifoBuffer and back into another file
-        final Md5CalculatingInputStream in = new Md5CalculatingInputStream(new FileInputStream(inputFile), (File) null);
-        final Md5CalculatingOutputStream out = new Md5CalculatingOutputStream(new FileOutputStream("/dev/null"), (File) null);
+        final Md5CalculatingInputStream in = new Md5CalculatingInputStream(new FileInputStream(inputFile), (Path) null);
+        final Md5CalculatingOutputStream out = new Md5CalculatingOutputStream(new FileOutputStream("/dev/null"), (Path) null);
         final PrintStream outStream = new PrintStream(out);
         final FifoBuffer buffer = new FifoBuffer(in, outStream);
         buffer.BUFFER_SIZE = 128 * 1024 * 1024;

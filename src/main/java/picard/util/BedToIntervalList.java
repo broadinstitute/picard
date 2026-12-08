@@ -117,13 +117,13 @@ public class BedToIntervalList extends CommandLineProgram {
 
     @Override
     protected int doWork() {
-        IOUtil.assertFileIsReadable(INPUT);
+        IOUtil.assertFileIsReadable(INPUT.toPath());
         if(INPUT.getPath().equals("/dev/stdin")) {
             throw new IllegalArgumentException("BedToIntervalList does not support reading from standard input - a file must be provided.");
         }
 
-        IOUtil.assertFileIsReadable(SEQUENCE_DICTIONARY);
-        IOUtil.assertFileIsWritable(OUTPUT);
+        IOUtil.assertFileIsReadable(SEQUENCE_DICTIONARY.toPath());
+        IOUtil.assertFileIsWritable(OUTPUT.toPath());
 
         try {
             // create a new header that we will assign the dictionary provided by the SAMSequenceDictionaryExtractor to.
@@ -222,7 +222,7 @@ public class BedToIntervalList extends CommandLineProgram {
             if (UNIQUE) {
                 out = out.uniqued();
             }
-            out.write(OUTPUT);
+            out.write(OUTPUT.toPath());
             LOG.info(String.format("Wrote %d intervals spanning a total of %d bases", out.getIntervals().size(),out.getBaseCount()));
 
         } catch (final IOException e) {

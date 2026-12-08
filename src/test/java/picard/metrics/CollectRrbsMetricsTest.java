@@ -56,7 +56,7 @@ public class CollectRrbsMetricsTest extends CommandLineProgramTest {
 
     @AfterTest
     private void tearDown() {
-        IOUtil.deleteDirectoryTree(rootTestDir);
+        IOUtil.deleteDirectoryTree(rootTestDir.toPath());
     }
 
     @Test

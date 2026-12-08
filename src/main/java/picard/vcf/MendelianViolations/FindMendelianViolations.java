@@ -191,7 +191,7 @@ public class FindMendelianViolations extends CommandLineProgram {
     // the files from the arguments before they can be realized (while keeping them final)
     private final Lazy<VCFHeader> inputHeader = new Lazy<>(
             () -> {
-                try (final VCFFileReader in = new VCFFileReader(INPUT)) {
+                try (final VCFFileReader in = new VCFFileReader(INPUT.toPath())) {
                     return in.getFileHeader();
                 }
             });
@@ -239,11 +239,11 @@ public class FindMendelianViolations extends CommandLineProgram {
         // Test and then load up the inputs
         ///////////////////////////////////////////////////////////////////////
         final boolean outputVcfs = VCF_DIR != null;
-        IOUtil.assertFileIsReadable(INPUT);
-        IOUtil.assertFileIsReadable(TRIOS);
-        IOUtil.assertFileIsWritable(OUTPUT);
+        IOUtil.assertFileIsReadable(INPUT.toPath());
+        IOUtil.assertFileIsReadable(TRIOS.toPath());
+        IOUtil.assertFileIsWritable(OUTPUT.toPath());
         if (outputVcfs) {
-            IOUtil.assertDirectoryIsWritable(VCF_DIR);
+            IOUtil.assertDirectoryIsWritable(VCF_DIR.toPath());
         }
 
         LOG.info("Loading and filtering trios.");
@@ -287,7 +287,7 @@ public class FindMendelianViolations extends CommandLineProgram {
                 LOG.info(String.format("Writing %s violation VCF to %s", trio.getFamilyId(), outputFile.getAbsolutePath()));
 
                 final VariantContextWriter out = new VariantContextWriterBuilder()
-                        .setOutputFile(outputFile)
+                        .setOutputPath(outputFile.toPath())
                         .unsetOption(INDEX_ON_THE_FLY)
                         .build();
 

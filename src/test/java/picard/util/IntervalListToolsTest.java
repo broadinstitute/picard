@@ -73,7 +73,7 @@ public class IntervalListToolsTest extends CommandLineProgramTest {
     private static final List<File> LARGER_EXPECTED_WITH_REMAINDER_FILES = Arrays.asList(new File(TEST_DATA_DIR, "largeScattersWithRemainder").listFiles());
     private static final List<IntervalList> LARGER_EXPECTED_WITH_REMAINDER_LISTS = LARGER_EXPECTED_WITH_REMAINDER_FILES.stream()
             .sorted().flatMap(l -> Arrays.asList(l.listFiles())
-                    .stream().map(f -> IntervalList.fromFile(f))).collect(Collectors.toList());
+                    .stream().map(f -> IntervalList.fromPath(f.toPath()))).collect(Collectors.toList());
     private static final boolean DEFAULT_INVERT_ARG = false;
     private static final boolean DEFAULT_UNIQUE_ARG = false;
     private static final IntervalListTools.Action DEFAULT_ACTION = IntervalListTools.Action.INTERSECT;
@@ -387,7 +387,7 @@ public class IntervalListToolsTest extends CommandLineProgramTest {
         final Iterator<IntervalList> intervals = tc.expectedScatter.iterator();
 
         for (final String fileName : files) {
-            final IntervalList intervalList = IntervalList.fromFile(new File(new File(ilOutDir, fileName), "scattered.interval_list"));
+            final IntervalList intervalList = IntervalList.fromPath(new File(new File(ilOutDir, fileName), "scattered.interval_list").toPath());
             final IntervalList expected = intervals.next();
 
             Assert.assertEquals(intervalList.getIntervals(), expected);
@@ -428,7 +428,7 @@ public class IntervalListToolsTest extends CommandLineProgramTest {
         final Iterator<IntervalList> intervals = tc.expectedScatter.iterator();
 
         for (final String fileName : files) {
-            final IntervalList intervalList = IntervalList.fromFile(new File(new File(ilOutDir, fileName), "scattered.interval_list"));
+            final IntervalList intervalList = IntervalList.fromPath(new File(new File(ilOutDir, fileName), "scattered.interval_list").toPath());
             final IntervalList expected = intervals.next();
 
             Assert.assertEquals(intervalList.getIntervals(), expected);
@@ -468,7 +468,7 @@ public class IntervalListToolsTest extends CommandLineProgramTest {
 
             Assert.assertEquals(runPicardCommandLine(args), 0);
         }
-        final IntervalList gather = IntervalList.fromFile(ilOut);
+        final IntervalList gather = IntervalList.fromPath(ilOut.toPath());
         final IntervalList original = IntervalList.fromPath(largeScatterable).uniqued();
 
         Assert.assertEquals(gather, original);
@@ -494,7 +494,7 @@ public class IntervalListToolsTest extends CommandLineProgramTest {
         args.add("ACTION=UNION");
         args.add("DONT_MERGE_ABUTTING="+dontMergeAbutting);
         Assert.assertEquals(runPicardCommandLine(args), 0);
-        final IntervalList gather = IntervalList.fromFile(ilOut);
+        final IntervalList gather = IntervalList.fromPath(ilOut.toPath());
         final IntervalList original = IntervalList.fromPath(outputPath);
 
         Assert.assertEquals(gather, original); // equal to expected output

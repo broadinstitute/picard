@@ -147,7 +147,7 @@ public class ViewSam extends CommandLineProgram {
         try {
             final CloseableIterator<SAMRecord> samRecordsIterator;
             final SamReader samReader = SamReaderFactory.makeDefault()
-                    .referenceSequence(REFERENCE_SEQUENCE)
+                    .referenceSequence(IOUtil.toPath(REFERENCE_SEQUENCE))
                     .open(SamInputResource.of(INPUT));
 
             // if we are only using the header or we aren't using intervals, then use the reader as the iterator.
@@ -155,9 +155,9 @@ public class ViewSam extends CommandLineProgram {
             if (HEADER_ONLY || INTERVAL_LIST == null) {
                 samRecordsIterator = samReader.iterator();
             } else {
-                IOUtil.assertFileIsReadable(INTERVAL_LIST);
+                IOUtil.assertFileIsReadable(INTERVAL_LIST.toPath());
 
-                final List<Interval> intervals = IntervalList.fromFile(INTERVAL_LIST).uniqued().getIntervals();
+                final List<Interval> intervals = IntervalList.fromPath(INTERVAL_LIST.toPath()).uniqued().getIntervals();
                 samRecordsIterator = new SamRecordIntervalIteratorFactory().makeSamRecordIntervalIterator(samReader, intervals, samReader.hasIndex());
             }
             final AsciiWriter writer = new AsciiWriter(printStream);

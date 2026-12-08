@@ -34,6 +34,7 @@ import htsjdk.samtools.util.PeekableIterator;
 import htsjdk.samtools.*;
 import htsjdk.samtools.DuplicateScoringStrategy.ScoringStrategy;
 import htsjdk.samtools.util.CloseableIterator;
+import htsjdk.samtools.util.IOUtil;
 import picard.sam.DuplicationMetricsFactory;
 import picard.sam.markduplicates.util.*;
 
@@ -130,7 +131,7 @@ public class MarkDuplicatesWithMateCigarIterator implements SAMRecordIterator {
 
         this.header = header;
         backingIterator = new PeekableIterator<SAMRecord>(iterator);
-        outputBuffer = new SamRecordTrackingBuffer<SamRecordWithOrdinalAndSetDuplicateReadFlag>(maxRecordsInRam, blockSize, tmpDirs, header, SamRecordWithOrdinalAndSetDuplicateReadFlag.class);
+        outputBuffer = new SamRecordTrackingBuffer<SamRecordWithOrdinalAndSetDuplicateReadFlag>(maxRecordsInRam, blockSize, IOUtil.filesToPaths(tmpDirs), header, SamRecordWithOrdinalAndSetDuplicateReadFlag.class);
 
         this.removeDuplicates = removeDuplicates;
         this.skipPairsWithNoMateCigar = skipPairsWithNoMateCigar;

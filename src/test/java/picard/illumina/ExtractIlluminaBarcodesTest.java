@@ -81,19 +81,19 @@ public class ExtractIlluminaBarcodesTest extends CommandLineProgramTest {
     @BeforeTest
     private void setUp() throws Exception {
         basecallsDir = Files.createTempDirectory("eib.tmp").toFile();
-        IOUtil.copyDirectoryTree(SINGLE_DATA_DIR, basecallsDir);
+        IOUtil.copyDirectoryTree(SINGLE_DATA_DIR.toPath(), basecallsDir.toPath());
 
         dual = Files.createTempDirectory("eib_dual.tmp").toFile();
-        IOUtil.copyDirectoryTree(DUAL_DATA_DIR, dual);
+        IOUtil.copyDirectoryTree(DUAL_DATA_DIR.toPath(), dual.toPath());
 
         qual = Files.createTempDirectory("eib_qual.tmp").toFile();
-        IOUtil.copyDirectoryTree(DUAL_DATA_DIR, qual);
+        IOUtil.copyDirectoryTree(DUAL_DATA_DIR.toPath(), qual.toPath());
 
         noSymlink = Files.createTempDirectory("eib_nosymlink.tmp").toFile();
-        IOUtil.copyDirectoryTree(HISEQX_DATA_DIR, noSymlink);
+        IOUtil.copyDirectoryTree(HISEQX_DATA_DIR.toPath(), noSymlink.toPath());
 
         cbcl = Files.createTempDirectory("eib_cbcl.tmp").toFile();
-        IOUtil.copyDirectoryTree(CBCL_DATA_DIR, cbcl);
+        IOUtil.copyDirectoryTree(CBCL_DATA_DIR.toPath(), cbcl.toPath());
         // For the cbcl test, we are deleting the '*barcode.txt.gz' files that exist in the test Basecalls directory
         // This is to prevent the error conditon that was briefly introduced which expected to find such files in that
         // directory before EIB was run on it.
@@ -106,11 +106,11 @@ public class ExtractIlluminaBarcodesTest extends CommandLineProgramTest {
 
     @AfterTest
     private void tearDown() {
-        IOUtil.deleteDirectoryTree(basecallsDir);
-        IOUtil.deleteDirectoryTree(dual);
-        IOUtil.deleteDirectoryTree(qual);
-        IOUtil.deleteDirectoryTree(noSymlink);
-        IOUtil.deleteDirectoryTree(cbcl);
+        IOUtil.deleteDirectoryTree(basecallsDir.toPath());
+        IOUtil.deleteDirectoryTree(dual.toPath());
+        IOUtil.deleteDirectoryTree(qual.toPath());
+        IOUtil.deleteDirectoryTree(noSymlink.toPath());
+        IOUtil.deleteDirectoryTree(cbcl.toPath());
     }
 
     @Test
@@ -223,7 +223,7 @@ public class ExtractIlluminaBarcodesTest extends CommandLineProgramTest {
         Assert.assertEquals(metricNoMatch.PF_READS, 112);
 
         // Check the barcode files themselves
-        final File[] barcodeFiles = IOUtil.getFilesMatchingRegexp(basecallsDir, "s_" + lane + "_\\d{4}_barcode.txt");
+        final File[] barcodeFiles = IlluminaFileUtil.getFilesMatchingRegexp(basecallsDir, "s_" + lane + "_\\d{4}_barcode.txt");
         Arrays.sort(barcodeFiles);
 
         final BasicInputParser barcodeParser = new BasicInputParser(true, barcodeFiles);

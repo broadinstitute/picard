@@ -230,13 +230,13 @@ public class CollectOxoGMetrics extends CommandLineProgram {
 
     @Override
     protected int doWork() {
-        IOUtil.assertFileIsReadable(INPUT);
-        IOUtil.assertFileIsWritable(OUTPUT);
-        if (INTERVALS != null) IOUtil.assertFileIsReadable(INTERVALS);
-        IOUtil.assertFileIsReadable(REFERENCE_SEQUENCE);
+        IOUtil.assertFileIsReadable(INPUT.toPath());
+        IOUtil.assertFileIsWritable(OUTPUT.toPath());
+        if (INTERVALS != null) IOUtil.assertFileIsReadable(INTERVALS.toPath());
+        IOUtil.assertFileIsReadable(REFERENCE_SEQUENCE.toPath());
 
-        final ReferenceSequenceFileWalker refWalker = new ReferenceSequenceFileWalker(REFERENCE_SEQUENCE);
-        final SamReader in = SamReaderFactory.makeDefault().referenceSequence(REFERENCE_SEQUENCE).open(INPUT);
+        final ReferenceSequenceFileWalker refWalker = new ReferenceSequenceFileWalker(REFERENCE_SEQUENCE.toPath());
+        final SamReader in = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(REFERENCE_SEQUENCE)).open(INPUT.toPath());
 
         if (!in.getFileHeader().getSequenceDictionary().isEmpty()) {
             SequenceDictionaryUtils.assertSequenceDictionariesEqual(
@@ -276,7 +276,7 @@ public class CollectOxoGMetrics extends CommandLineProgram {
         // Make an iterator that will filter out funny looking things
         final SamLocusIterator iterator;
         if (INTERVALS != null) {
-            final IntervalList intervals = IntervalList.fromFile(INTERVALS);
+            final IntervalList intervals = IntervalList.fromPath(INTERVALS.toPath());
             iterator = new SamLocusIterator(in, intervals.uniqued(), false);
         } else {
             iterator = new SamLocusIterator(in);

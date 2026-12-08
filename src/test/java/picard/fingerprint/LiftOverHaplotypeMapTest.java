@@ -61,7 +61,7 @@ public class LiftOverHaplotypeMapTest {
                 "OUTPUT=" + tmp.getAbsolutePath(), "SEQUENCE_DICTIONARY=" + HG_19_SD,
                 "CHAIN=" + CHAIN});
         final HaplotypeMap results = new HaplotypeMap(tmp);
-        try(final SamReader samReader = SamReaderFactory.makeDefault().open(new File(HG_19_SD))) {
+        try(final SamReader samReader = SamReaderFactory.makeDefault().open(new File(HG_19_SD).toPath())) {
             SequenceUtil.assertSequenceDictionariesEqual(
                     results.getHeader().getSequenceDictionary(),
                     samReader.getFileHeader().getSequenceDictionary());

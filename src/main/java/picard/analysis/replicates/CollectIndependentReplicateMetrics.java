@@ -187,24 +187,24 @@ public class CollectIndependentReplicateMetrics extends CommandLineProgram {
     @Override
     protected int doWork() {
 
-        IOUtil.assertFileIsReadable(VCF);
-        IOUtil.assertFileIsReadable(INPUT);
+        IOUtil.assertFileIsReadable(VCF.toPath());
+        IOUtil.assertFileIsReadable(INPUT.toPath());
 
         // get an iterator to reads that overlap the heterozygous sites
         final SamReader in = SamReaderFactory.makeDefault()
-                .referenceSequence(REFERENCE_SEQUENCE)
-                .open(INPUT);
+                .referenceSequence(IOUtil.toPath(REFERENCE_SEQUENCE))
+                .open(INPUT.toPath());
 
         if (!in.hasIndex()) {
             throw new PicardException("INPUT file must have an index.");
         }
 
-        IOUtil.assertFileIsWritable(OUTPUT);
+        IOUtil.assertFileIsWritable(OUTPUT.toPath());
         if (MATRIX_OUTPUT != null) {
-            IOUtil.assertFileIsWritable(MATRIX_OUTPUT);
+            IOUtil.assertFileIsWritable(MATRIX_OUTPUT.toPath());
         }
 
-        final VCFFileReader vcf = new VCFFileReader(VCF, false);
+        final VCFFileReader vcf = new VCFFileReader(VCF.toPath(), false);
         final VCFHeader vcfFileHeader = vcf.getFileHeader();
 
         SequenceDictionaryUtils.assertSequenceDictionariesEqual(
@@ -582,7 +582,7 @@ public class CollectIndependentReplicateMetrics extends CommandLineProgram {
     private SortedMap<QueryInterval, List<Allele>> getQueryIntervalsMap(final File vcf) {
 
         final Map<String, Integer> contigIndexMap = new HashMap<>();
-        final VCFFileReader vcfReader = new VCFFileReader(vcf, false);
+        final VCFFileReader vcfReader = new VCFFileReader(vcf.toPath(), false);
 
         // We want to look at unfiltered SNP sites for which the sample is genotyped as a het
         // with high quality.

@@ -169,7 +169,7 @@ public class BasicInputParser extends AbstractInputParser
     private static InputStream[] filesToInputStreams(final File[] files) {
         final InputStream[] result = new InputStream[files.length];
         for (int i = 0; i < files.length; i++) {
-            result[i] = IOUtil.openFileForReading(files[i]);
+            result[i] = IOUtil.openFileForReading(files[i].toPath());
         }
         return result;
     }

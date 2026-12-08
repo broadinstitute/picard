@@ -74,8 +74,8 @@ public class AddOATag extends CommandLineProgram {
 
     @Override
     protected int doWork() {
-        try (final SamReader reader = SamReaderFactory.makeDefault().referenceSequence(REFERENCE_SEQUENCE).open(IOUtil.getPath(INPUT));
-             final SAMFileWriter writer = new SAMFileWriterFactory().makeWriter(reader.getFileHeader(), true, IOUtil.getPath(OUTPUT), REFERENCE_SEQUENCE)) {
+        try (final SamReader reader = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(REFERENCE_SEQUENCE)).open(IOUtil.getPath(INPUT));
+             final SAMFileWriter writer = new SAMFileWriterFactory().makeWriter(reader.getFileHeader(), true, IOUtil.getPath(OUTPUT), IOUtil.toPath(REFERENCE_SEQUENCE))) {
                 writer.setProgressLogger(
                         new ProgressLogger(log, (int) 1e7, "Wrote", "records"));
 
@@ -99,7 +99,7 @@ public class AddOATag extends CommandLineProgram {
         if (intervalList == null) {
             return null;
         }
-        List<Interval> intervals = IntervalList.fromFile(intervalList).uniqued().getIntervals();
+        List<Interval> intervals = IntervalList.fromPath(intervalList.toPath()).uniqued().getIntervals();
         OverlapDetector<Interval> detector = new OverlapDetector<>(lhsBuffer, rhsBuffer);
         detector.addAll(intervals, intervals);
         return detector;

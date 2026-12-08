@@ -42,7 +42,7 @@ public class PerTilePerCycleFileUtil extends ParameterizedFileUtil {
 
         final File laneDir = base;
         final File[] tempCycleDirs;
-        tempCycleDirs = IOUtil.getFilesMatchingRegexp(laneDir, IlluminaFileUtil.CYCLE_SUBDIRECTORY_PATTERN);
+        tempCycleDirs = IlluminaFileUtil.getFilesMatchingRegexp(laneDir, IlluminaFileUtil.CYCLE_SUBDIRECTORY_PATTERN);
         if (tempCycleDirs == null || tempCycleDirs.length == 0) {
             return cycledMap;
         }

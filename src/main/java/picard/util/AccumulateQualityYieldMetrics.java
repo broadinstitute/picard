@@ -59,7 +59,7 @@ public class AccumulateQualityYieldMetrics extends CommandLineProgram {
     @Override
     protected int doWork() {
 
-        IOUtil.assertFileIsWritable(OUTPUT);
+        IOUtil.assertFileIsWritable(OUTPUT.toPath());
 
         // set up the output metric
         // note that useOriginalQualities does not matter here

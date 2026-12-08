@@ -100,7 +100,7 @@ public class ViewSamTest extends CommandLineProgramTest {
         viewSamPrintStream.close();
 
         // load the interval file
-        final IntervalList inputIntervalsList = IntervalList.fromFile(inputIntervalsFile);
+        final IntervalList inputIntervalsList = IntervalList.fromPath(inputIntervalsFile.toPath());
         // ViewSam internally utilizes uniqued intervals, so we will compare to the same
         final List<Interval> intervals = inputIntervalsList.uniqued().getIntervals();
 
@@ -108,7 +108,7 @@ public class ViewSamTest extends CommandLineProgramTest {
         // was written by the call to ViewSam with the given interval file.  This will give us
         // the "filtered" file that we can compare to the intervals and ensure that only
         // overlapped records were written
-        final SamReader samReader = SamReaderFactory.makeDefault().open(viewSamOutputFile);
+        final SamReader samReader = SamReaderFactory.makeDefault().open(viewSamOutputFile.toPath());
 
         // make sure the intervals file caused at least one match to be found
         boolean foundMatches = false;

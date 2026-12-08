@@ -377,9 +377,9 @@ public class CollectSamErrorMetrics extends CommandLineProgram {
     private int processData() {
         try (
                 final SamReader sam = SamReaderFactory.makeDefault()
-                        .referenceSequence(REFERENCE_SEQUENCE)
+                        .referenceSequence(IOUtil.toPath(REFERENCE_SEQUENCE))
                         .open(IOUtil.getPath(INPUT));
-                final ReferenceSequenceFileWalker referenceSequenceFileWalker = new ReferenceSequenceFileWalker(REFERENCE_SEQUENCE)
+                final ReferenceSequenceFileWalker referenceSequenceFileWalker = new ReferenceSequenceFileWalker(REFERENCE_SEQUENCE.toPath())
         ) {
             // Initialize our variants:
             initializeVcfDataSource();
@@ -461,7 +461,7 @@ public class CollectSamErrorMetrics extends CommandLineProgram {
         log.info("Using " + aggregatorList.size() + " aggregators.");
 
         aggregatorList.forEach(la ->
-                IOUtil.assertFileIsWritable(new File(OUTPUT + la.getSuffix() + FILE_EXTENSION)));
+                IOUtil.assertFileIsWritable(new File(OUTPUT + la.getSuffix() + FILE_EXTENSION).toPath()));
 
         // iterate over loci
         log.info("Starting iteration over loci");
@@ -510,8 +510,8 @@ public class CollectSamErrorMetrics extends CommandLineProgram {
             if (VCF != null) {
                 IOUtil.assertFileIsReadable(IOUtil.getPath(VCF));
             }
-            IOUtil.assertFileIsReadable(REFERENCE_SEQUENCE);
-            IOUtil.assertFilesAreReadable(INTERVALS);
+            IOUtil.assertFileIsReadable(REFERENCE_SEQUENCE.toPath());
+            IOUtil.assertPathsAreReadable(IOUtil.filesToPaths(INTERVALS));
         }
         catch (final IOException e) {
             log.error(e, "A problem occurred:", e.getMessage());
@@ -762,7 +762,7 @@ public class CollectSamErrorMetrics extends CommandLineProgram {
             }
 
             log.info("Reading IntervalList ", intervalListFile, ".");
-            final IntervalList temp = IntervalList.fromFile(intervalListFile);
+            final IntervalList temp = IntervalList.fromPath(intervalListFile.toPath());
             sequenceDictionary.assertSameDictionary(temp.getHeader().getSequenceDictionary());
 
             if (regionOfInterest == null) {

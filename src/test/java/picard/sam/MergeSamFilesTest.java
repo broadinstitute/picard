@@ -51,7 +51,7 @@ public class MergeSamFilesTest extends CommandLineProgramTest {
         final File unsortedInputTestDataDir = new File(TEST_DATA_DIR, "unsorted_input");
         final File mergedOutput = File.createTempFile("unsortedInputSortedOutputTest.", BamFileIoUtils.BAM_FILE_EXTENSION);
         mergedOutput.deleteOnExit();
-        final File mergedOutputIndex = new File(mergedOutput.getParent(), IOUtil.basename(mergedOutput)+ BAMIndex.BAI_INDEX_SUFFIX);
+        final File mergedOutputIndex = new File(mergedOutput.getParent(), IOUtil.basename(mergedOutput.toPath())+ BAMIndex.BAI_INDEX_SUFFIX);
         mergedOutputIndex.deleteOnExit();
 
         final String[] args = {
@@ -63,7 +63,7 @@ public class MergeSamFilesTest extends CommandLineProgramTest {
         };
         final int mergeExitStatus = runPicardCommandLine(args);
         Assert.assertEquals(mergeExitStatus, 0);
-        final SamReader reader = SamReaderFactory.makeDefault().open(mergedOutput);
+        final SamReader reader = SamReaderFactory.makeDefault().open(mergedOutput.toPath());
         Assert.assertEquals(reader.getFileHeader().getSortOrder(), SAMFileHeader.SortOrder.coordinate);
         Assert.assertTrue(reader.hasIndex());
         new ValidateSamTester().assertSamValid(mergedOutput);

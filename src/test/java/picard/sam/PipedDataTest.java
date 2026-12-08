@@ -100,7 +100,7 @@ public class PipedDataTest {
             Process process = processBuilder.start();
             Assert.assertEquals(process.waitFor(), 0);
 
-            final SamReader reader = SamReaderFactory.makeDefault().open(tmpOutput);
+            final SamReader reader = SamReaderFactory.makeDefault().open(tmpOutput.toPath());
             final long numOutputReads = StreamSupport.stream(reader.spliterator(), false).count();
             Assert.assertTrue(numOutputReads > 0);
             Assert.assertTrue(reader.getFileHeader().getReadGroups().size() > 0);

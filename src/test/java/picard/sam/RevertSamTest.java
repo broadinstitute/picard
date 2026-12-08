@@ -23,6 +23,7 @@
  */
 package picard.sam;
 
+import htsjdk.samtools.util.IOUtil;
 import htsjdk.io.IOPath;
 import htsjdk.samtools.*;
 import htsjdk.samtools.util.CloserUtil;
@@ -262,7 +263,7 @@ public class RevertSamTest extends CommandLineProgramTest {
             final String library) {
 
         outputFile.deleteOnExit();
-        final SamReader reader = SamReaderFactory.makeDefault().referenceSequence(referenceFasta).open(outputFile);
+        final SamReader reader = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(referenceFasta)).open(outputFile.toPath());
         final SAMFileHeader header = reader.getFileHeader();
         Assert.assertEquals(header.getSortOrder(), SAMFileHeader.SortOrder.queryname);
         Assert.assertEquals(header.getProgramRecords().size(), removeAlignmentInfo ? 0 : 1);
@@ -568,7 +569,7 @@ public class RevertSamTest extends CommandLineProgramTest {
 
         // Create a SAM file that has duplicate records
         final SamReader reader = SamReaderFactory.makeDefault().open(Paths.get(basicSamToRevert));
-        final SAMFileWriter writer = new SAMFileWriterFactory().makeSAMOrBAMWriter(reader.getFileHeader(), false, input);
+        final SAMFileWriter writer = new SAMFileWriterFactory().makeSAMOrBAMWriter(reader.getFileHeader(), false, input.toPath());
         int numDuplicated = 0;
         for (final SAMRecord rec : reader) {
             writer.addAlignment(rec);
@@ -619,8 +620,8 @@ public class RevertSamTest extends CommandLineProgramTest {
         };
         Assert.assertEquals(runPicardCommandLine("RevertSam", revertSamArgs), 0);
 
-        try (SamReader revertedReader = SamReaderFactory.makeDefault().referenceSequence(referenceFasta).open(outputRevert);
-             SamReader unmappedReader = SamReaderFactory.makeDefault().referenceSequence(referenceFasta).open(hardClippedUnmappedSam)) {
+        try (SamReader revertedReader = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(referenceFasta)).open(outputRevert.toPath());
+             SamReader unmappedReader = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(referenceFasta)).open(hardClippedUnmappedSam.toPath())) {
             final SAMRecordIterator revertedIterator = revertedReader.iterator();
             final SAMRecordIterator unmappedIterator = unmappedReader.iterator();
 

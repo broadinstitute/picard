@@ -36,11 +36,11 @@ public class FindMendelianViolationsTest {
                 System.err.println("Deleting " + vcfIndexFile);
                 vcfIndexFile.delete();
             }
-            IndexFactory.createDynamicIndex(vcfFile, new VCFCodec()).writeBasedOnFeatureFile(vcfFile);
+            IndexFactory.createDynamicIndex(vcfFile.toPath(), new VCFCodec()).writeBasedOnFeaturePath(vcfFile.toPath());
         }
         final File pedFile = new File(TEST_DATA_DIR, "NA12878.ped");
 
-        final File directoryForViolations = TestUtil.getTempDirectory("MendelianViolations", "temp");
+        final File directoryForViolations = TestUtil.getTempDirectoryAsPath("MendelianViolations", "temp").toFile();
         directoryForViolations.mkdir();
         final File violationsNA12878 = new File(directoryForViolations, "NA12878.vcf");
         final File violationsFAKE = new File(directoryForViolations, "FAKE.vcf");
@@ -142,7 +142,7 @@ public class FindMendelianViolationsTest {
 
         int results = 0;
         final Pattern pattern = Pattern.compile(".*"+regex+".*");
-        try (final LineIteratorImpl li = new LineIteratorImpl(new AsciiLineReader(IOUtil.openFileForReading(file)))) {
+        try (final LineIteratorImpl li = new LineIteratorImpl(new AsciiLineReader(IOUtil.openFileForReading(file.toPath())))) {
 
             while (li.hasNext()) {
                 final String line = li.next();

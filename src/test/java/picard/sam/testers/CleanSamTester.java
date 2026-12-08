@@ -41,7 +41,7 @@ public class CleanSamTester extends SamFileTester {
             validator.setVerbose(true, 1000);
             validator.setErrorsToIgnore(Arrays.asList(SAMValidationError.Type.MISSING_READ_GROUP));
             SamReaderFactory factory = SamReaderFactory.makeDefault().validationStringency(ValidationStringency.LENIENT);
-            SamReader samReader = factory.open(getOutput());
+            SamReader samReader = factory.open(getOutput().toPath());
             final SAMRecordIterator iterator = samReader.iterator();
             while (iterator.hasNext()) {
                 final SAMRecord rec = iterator.next();
@@ -53,7 +53,7 @@ public class CleanSamTester extends SamFileTester {
             CloserUtil.close(samReader);
 
             // Run validation on the output file
-            samReader = factory.open(getOutput());
+            samReader = factory.open(getOutput().toPath());
             final boolean validated = validator.validateSamFileVerbose(samReader, null);
             CloserUtil.close(samReader);
 

@@ -18,7 +18,7 @@ public class FlowReadGroupInfoUnitTest {
         final String inputDir = testResourceDir + "/input/";
 
         final Path inputFile = FileSystems.getDefault().getPath(inputDir, "sample_mc.bam");
-        final SamReader reader = SamReaderFactory.makeDefault().open(new File(inputFile.toString()));
+        final SamReader reader = SamReaderFactory.makeDefault().open(new File(inputFile.toString()).toPath());
         SAMFileHeader header = reader.getFileHeader();
         SAMReadGroupRecord rg1 = header.getReadGroup("UGAv3-72");
         FlowReadGroupInfo frg1 = new FlowReadGroupInfo(rg1);

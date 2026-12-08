@@ -114,13 +114,13 @@ public abstract class CollectTargetedMetrics<METRIC extends MultilevelMetrics, C
      * HsMetricsCalculator instance to do the real work.
      */
     protected int doWork() {
-        for (final File targetInterval : TARGET_INTERVALS) IOUtil.assertFileIsReadable(targetInterval);
-        IOUtil.assertFileIsReadable(INPUT);
-        IOUtil.assertFileIsWritable(OUTPUT);
-        if (PER_TARGET_COVERAGE != null) IOUtil.assertFileIsWritable(PER_TARGET_COVERAGE);
+        for (final File targetInterval : TARGET_INTERVALS) IOUtil.assertFileIsReadable(targetInterval.toPath());
+        IOUtil.assertFileIsReadable(INPUT.toPath());
+        IOUtil.assertFileIsWritable(OUTPUT.toPath());
+        if (PER_TARGET_COVERAGE != null) IOUtil.assertFileIsWritable(PER_TARGET_COVERAGE.toPath());
 
-        final SamReader reader = SamReaderFactory.makeDefault().referenceSequence(REFERENCE_SEQUENCE).open(INPUT);
-        final IntervalList targetIntervals = IntervalList.fromFiles(TARGET_INTERVALS);
+        final SamReader reader = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(REFERENCE_SEQUENCE)).open(INPUT.toPath());
+        final IntervalList targetIntervals = IntervalList.fromPaths(IOUtil.filesToPaths(TARGET_INTERVALS));
 
         // Validate that the targets and baits have the same references as the reads file
         SequenceDictionaryUtils.assertSequenceDictionariesEqual(
@@ -136,8 +136,8 @@ public abstract class CollectTargetedMetrics<METRIC extends MultilevelMetrics, C
 
         ReferenceSequenceFile ref = null;
         if (REFERENCE_SEQUENCE != null) {
-            IOUtil.assertFileIsReadable(REFERENCE_SEQUENCE);
-            ref = ReferenceSequenceFileFactory.getReferenceSequenceFile(REFERENCE_SEQUENCE);
+            IOUtil.assertFileIsReadable(REFERENCE_SEQUENCE.toPath());
+            ref = ReferenceSequenceFileFactory.getReferenceSequenceFile(REFERENCE_SEQUENCE.toPath());
             SequenceDictionaryUtils.assertSequenceDictionariesEqual(
                     reader.getFileHeader().getSequenceDictionary(),
                     INPUT.getAbsolutePath(),

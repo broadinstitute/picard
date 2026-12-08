@@ -25,7 +25,7 @@ public class TileMetricsUtilTest {
 
     @AfterClass
     public void cleanupTestDir() {
-        IOUtil.deleteDirectoryTree(testDir.toFile());
+        IOUtil.deleteDirectoryTree(testDir.toFile().toPath());
     }
 
     @DataProvider

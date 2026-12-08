@@ -66,7 +66,7 @@ public class LiftoverVcfTest extends CommandLineProgramTest {
 
     @AfterClass
     public void teardown() {
-        IOUtil.deleteDirectoryTree(OUTPUT_DATA_PATH);
+        IOUtil.deleteDirectoryTree(OUTPUT_DATA_PATH.toPath());
     }
 
     @DataProvider(name = "liftoverReverseStrand")
@@ -100,11 +100,11 @@ public class LiftoverVcfTest extends CommandLineProgramTest {
         };
         Assert.assertEquals(runPicardCommandLine(args), 0);
 
-        try (VCFFileReader liftReader = new VCFFileReader(liftOutputFile, false)) {
+        try (VCFFileReader liftReader = new VCFFileReader(liftOutputFile.toPath(), false)) {
             Assert.assertEquals(liftReader.iterator().stream().count(), expectedPassing, "The wrong number of variants were lifted over.");
         }
 
-        try (VCFFileReader rejectReader = new VCFFileReader(rejectOutputFile, false)) {
+        try (VCFFileReader rejectReader = new VCFFileReader(rejectOutputFile.toPath(), false)) {
             Assert.assertEquals(rejectReader.iterator().stream().count(), expectedFailing, "The wrong number of variants were rejected.");
         }
     }
@@ -130,7 +130,7 @@ public class LiftoverVcfTest extends CommandLineProgramTest {
         };
         Assert.assertEquals(runPicardCommandLine(args), 0);
 
-        final VCFFileReader liftReader = new VCFFileReader(liftOutputFile, false);
+        final VCFFileReader liftReader = new VCFFileReader(liftOutputFile.toPath(), false);
         for (final VariantContext vc : liftReader) {
             Assert.assertTrue(vc.hasAttribute("AF"));
 
@@ -267,7 +267,7 @@ public class LiftoverVcfTest extends CommandLineProgramTest {
 
         Assert.assertEquals(runPicardCommandLine(args), 0);
 
-        try (final VCFFileReader liftReader = new VCFFileReader(liftOutputFile, false)) {
+        try (final VCFFileReader liftReader = new VCFFileReader(liftOutputFile.toPath(), false)) {
             for (final VariantContext vc : liftReader) {
                 if (shouldWriteOriginalPosition) {
                     Assert.assertNotNull(vc.getAttribute(LiftoverVcf.ORIGINAL_CONTIG));
@@ -309,12 +309,12 @@ public class LiftoverVcfTest extends CommandLineProgramTest {
 
         Assert.assertEquals(runPicardCommandLine(args), 0);
         //check input/header
-        try (final VCFFileReader inputReader = new VCFFileReader(input, false)) {
+        try (final VCFFileReader inputReader = new VCFFileReader(input.toPath(), false)) {
             final VCFHeader header = inputReader.getFileHeader();
             Assert.assertNull(header.getOtherHeaderLine("reference"));
         }
         //try to open with / without index
-        try (final VCFFileReader liftReader = new VCFFileReader(liftOutputFile, !disableSort)) {
+        try (final VCFFileReader liftReader = new VCFFileReader(liftOutputFile.toPath(), !disableSort)) {
             final VCFHeader header = liftReader.getFileHeader();
             Assert.assertNotNull(header.getOtherHeaderLine("reference"));
             try (final CloseableIterator<VariantContext> iter = liftReader.iterator()) {
@@ -378,7 +378,7 @@ public class LiftoverVcfTest extends CommandLineProgramTest {
 
         Assert.assertEquals(runPicardCommandLine(args), 0);
 
-        try (final VCFFileReader liftReader = new VCFFileReader(liftOutputFile, false)) {
+        try (final VCFFileReader liftReader = new VCFFileReader(liftOutputFile.toPath(), false)) {
             Assert.assertTrue(liftReader.getFileHeader().hasInfoLine(LiftoverUtils.SWAPPED_ALLELES));
             for (final VariantContext vc : liftReader) {
                 Assert.assertFalse(vc.hasAttribute(LiftoverVcf.ORIGINAL_CONTIG));
@@ -665,7 +665,7 @@ public class LiftoverVcfTest extends CommandLineProgramTest {
     @Test(dataProvider = "indelFlipData")
     public void testFlipIndel(final VariantContext source, final ReferenceSequence reference, final VariantContext result) {
 
-        final LiftOver liftOver = new LiftOver(CHAIN_FILE);
+        final LiftOver liftOver = new LiftOver(CHAIN_FILE.toPath());
         final Interval originalLocus = new Interval(source.getContig(), source.getStart(), source.getEnd());
         final Interval target = liftOver.liftOver(originalLocus);
         if (target != null && !target.isNegativeStrand()) {
@@ -697,7 +697,7 @@ public class LiftoverVcfTest extends CommandLineProgramTest {
     @Test(dataProvider = "indelFlipDataWithOriginalAllele")
     public void testFlipIndelWithOriginalAlleles(final VariantContext source, final ReferenceSequence reference, final VariantContext result) {
 
-        final LiftOver liftOver = new LiftOver(CHAIN_FILE);
+        final LiftOver liftOver = new LiftOver(CHAIN_FILE.toPath());
         final Interval originalLocus = new Interval(source.getContig(), source.getStart(), source.getEnd());
         final Interval target = liftOver.liftOver(originalLocus);
         if (target != null && !target.isNegativeStrand()) {
@@ -1046,9 +1046,9 @@ public class LiftoverVcfTest extends CommandLineProgramTest {
         int stop = 4;
         int offset;
 
-        final ReferenceSequence twoIntervalChainReference = new FastaSequenceFile(TWO_INTERVALS_REFERENCE_FILE, false).nextSequence();
+        final ReferenceSequence twoIntervalChainReference = new FastaSequenceFile(TWO_INTERVALS_REFERENCE_FILE.toPath(), false).nextSequence();
 
-        final LiftOver liftOver = new LiftOver(TWO_INTERVAL_CHAIN_FILE);
+        final LiftOver liftOver = new LiftOver(TWO_INTERVAL_CHAIN_FILE.toPath());
 
         // trivial snp
         builder.source("test1");
@@ -1286,8 +1286,8 @@ public class LiftoverVcfTest extends CommandLineProgramTest {
         final Allele DEL = Allele.create("*", false);
         final Allele nonRef = Allele.create("<*>", false);
 
-        final LiftOver liftOver = new LiftOver(TWO_INTERVAL_CHAIN_FILE);
-        final LiftOver liftOverRC = new LiftOver(CHAIN_FILE);
+        final LiftOver liftOver = new LiftOver(TWO_INTERVAL_CHAIN_FILE.toPath());
+        final LiftOver liftOverRC = new LiftOver(CHAIN_FILE.toPath());
 
         builder.source("test1");
         int start = 10;

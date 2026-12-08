@@ -109,9 +109,9 @@ public class CollectJumpingLibraryMetrics extends CommandLineProgram {
     protected int doWork() {
 
         for (File f : INPUT) {
-            IOUtil.assertFileIsReadable(f);
+            IOUtil.assertFileIsReadable(f.toPath());
         }
-        IOUtil.assertFileIsWritable(OUTPUT);
+        IOUtil.assertFileIsWritable(OUTPUT.toPath());
 
         Histogram<Integer> innieHistogram = new Histogram<Integer>();
         Histogram<Integer> outieHistogram = new Histogram<Integer>();
@@ -127,7 +127,7 @@ public class CollectJumpingLibraryMetrics extends CommandLineProgram {
         double chimeraSizeMinimum = Math.max(getOutieMode(), (double) CHIMERA_KB_MIN);
 
         for (File f : INPUT) {
-            SamReader reader = SamReaderFactory.makeDefault().referenceSequence(REFERENCE_SEQUENCE).open(f);
+            SamReader reader = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(REFERENCE_SEQUENCE)).open(f.toPath());
 
             if (reader.getFileHeader().getSortOrder() != SAMFileHeader.SortOrder.coordinate) {
                 throw new PicardException("SAM file must " + f.getName() + " must be sorted in coordintate order");
@@ -234,7 +234,7 @@ public class CollectJumpingLibraryMetrics extends CommandLineProgram {
         Histogram<Integer> histo = new Histogram<Integer>();
 
         for (File f : INPUT) {
-            SamReader reader = SamReaderFactory.makeDefault().referenceSequence(REFERENCE_SEQUENCE).open(f);
+            SamReader reader = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(REFERENCE_SEQUENCE)).open(f.toPath());
             int sampled = 0;
             for (Iterator<SAMRecord> it = reader.iterator(); it.hasNext() && sampled < samplePerFile; ) {
                 SAMRecord sam = it.next();

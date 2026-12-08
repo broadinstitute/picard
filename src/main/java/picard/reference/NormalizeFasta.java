@@ -58,15 +58,15 @@ public class NormalizeFasta extends CommandLineProgram {
 
     @Override
     protected int doWork() {
-        IOUtil.assertFileIsReadable(INPUT);
-        IOUtil.assertFileIsWritable(OUTPUT);
+        IOUtil.assertFileIsReadable(INPUT.toPath());
+        IOUtil.assertFileIsWritable(OUTPUT.toPath());
 
         if (INPUT.getAbsoluteFile().equals(OUTPUT.getAbsoluteFile())) {
             throw new IllegalArgumentException("Input and output cannot be the same file.");
         }
 
-        final ReferenceSequenceFile ref = ReferenceSequenceFileFactory.getReferenceSequenceFile(INPUT, TRUNCATE_SEQUENCE_NAMES_AT_WHITESPACE);
-        final BufferedWriter out = IOUtil.openFileForBufferedWriting(OUTPUT);
+        final ReferenceSequenceFile ref = ReferenceSequenceFileFactory.getReferenceSequenceFile(INPUT.toPath(), TRUNCATE_SEQUENCE_NAMES_AT_WHITESPACE);
+        final BufferedWriter out = IOUtil.openFileForBufferedWriting(OUTPUT.toPath());
 
         ReferenceSequence seq = null;
         while ((seq = ref.nextSequence()) != null) {

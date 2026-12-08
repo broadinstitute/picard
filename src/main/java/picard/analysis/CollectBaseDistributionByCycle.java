@@ -113,7 +113,7 @@ public class CollectBaseDistributionByCycle extends SinglePassSamProgram {
     @Override
     protected void setup(final SAMFileHeader header, final File samFile) {
         if(CHART_OUTPUT != null){
-            IOUtil.assertFileIsWritable(CHART_OUTPUT);
+            IOUtil.assertFileIsWritable(CHART_OUTPUT.toPath());
         }
         final List<SAMReadGroupRecord> readGroups = header.getReadGroups();
         if (readGroups.size() == 1) {

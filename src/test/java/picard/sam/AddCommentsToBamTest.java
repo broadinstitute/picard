@@ -35,7 +35,7 @@ public class AddCommentsToBamTest extends CommandLineProgramTest {
         outputFile.deleteOnExit();
         runIt(INPUT_FILE, outputFile, commentList);
 
-        final SAMFileHeader newHeader = SamReaderFactory.makeDefault().getFileHeader(outputFile);
+        final SAMFileHeader newHeader = SamReaderFactory.makeDefault().getFileHeader(outputFile.toPath());
 
         // The original comments are massaged when they're added to the header. Perform the same massaging here,
         // and then compare the lists

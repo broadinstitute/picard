@@ -117,8 +117,8 @@ public class MarkDuplicatesWithMateCigar extends AbstractMarkDuplicatesCommandLi
      */
     protected int doWork() {
         IOUtil.assertInputsAreValid(INPUT);
-        IOUtil.assertFileIsWritable(OUTPUT);
-        IOUtil.assertFileIsWritable(METRICS_FILE);
+        IOUtil.assertFileIsWritable(OUTPUT.toPath());
+        IOUtil.assertFileIsWritable(METRICS_FILE.toPath());
 
         // Open the inputs
         final SamHeaderAndIterator headerAndIterator = openInputs(true);
@@ -142,8 +142,8 @@ public class MarkDuplicatesWithMateCigar extends AbstractMarkDuplicatesCommandLi
         // Open the output
         final SAMFileWriter out = new SAMFileWriterFactory().makeWriter(outputHeader,
                 true,
-                OUTPUT,
-                REFERENCE_SEQUENCE);
+                OUTPUT.toPath(),
+                IOUtil.toPath(REFERENCE_SEQUENCE));
 
         // Create the mark duplicate iterator.  The duplicate marking is handled by the iterator, conveniently.
         final MarkDuplicatesWithMateCigarIterator iterator = new MarkDuplicatesWithMateCigarIterator(headerAndIterator.header,

@@ -117,9 +117,9 @@ public class ConvertSequencingArtifactToOxoG extends CommandLineProgram {
 
     @Override
     protected int doWork() {
-        IOUtil.assertFileIsReadable(PRE_ADAPTER_IN);
-        IOUtil.assertFileIsReadable(BAIT_BIAS_IN);
-        IOUtil.assertFileIsWritable(OXOG_OUT);
+        IOUtil.assertFileIsReadable(PRE_ADAPTER_IN.toPath());
+        IOUtil.assertFileIsReadable(BAIT_BIAS_IN.toPath());
+        IOUtil.assertFileIsWritable(OXOG_OUT.toPath());
 
         final List<PreAdapterDetailMetrics> preAdapterDetailMetricsList = MetricsFile.readBeans(PRE_ADAPTER_IN);
         final List<BaitBiasDetailMetrics> baitBiasDetailMetricsList = MetricsFile.readBeans(BAIT_BIAS_IN);

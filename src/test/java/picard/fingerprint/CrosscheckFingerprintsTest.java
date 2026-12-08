@@ -359,7 +359,7 @@ public class CrosscheckFingerprintsTest extends CommandLineProgramTest {
             Assert.assertEquals(clusterer.instanceMain(args), 0);
         }
 
-        IOUtil.assertFileIsReadable(cluster);
+        IOUtil.assertFileIsReadable(cluster.toPath());
 
         final MetricsFile<ClusteredCrosscheckMetric, Comparable<?>> metricsOutput = new MetricsFile<>();
         metricsOutput.read(new FileReader(cluster));

@@ -21,6 +21,8 @@ import picard.cmdline.programgroups.ReadDataManipulationProgramGroup;
 
 import java.io.File;
 import java.util.List;
+import java.nio.file.Path;
+import java.util.stream.Collectors;
 
 /**
  * Concatenate efficiently BAM files that resulted from a scattered parallel analysis.
@@ -94,16 +96,15 @@ public class GatherBamFiles extends CommandLineProgram {
 
     @Override
     protected int doWork() {
-        final List<File> inputs = IOUtil.unrollFiles(
-                INPUT,
+        final List<File> inputs = IOUtil.unrollPaths(IOUtil.filesToPaths(INPUT),
                 FileExtensions.BAM,
                 FileExtensions.SAM,
-                FileExtensions.CRAM);
-        for (final File f : inputs) IOUtil.assertFileIsReadable(f);
-        IOUtil.assertFileIsWritable(OUTPUT);
+                FileExtensions.CRAM).stream().map(Path::toFile).collect(Collectors.toList());
+        for (final File f : inputs) IOUtil.assertFileIsReadable(f.toPath());
+        IOUtil.assertFileIsWritable(OUTPUT.toPath());
 
         if (determineBlockCopyingStatus(inputs)) {
-            BamFileIoUtils.gatherWithBlockCopying(inputs, OUTPUT, CREATE_INDEX, CREATE_MD5_FILE);
+            BamFileIoUtils.gatherWithBlockCopying(IOUtil.filesToPaths(inputs), OUTPUT.toPath(), CREATE_INDEX, CREATE_MD5_FILE);
         } else {
             gatherNormally(inputs, OUTPUT, CREATE_INDEX, CREATE_MD5_FILE, REFERENCE_SEQUENCE);
         }
@@ -114,7 +115,7 @@ public class GatherBamFiles extends CommandLineProgram {
     private boolean determineBlockCopyingStatus(final List<File> inputs) {
         boolean useBlockCopying = true;
         for (final File f : inputs) {
-            if (!BamFileIoUtils.isBamFile(f)) {
+            if (!BamFileIoUtils.isBamFile(f.toPath())) {
                 useBlockCopying = false;
             }
         }
@@ -129,17 +130,17 @@ public class GatherBamFiles extends CommandLineProgram {
                                        final File referenceFasta) {
         final SAMFileHeader header;
         {
-            header = SamReaderFactory.makeDefault().referenceSequence(referenceFasta).getFileHeader(inputs.get(0));
+            header = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(referenceFasta)).getFileHeader(inputs.get(0).toPath());
         }
 
         final SAMFileWriter out = new SAMFileWriterFactory()
                 .setCreateIndex(createIndex)
                 .setCreateMd5File(createMd5)
-                .makeWriter(header, true, output, referenceFasta);
+                .makeWriter(header, true, output.toPath(), IOUtil.toPath(referenceFasta));
 
         for (final File f : inputs) {
             log.info("Gathering " + f.getAbsolutePath());
-            final SamReader in = SamReaderFactory.makeDefault().referenceSequence(referenceFasta).open(f);
+            final SamReader in = SamReaderFactory.makeDefault().referenceSequence(IOUtil.toPath(referenceFasta)).open(f.toPath());
             for (final SAMRecord rec : in) out.addAlignment(rec);
             CloserUtil.close(in);
         }

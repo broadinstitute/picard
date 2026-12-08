@@ -29,7 +29,7 @@ public class BedToIntervalListTest {
         program.doWork();
 
         // Assert they are equal
-        IOUtil.assertFilesEqual(new File(inputBedFile.getAbsolutePath() + ".interval_list"), outputFile);
+        IOUtil.assertFilesEqual(new File(inputBedFile.getAbsolutePath() + ".interval_list").toPath(), outputFile.toPath());
     }
 
 

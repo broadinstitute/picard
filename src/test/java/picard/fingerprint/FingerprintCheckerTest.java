@@ -340,7 +340,7 @@ public class FingerprintCheckerTest {
 
     @Test(dataProvider = "queryableData")
     public void testQueryable(final File vcf, boolean expectedQueryable) {
-        try (VCFFileReader reader = new VCFFileReader(vcf, false)) {
+        try (VCFFileReader reader = new VCFFileReader(vcf.toPath(), false)) {
             Assert.assertEquals(reader.isQueryable(), expectedQueryable);
         }
     }
@@ -396,7 +396,7 @@ public class FingerprintCheckerTest {
 
         final File fasta = new File(TEST_DATA_DIR, "reference.fasta");
 
-        try (final ReferenceSequenceFile ref = ReferenceSequenceFileFactory.getReferenceSequenceFile(fasta)) {
+        try (final ReferenceSequenceFile ref = ReferenceSequenceFileFactory.getReferenceSequenceFile(fasta.toPath())) {
             final VariantContext vc = FingerprintUtils.getVariantContext(ref, "test", hp, true).iterator().next();
             Assert.assertTrue(MathUtil.max(MathUtil.promote(vc.getGenotype(0).getPL())) > 0);
         }

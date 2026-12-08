@@ -484,7 +484,7 @@ public class CollectSamErrorMetricsTest {
 
     @AfterTest()
     public void cleanup() {
-        IOUtil.deleteDirectoryTree(OUTPUT_DATA_PATH);
+        IOUtil.deleteDirectoryTree(OUTPUT_DATA_PATH.toPath());
     }
 
     @DataProvider
@@ -656,7 +656,7 @@ public class CollectSamErrorMetricsTest {
         final int priorQ = 30;
 
         try (final ReferenceSequenceFileWalker referenceSequenceFileWalker =
-                        new ReferenceSequenceFileWalker(CommandLineProgramTest.CHR_M_REFERENCE)) {
+                        new ReferenceSequenceFileWalker(CommandLineProgramTest.CHR_M_REFERENCE.toPath())) {
 
             final SAMRecordSetBuilder builder = new SAMRecordSetBuilder();
             builder.getHeader().setSequenceDictionary(referenceSequenceFileWalker.getSequenceDictionary());
@@ -668,7 +668,7 @@ public class CollectSamErrorMetricsTest {
 
             try (final SAMFileWriter writer = new SAMFileWriterFactory()
                     .setCompressionLevel(2)
-                    .makeBAMWriter(builder.getHeader(), false, temp)) {
+                    .makeBAMWriter(builder.getHeader(), false, temp.toPath())) {
                 builder.forEach(writer::addAlignment);
             }
         }

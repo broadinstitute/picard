@@ -233,7 +233,7 @@ public class FastqToSamTest extends CommandLineProgramTest {
             Assert.fail("Failed to pipe data from stdin to FastqToSam", e);
         }
 
-        try(final SamReader samReader = SamReaderFactory.makeDefault().open(output)) {
+        try(final SamReader samReader = SamReaderFactory.makeDefault().open(output.toPath())) {
             long actualCount = samReader.iterator().stream().count();
             Assert.assertEquals(actualCount, 1);
         }
@@ -308,8 +308,8 @@ public class FastqToSamTest extends CommandLineProgramTest {
     @BeforeClass
     public static void beforeClass() throws IOException {
         final File dummyFile = newTempFile("dummy");
-        freader1 = new FastqReader(dummyFile);
-        freader2 = new FastqReader(dummyFile);
+        freader1 = new FastqReader(dummyFile.toPath());
+        freader2 = new FastqReader(dummyFile.toPath());
     }
 
     @DataProvider(name = "okPairNames")
@@ -361,7 +361,7 @@ public class FastqToSamTest extends CommandLineProgramTest {
                        final boolean permissiveFormat,
                        final boolean useSequentialFastqs) throws IOException {
         final File samFile = convertFile(fastqFilename1, fastqFilename2, version, permissiveFormat, useSequentialFastqs);
-        final SamReader samReader = SamReaderFactory.makeDefault().open(samFile);
+        final SamReader samReader = SamReaderFactory.makeDefault().open(samFile.toPath());
         final SAMRecordIterator iterator = samReader.iterator();
         int actualCount = 0;
         while (iterator.hasNext()) {

@@ -138,7 +138,7 @@ public class CompareMetrics extends CommandLineProgram {
 
     @Override
     protected int doWork() {
-        IOUtil.assertFilesAreReadable(INPUT);
+        IOUtil.assertPathsAreReadable(IOUtil.filesToPaths(INPUT));
         try {
             final int retVal = compareMetricsFiles(INPUT.get(0), INPUT.get(1));
             final String status = retVal == 0 ? "equal" : "NOT equal";
@@ -169,7 +169,7 @@ public class CompareMetrics extends CommandLineProgram {
         final List<String> errs = new ArrayList<>();
 
         if (OUTPUT != null) {
-            IOUtil.assertFileIsWritable(OUTPUT);
+            IOUtil.assertFileIsWritable(OUTPUT.toPath());
         }
 
         if (METRIC_ALLOWABLE_RELATIVE_CHANGE != null) {

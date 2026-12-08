@@ -65,7 +65,7 @@ public class RExecutor {
     public static int executeFromClasspath(final String rScriptName, final String... arguments) {
         final File scriptFile = writeScriptFile(rScriptName);
         final int returnCode = executeFromFile(scriptFile, arguments);
-        htsjdk.samtools.util.IOUtil.deleteFiles(scriptFile);
+        htsjdk.samtools.util.IOUtil.deletePaths(scriptFile.toPath());
         return returnCode;
     }
 
@@ -98,7 +98,7 @@ public class RExecutor {
                 throw new IllegalArgumentException("Script [" + rScriptName + "] not found in classpath");
             }
             final File scriptFile = File.createTempFile("script", ".R");
-            scriptFileStream = IOUtil.openFileForWriting(scriptFile);
+            scriptFileStream = IOUtil.openFileForWriting(scriptFile.toPath());
             IOUtil.copyStream(scriptStream, scriptFileStream);
             return scriptFile;
         } catch (IOException e) {

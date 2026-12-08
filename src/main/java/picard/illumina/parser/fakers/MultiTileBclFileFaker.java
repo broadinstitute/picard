@@ -45,7 +45,7 @@ public class MultiTileBclFileFaker extends FileFaker {
         if (BclReader.isGzipped(bcl)) {
             outputStream = new GZIPOutputStream(new FileOutputStream(bcl));
         } else if (BclReader.isBlockGzipped(bcl)) {
-            outputStream = new BlockCompressedOutputStream(bcl);
+            outputStream = new BlockCompressedOutputStream(bcl.toPath());
         } else {
             outputStream = new FileOutputStream(bcl);
         }

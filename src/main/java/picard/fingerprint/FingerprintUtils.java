@@ -75,7 +75,7 @@ public class FingerprintUtils {
                                         final String source,
                                         final boolean representativeOnly) throws IOException {
 
-        try (final ReferenceSequenceFile ref = ReferenceSequenceFileFactory.getReferenceSequenceFile(referenceSequenceFileName);
+        try (final ReferenceSequenceFile ref = ReferenceSequenceFileFactory.getReferenceSequenceFile(referenceSequenceFileName.toPath());
              final VariantContextWriter variantContextWriter = getVariantContextWriter(outputFile, referenceSequenceFileName, sample, source, ref)) {
 
             createVCSetFromFingerprint(fingerprint, ref, sample, representativeOnly).forEach(variantContextWriter::add);
@@ -89,7 +89,7 @@ public class FingerprintUtils {
                                                                 final ReferenceSequenceFile ref) {
         final VariantContextWriter variantContextWriter = new VariantContextWriterBuilder()
                 .setReferenceDictionary(ref.getSequenceDictionary())
-                .setOutputFile(outputFile).build();
+                .setOutputPath(outputFile.toPath()).build();
 
         final Set<VCFHeaderLine> lines = new LinkedHashSet<>();
         lines.add(new VCFHeaderLine("reference", referenceSequenceFileName.getAbsolutePath()));
