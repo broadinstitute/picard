@@ -125,104 +125,118 @@ public class CbclReader extends BaseBclReader implements CloseableIterator<CbclD
                     }
 
                     final InputStream stream = open(bclFile, false, false, false);
-                    int read = stream.read(byteBuffer.array());
+                    try {
+                        int read = stream.read(byteBuffer.array());
 
-                    //we need to read the first 6 bytes to determine the header size
-                    if (read != INITIAL_HEADER_SIZE) {
-                        throw new RuntimeIOException(String.format("BCL %s has invalid header structure.", bclFile.getAbsoluteFile()));
-                    }
-
-                    final short version = byteBuffer.getShort();
-                    headerSize = byteBuffer.getInt();
-
-                    final ByteBuffer headerBuffer = ByteBuffer.allocate(headerSize - INITIAL_HEADER_SIZE);
-                    headerBuffer.order(ByteOrder.LITTLE_ENDIAN);
-
-                    read = stream.read(headerBuffer.array());
-                    if (read != headerSize - INITIAL_HEADER_SIZE) {
-                        throw new PicardException(String.format("BCL %s has invalid header structure.", bclFile.getAbsoluteFile()));
-                    }
-
-                    final byte bitsPerBasecall = headerBuffer.get();
-                    final byte bitsPerQualityScore = headerBuffer.get();
-
-                    if (bitsPerBasecall != 2 && bitsPerBasecall != bitsPerQualityScore) {
-                        throw new PicardException("CBCL data not encoded in nibbles. (not currently supported) bitsPerBasecall : "
-                                + bitsPerBasecall + " bitsPerQualityScore : " + bitsPerQualityScore);
-                    }
-
-                    final int numberOfBins = headerBuffer.getInt();
-
-                    final byte[] qualityBins = new byte[numberOfBins];
-                    //each bin has a pair of 4 byte mappings
-                    for (int j = 0; j < numberOfBins; j++) {
-                        headerBuffer.getInt(); // first int is "from" value, which we don't need
-                        final int to = headerBuffer.getInt();
-                        qualityBins[j] = (byte) to;
-                    }
-                    long filePos = 0;
-
-                    final int numTiles = headerBuffer.getInt();
-                    TileData tileInfo = null;
-                    for (int j = 0; j < numTiles; j++) {
-                        final int tile = headerBuffer.getInt();
-                        final int numClustersInTile = headerBuffer.getInt();
-                        final int uncompressedBlockSize = headerBuffer.getInt();
-                        final int compressedBlockSize = headerBuffer.getInt();
-                        final TileData tileData = new TileData(tile, numClustersInTile, uncompressedBlockSize, compressedBlockSize, filePos);
-                        allTiles.get(i + 1).add(tileData);
-                        if (tile == tileNum) {
-                            tileInfo = tileData;
+                        //we need to read the first 6 bytes to determine the header size
+                        if (read != INITIAL_HEADER_SIZE) {
+                            throw new RuntimeIOException(String.format("BCL %s has invalid header structure.", bclFile.getAbsoluteFile()));
                         }
-                        filePos += compressedBlockSize;
-                    }
 
-                    final boolean pfExcluded = headerBuffer.get() == 1;
-                    //try the next surface if we didn't find the tile
-                    if (tileInfo == null) {
-                        continue;
-                    }
+                        final short version = byteBuffer.getShort();
+                        headerSize = byteBuffer.getInt();
 
-                    cycleData[i] = new CycleData(version, headerSize, bitsPerBasecall, bitsPerQualityScore, numberOfBins, qualityBins, numTiles, tileInfo, pfExcluded);
-                    this.streams[i] = stream;
-                    this.streamFiles[i] = bclFile;
-                    byteBuffer.clear();
-                    headerBuffer.clear();
+                        final ByteBuffer headerBuffer = ByteBuffer.allocate(headerSize - INITIAL_HEADER_SIZE);
+                        headerBuffer.order(ByteOrder.LITTLE_ENDIAN);
+
+                        read = stream.read(headerBuffer.array());
+                        if (read != headerSize - INITIAL_HEADER_SIZE) {
+                            throw new PicardException(String.format("BCL %s has invalid header structure.", bclFile.getAbsoluteFile()));
+                        }
+
+                        final byte bitsPerBasecall = headerBuffer.get();
+                        final byte bitsPerQualityScore = headerBuffer.get();
+
+                        if (bitsPerBasecall != 2 && bitsPerBasecall != bitsPerQualityScore) {
+                            throw new PicardException("CBCL data not encoded in nibbles. (not currently supported) bitsPerBasecall : "
+                                    + bitsPerBasecall + " bitsPerQualityScore : " + bitsPerQualityScore);
+                        }
+
+                        final int numberOfBins = headerBuffer.getInt();
+
+                        final byte[] qualityBins = new byte[numberOfBins];
+                        //each bin has a pair of 4 byte mappings
+                        for (int j = 0; j < numberOfBins; j++) {
+                            headerBuffer.getInt(); // first int is "from" value, which we don't need
+                            final int to = headerBuffer.getInt();
+                            qualityBins[j] = (byte) to;
+                        }
+                        long filePos = 0;
+
+                        final int numTiles = headerBuffer.getInt();
+                        TileData tileInfo = null;
+                        for (int j = 0; j < numTiles; j++) {
+                            final int tile = headerBuffer.getInt();
+                            final int numClustersInTile = headerBuffer.getInt();
+                            final int uncompressedBlockSize = headerBuffer.getInt();
+                            final int compressedBlockSize = headerBuffer.getInt();
+                            final TileData tileData = new TileData(tile, numClustersInTile, uncompressedBlockSize, compressedBlockSize, filePos);
+                            allTiles.get(i + 1).add(tileData);
+                            if (tile == tileNum) {
+                                tileInfo = tileData;
+                            }
+                            filePos += compressedBlockSize;
+                        }
+
+                        final boolean pfExcluded = headerBuffer.get() == 1;
+                        //try the next surface if we didn't find the tile
+                        if (tileInfo == null) {
+                            continue;
+                        }
+
+                        cycleData[i] = new CycleData(version, headerSize, bitsPerBasecall, bitsPerQualityScore, numberOfBins, qualityBins, numTiles, tileInfo, pfExcluded);
+                        CloserUtil.close(this.streams[i]);
+                        this.streams[i] = stream;
+                        this.streamFiles[i] = bclFile;
+                        byteBuffer.clear();
+                        headerBuffer.clear();
+                    } finally {
+                        if (this.streams[i] != stream) {
+                            CloserUtil.close(stream);
+                        }
+                    }
                 }
             }
         } catch (final IOException ioe) {
+            close();
             throw new RuntimeIOException(ioe);
+        } catch (final RuntimeException | Error failed) {
+            close();
+            throw failed;
         }
     }
 
     private void readTileData(int tileNum, List<AbstractIlluminaPositionFileReader.PositionInfo> locs) {
-        int totalCycleCount = 0;
-        readHeader(tileNum);
+        try {
+            int totalCycleCount = 0;
+            readHeader(tileNum);
 
-        if (cycleData[totalCycleCount].tileInfo == null) {
-            throw new PicardException("Could not find tile " + tileNum);
-        }
-
-        for (final int outputLength : outputLengths) {
-            for (int cycle = 0; cycle < outputLength; cycle++) {
-                final CycleData currentCycleData = cycleData[totalCycleCount];
-                try {
-                    if (cachedTile[totalCycleCount] == null) {
-                        if (!cachedFilter.containsKey(cycleData[totalCycleCount].tileInfo.tileNum)) {
-                            cacheFilterAndLocs(cycleData[totalCycleCount].tileInfo, locs);
-                        }
-                        cacheTile(totalCycleCount, cycleData[totalCycleCount].tileInfo, currentCycleData);
-                    }
-                } catch (final IOException e) {
-                    // when logging the error, increment cycle by 1, since totalCycleCount is zero-indexed but Illumina directories are 1-indexed.
-                    throw new PicardException(String.format("Error while reading from CBCL file for cycle %d. Offending file on disk is %s",
-                            (totalCycleCount + 1), this.streamFiles[totalCycleCount].getAbsolutePath()), e);
-                }
-                totalCycleCount++;
+            if (cycleData[totalCycleCount].tileInfo == null) {
+                throw new PicardException("Could not find tile " + tileNum);
             }
+
+            for (final int outputLength : outputLengths) {
+                for (int cycle = 0; cycle < outputLength; cycle++) {
+                    final CycleData currentCycleData = cycleData[totalCycleCount];
+                    try {
+                        if (cachedTile[totalCycleCount] == null) {
+                            if (!cachedFilter.containsKey(cycleData[totalCycleCount].tileInfo.tileNum)) {
+                                cacheFilterAndLocs(cycleData[totalCycleCount].tileInfo, locs);
+                            }
+                            cacheTile(totalCycleCount, cycleData[totalCycleCount].tileInfo, currentCycleData);
+                        }
+                    } catch (final IOException e) {
+                        // when logging the error, increment cycle by 1, since totalCycleCount is zero-indexed but Illumina directories are 1-indexed.
+                        throw new PicardException(String.format("Error while reading from CBCL file for cycle %d. Offending file on disk is %s",
+                                (totalCycleCount + 1), this.streamFiles[totalCycleCount].getAbsolutePath()), e);
+                    }
+                    totalCycleCount++;
+                }
+            }
+            tileCached = true;
+        } finally {
+            close();
         }
-        tileCached = true;
-        close();
     }
 
     private Map<Integer, Map<Integer, File>> sortCbcls(final List<File> cbcls) {
@@ -265,8 +279,9 @@ public class CbclReader extends BaseBclReader implements CloseableIterator<CbclD
 
     @Override
     public void close() {
-        for (final InputStream stream : this.streams) {
-            CloserUtil.close(stream);
+        for (int i = 0; i < streams.length; i++) {
+            CloserUtil.close(streams[i]);
+            streams[i] = null;
         }
     }
 
