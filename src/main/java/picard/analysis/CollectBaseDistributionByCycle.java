@@ -157,6 +157,16 @@ public class CollectBaseDistributionByCycle extends SinglePassSamProgram {
         }
     }
 
+    // Index of each base in the per-cycle totals: A, C, G, T (either case), and 4 for anything else.
+    private static final byte[] BASE_INDEX = new byte[256];
+    static {
+        Arrays.fill(BASE_INDEX, (byte) 4);
+        BASE_INDEX['A'] = BASE_INDEX['a'] = 0;
+        BASE_INDEX['C'] = BASE_INDEX['c'] = 1;
+        BASE_INDEX['G'] = BASE_INDEX['g'] = 2;
+        BASE_INDEX['T'] = BASE_INDEX['t'] = 3;
+    }
+
     private class HistogramGenerator {
         private int maxLengthSoFar = 0;
         final private long[][] firstReadTotalsByCycle = new long[5][maxLengthSoFar];
@@ -166,21 +176,7 @@ public class CollectBaseDistributionByCycle extends SinglePassSamProgram {
         private boolean seenSecondEnd = false;
 
         private int baseToInt(final byte base) {
-            switch (base) {
-                case 'A':
-                case 'a':
-                    return 0;
-                case 'C':
-                case 'c':
-                    return 1;
-                case 'G':
-                case 'g':
-                    return 2;
-                case 'T':
-                case 't':
-                    return 3;
-            }
-            return 4;
+            return BASE_INDEX[base & 0xFF];
         }
 
         void addRecord(final SAMRecord rec) {
