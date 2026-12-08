@@ -598,7 +598,15 @@ public abstract class TargetMetricsCollector<METRIC_TYPE extends MultilevelMetri
             //   3. Unfiltered coverage information for het sensitivity
             //   4. The count of bases rejected for being low baseq or off-target
             //   5. The count of overall on-target bases, and on-target bases from paired reads
-            final Set<Interval> coveredTargets = new HashSet<>(); // Each target is added to this the first time the read covers it
+            // Resolve the overlapping targets and their coverage objects once per read rather than once per base.
+            final Interval[] targetArray = targets.toArray(new Interval[0]);
+            final Coverage[] ufCoverages = new Coverage[targetArray.length];
+            final Coverage[] hqCoverages = new Coverage[targetArray.length];
+            for (int t = 0; t < targetArray.length; t++) {
+                ufCoverages[t] = unfilteredCoverageByTarget.get(targetArray[t]);
+                hqCoverages[t] = highQualityCoverageByTarget.get(targetArray[t]);
+            }
+            final boolean[] coveredTargets = new boolean[targetArray.length]; // Each target is marked the first time the read covers it
             int readOffset = 0;
             int refPos  = rec.getAlignmentStart() ;
 
@@ -610,7 +618,7 @@ public abstract class TargetMetricsCollector<METRIC_TYPE extends MultilevelMetri
                     if (op.isAlignment() || (this.includeIndels && op.isIndel())) {
                         final int qual         = baseQualities[readOffset];
                         final boolean highQual = qual >= this.minimumBaseQuality;
-                        final boolean onTarget = overlapsAny(refPos, targets);
+                        final boolean onTarget = overlapsAny(refPos, targetArray);
                         final boolean incrementPerTargetCoverage = op != CigarOperator.INSERTION;  // Inserted bases don't have a target position
 
                         // Firstly handle all the summary metrics
@@ -626,12 +634,13 @@ public abstract class TargetMetricsCollector<METRIC_TYPE extends MultilevelMetri
                         // Then go through the per-target/per-base hq and unfiltered coverage
                         // The cutoff of > 2 is because even the unfilteredCoverage doesn't want those bases
                         if (qual > 2 && incrementPerTargetCoverage && onTarget) {
-                            for (final Interval target : targets) {
+                            for (int t = 0; t < targetArray.length; t++) {
+                                final Interval target = targetArray[t];
                                 if (overlapsInterval(refPos, target)) {
                                     final int targetOffset = refPos - target.getStart();
 
                                     // Unfiltered first (for theoretical het sensitivity)
-                                    final Coverage ufCoverage = unfilteredCoverageByTarget.get(target);
+                                    final Coverage ufCoverage = ufCoverages[t];
                                     ufCoverage.addBase(targetOffset);
                                     if (ufCoverage.getDepths()[targetOffset] <= coverageCap) {
                                         baseQHistogramArray[qual]++;
@@ -640,11 +649,12 @@ public abstract class TargetMetricsCollector<METRIC_TYPE extends MultilevelMetri
 
                                     // Then filtered
                                     if (highQual) {
-                                        final Coverage hqCoverage = highQualityCoverageByTarget.get(target);
+                                        final Coverage hqCoverage = hqCoverages[t];
                                         hqCoverage.addBase(targetOffset);
                                         hqMaxDepth = Math.max(hqMaxDepth, hqCoverage.getDepths()[targetOffset]);
 
-                                        if (coveredTargets.add(target)) {
+                                        if (!coveredTargets[t]) {
+                                            coveredTargets[t] = true;
                                             hqCoverage.incrementReadCount();
                                         }
                                     }
@@ -665,7 +675,7 @@ public abstract class TargetMetricsCollector<METRIC_TYPE extends MultilevelMetri
         }
 
         /* Returns true if the `pos` is between the `start` and `end` of at least one interval. */
-        private boolean overlapsAny(final int pos, final Collection<Interval> intervals) {
+        private boolean overlapsAny(final int pos, final Interval[] intervals) {
             for (final Interval interval : intervals) {
                 if (overlapsInterval(pos, interval)) return true;
             }
