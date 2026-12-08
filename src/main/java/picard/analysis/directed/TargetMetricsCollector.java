@@ -122,16 +122,9 @@ public abstract class TargetMetricsCollector<METRIC_TYPE extends MultilevelMetri
 
     private final int sampleSize;
 
-    // histogram of depths. does not include bases with quality less than MINIMUM_BASE_QUALITY (default 20)
-    // give it the bin label "coverage_or_base_quality" to make clear that in the metrics file the coverage and base quality histograms share the same bin column on the left
-    private final Histogram<Integer> highQualityDepthHistogram = new Histogram<>("coverage_or_base_quality", "high_quality_coverage_count");
-
-    // histogram of base qualities. includes all but quality 2 bases. we use this histogram to calculate theoretical het sensitivity.
-    private final Histogram<Integer> unfilteredDepthHistogram = new Histogram<>("coverage_or_base_quality", "unfiltered_coverage_count");
-
-    // histogram of base qualities. includes all but quality 2 bases. we use this histogram to calculate theoretical het sensitivity.
-    private final Histogram<Integer> unfilteredBaseQHistogram = new Histogram<>("baseq", "unfiltered_baseq_count");
-    private final Histogram<Integer> unCappedUnfilteredBaseQHistogram = new Histogram<>("baseq", "unfiltered_baseq_count");
+    // The collector whose histograms getBaseQualityHistogram() and getDepthHistogram() return: the first one
+    // created, which is the ALL_READS collector when that accumulation level is requested.
+    private PerUnitTargetMetricCollector firstCollector;
 
     private static final double LOG_ODDS_THRESHOLD = 3.0;
 
@@ -342,6 +335,9 @@ public abstract class TargetMetricsCollector<METRIC_TYPE extends MultilevelMetri
         if (this.probeSetName != null) {
             collector.setBaitSetName(probeSetName);
         }
+        if (firstCollector == null) {
+            firstCollector = collector;
+        }
 
         return collector;
     }
@@ -366,6 +362,17 @@ public abstract class TargetMetricsCollector<METRIC_TYPE extends MultilevelMetri
         private final Map<Interval, Double> intervalToGc;
         private File perTargetOutput;
         private File perBaseOutput;
+
+        // histogram of depths. does not include bases with quality less than MINIMUM_BASE_QUALITY (default 20)
+        // give it the bin label "coverage_or_base_quality" to make clear that in the metrics file the coverage and base quality histograms share the same bin column on the left
+        private final Histogram<Integer> highQualityDepthHistogram = new Histogram<>("coverage_or_base_quality", "high_quality_coverage_count");
+
+        // histogram of base qualities. includes all but quality 2 bases. we use this histogram to calculate theoretical het sensitivity.
+        private final Histogram<Integer> unfilteredDepthHistogram = new Histogram<>("coverage_or_base_quality", "unfiltered_coverage_count");
+
+        // histogram of base qualities. includes all but quality 2 bases. we use this histogram to calculate theoretical het sensitivity.
+        private final Histogram<Integer> unfilteredBaseQHistogram = new Histogram<>("baseq", "unfiltered_baseq_count");
+        private final Histogram<Integer> unCappedUnfilteredBaseQHistogram = new Histogram<>("baseq", "unfiltered_baseq_count");
 
         final long[] baseQHistogramArray = new long[Byte.MAX_VALUE];
         final long[] unCappedBaseQHistogramArray = new long[Byte.MAX_VALUE];
@@ -1007,10 +1014,10 @@ public abstract class TargetMetricsCollector<METRIC_TYPE extends MultilevelMetri
     }
 
     public Histogram<Integer> getBaseQualityHistogram() {
-        return unfilteredBaseQHistogram;
+        return firstCollector.unfilteredBaseQHistogram;
     }
 
     public Histogram<Integer> getDepthHistogram() {
-        return unfilteredDepthHistogram;
+        return firstCollector.unfilteredDepthHistogram;
     }
 }
