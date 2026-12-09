@@ -1029,7 +1029,7 @@ public abstract class AbstractAlignmentMerger {
         }
 
         // If the read's mate maps off the end of the alignment, clip it
-        if (SAMUtils.hasMateCigar(rec)) {
+        if (SAMUtils.hasMateCigar(rec) && rec.getMateReferenceIndex() != SAMRecord.NO_ALIGNMENT_REFERENCE_INDEX) {
             Cigar mateCigar = SAMUtils.getMateCigar(rec);
             mateCigar = createNewCigarIfMapsOffEndOfReference(rec.getHeader(),
                     rec.getMateUnmappedFlag(),

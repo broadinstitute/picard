@@ -24,7 +24,10 @@
 package picard.sam;
 
 import htsjdk.samtools.SamReader;
+import htsjdk.samtools.SAMFileHeader;
 import htsjdk.samtools.SAMRecord;
+import htsjdk.samtools.SAMSequenceRecord;
+import htsjdk.samtools.SAMTag;
 import htsjdk.samtools.SAMValidationError;
 import htsjdk.samtools.SamFileValidator;
 import htsjdk.samtools.SamReaderFactory;
@@ -46,6 +49,30 @@ public class CleanSamTest extends CommandLineProgramTest {
 
     public String getCommandLineProgramName() {
         return CleanSam.class.getSimpleName();
+    }
+
+    @Test
+    public void testMateCigarWithoutReference() {
+        final SAMFileHeader header = new SAMFileHeader();
+        header.addSequence(new SAMSequenceRecord("chrTest", 100));
+        final SAMRecord read = new SAMRecord(header);
+        read.setReadPairedFlag(true);
+        read.setReferenceName("chrTest");
+        read.setAlignmentStart(1);
+        read.setReadString("AAAAAAAAAA");
+        read.setCigarString("10M");
+        read.setMateReferenceName(SAMRecord.NO_ALIGNMENT_REFERENCE_NAME);
+        read.setAttribute(SAMTag.MC.name(), "10M");
+
+        AbstractAlignmentMerger.createNewCigarsIfMapsOffEndOfReference(read);
+
+        Assert.assertEquals(read.getCigarString(), "10M");
+        Assert.assertEquals(read.getStringAttribute(SAMTag.MC.name()), "10M");
+
+        read.setMateReferenceName("chrTest");
+        read.setMateAlignmentStart(96);
+        AbstractAlignmentMerger.createNewCigarsIfMapsOffEndOfReference(read);
+        Assert.assertEquals(read.getStringAttribute(SAMTag.MC.name()), "5M5S");
     }
 
     @Test(dataProvider = "testCleanSamDataProvider")
