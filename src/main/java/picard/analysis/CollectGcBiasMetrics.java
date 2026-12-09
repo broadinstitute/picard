@@ -87,8 +87,10 @@ public class CollectGcBiasMetrics extends SinglePassSamProgram {
             "The table of summary metrics captures run-specific bias information including WINDOW_SIZE, ALIGNED_READS, TOTAL_CLUSTERS, " +
             "AT_DROPOUT, and GC_DROPOUT.  While WINDOW_SIZE refers to the numbers of bases used for the distribution (see above), the " +
             "ALIGNED_READS and TOTAL_CLUSTERS are the total number of aligned reads and the total number of reads (after filtering) " +
-            "produced in a run. In addition, the tool produces both AT_DROPOUT and GC_DROPOUT metrics, which indicate the percentage of " +
-            "misaligned reads that correlate with low (%-GC is &lt; 50%) or high (%-GC is &gt; 50%) GC content respectively.  <br /><br />" +
+            "produced in a run. For each GC bin, dropout is the positive difference between the fraction of reference windows " +
+            "and the fraction of read starts in that bin, multiplied by 100. AT_DROPOUT sums these deficits for bins 0 through 50, " +
+            "and GC_DROPOUT sums them for bins 51 through 100. For example, a bin with 10% of reference windows " +
+            "and 8% of read starts contributes 2 percentage points. <br /><br />" +
             "" +
             "The percentage of 'coverage' or depth in a GC bin is calculated by dividing the number of reads of a particular GC content " +
             "by the mean number of reads of all GC bins.  A number of 1 represents mean coverage, a number less than 1 represents lower " +
@@ -100,7 +102,6 @@ public class CollectGcBiasMetrics extends SinglePassSamProgram {
             "" +
             "The chart output associated with this data table plots the NORMALIZED_COVERAGE, the distribution of WINDOWs corresponding " +
             "to GC percentages, and base qualities corresponding to each %GC bin."+
-            "<p>Note: Metrics labeled as percentages are actually expressed as fractions!</p>" +
             "<h4>Usage Example:</h4>"+
             "<pre>" +
             "java -jar picard.jar CollectGcBiasMetrics \\<br />"+

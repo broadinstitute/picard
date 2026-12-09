@@ -59,11 +59,15 @@ import static picard.cmdline.StandardOptionDefinitions.MINIMUM_MAPPING_QUALITY_S
  * This reduction in the number of aligned reads is due to the increased numbers of errors associated with sequencing
  * regions with excessive or deficient numbers of G/C bases, ultimately leading to poor mapping efficiencies and low
  * coverage in the affected regions.</p>
+ * <p>These metrics compare the fractions of target bases and high-quality aligned bases on target in each GC bin,
+ * using the GC content of each target interval. The positive deficits are multiplied by 100 and summed in
+ * percentage points. A deficit in the 50% GC bin contributes to both metrics. CollectGcBiasMetrics instead
+ * compares genome-wide reference windows and read starts, so the results need not match.</p>
  *
  * <p>If you are interested in getting G/C content and mean sequence depth information for every target interval, use the
  * PER_TARGET_COVERAGE option.</p>
  *
- * <p>Note: Metrics labeled as percentages are actually expressed as fractions!</p>
+ * <p>Metrics with a PCT_ prefix or _PCT suffix are expressed as fractions.</p>
  *
  * <h4>Usage Example:</h4>
  * <pre>
@@ -107,11 +111,15 @@ static final String USAGE_DETAILS = "<p>This tool takes a SAM/BAM file input and
 "This reduction in the number of aligned reads is due to the increased numbers of errors associated with sequencing " +
 "regions with excessive or deficient numbers of G/C bases, ultimately leading to poor mapping efficiencies and low" +
 "coverage in the affected regions. </p>" +
+"<p>These metrics compare the fractions of target bases and high-quality aligned bases on target in each GC bin, " +
+"using the GC content of each target interval. The positive deficits are multiplied by 100 and summed in percentage points. " +
+"A deficit in the 50% GC bin contributes to both metrics. CollectGcBiasMetrics instead compares genome-wide reference windows and " +
+"read starts, so the results need not match.</p>" +
 
 "<p>If you are interested in getting G/C content and mean sequence depth information for every target interval, use the " +
 "PER_TARGET_COVERAGE option. </p>" +
 
-"<p>Note: Metrics labeled as percentages are actually expressed as fractions!</p>  " +
+"<p>Metrics with a PCT_ prefix or _PCT suffix are expressed as fractions.</p> " +
 
 "<h4>Usage Example:</h4>" +
 "<pre>" +
