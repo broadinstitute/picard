@@ -63,7 +63,7 @@ public abstract class CollectTargetedMetrics<METRIC extends MultilevelMetrics, C
                                                final int nearProbeDistance);
 
 
-    @Argument(shortName = "TI", doc = "An interval list file that contains the locations of the targets.", minElements=1)
+    @Argument(shortName = "TI", doc = "One or more interval lists giving the genomic regions the assay was designed to cover.", minElements=1)
     public List<File> TARGET_INTERVALS;
 
     @Argument(shortName = StandardOptionDefinitions.INPUT_SHORT_NAME, doc = "An aligned SAM/BAM/CRAM file.")
