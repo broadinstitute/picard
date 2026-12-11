@@ -148,6 +148,11 @@ public class CollectGcBiasMetrics extends SinglePassSamProgram {
     private static final int BINS = 101;
 
     @Override
+    protected boolean requiresReference() {
+        return true;
+    }
+
+    @Override
     protected String[] customCommandLineValidation() {
         if (CHART_OUTPUT != null && RExecutor.runningInGatkLiteDocker()) {
             return new String[]{"The histogram file cannot be written because it requires R, which is not available in the GATK Lite Docker image."};
