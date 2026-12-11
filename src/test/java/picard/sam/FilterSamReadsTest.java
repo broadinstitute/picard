@@ -23,9 +23,11 @@
  */
 package picard.sam;
 
+import htsjdk.samtools.SAMFileHeader;
 import htsjdk.samtools.SAMFileWriter;
 import htsjdk.samtools.SAMFileWriterFactory;
 import htsjdk.samtools.SAMRecord;
+import htsjdk.samtools.SAMRecordIterator;
 import htsjdk.samtools.SAMRecordSetBuilder;
 import htsjdk.samtools.SamReader;
 import htsjdk.samtools.SamReaderFactory;
@@ -196,8 +198,9 @@ public class FilterSamReadsTest extends CommandLineProgramTest {
     @DataProvider(name = "dataTestPairedIntervalFilter")
     public Object[][] dataTestPairedIntervalFilter() {
         return new Object[][]{
-                {"FilterSamReads/filter1.interval_list", 4},
-                {"FilterSamReads/filter2.interval_list", 0}
+                {"FilterSamReads/filter1.interval_list", 4, null},
+                {"FilterSamReads/filter2.interval_list", 0, null},
+                {"FilterSamReads/filter1.interval_list", 4, SAMFileHeader.SortOrder.queryname}
         };
     }
 
@@ -248,7 +251,8 @@ public class FilterSamReadsTest extends CommandLineProgramTest {
      * filters a SAM using an interval filter
      */
     @Test(dataProvider = "dataTestPairedIntervalFilter")
-    public void testPairedIntervalFilter(final String intervalFilename, final int expectNumber) throws Exception {
+    public void testPairedIntervalFilter(final String intervalFilename, final int expectNumber,
+                                         final SAMFileHeader.SortOrder outputSortOrder) throws Exception {
         // Build a sam file for testing
         final File inputSam = VcfTestUtils.createTemporaryIndexedFile("testSam", ".bam");
 
@@ -263,11 +267,22 @@ public class FilterSamReadsTest extends CommandLineProgramTest {
         final File intervalFile = new File(TEST_DIR,intervalFilename);
 
         FilterSamReads filterTest = setupProgram(intervalFile, inputSam, FilterSamReads.Filter.includePairedIntervals);
+        filterTest.SORT_ORDER = outputSortOrder;
         Assert.assertEquals(filterTest.doWork(), 0);
 
-        long count = getReadCount(filterTest);
-
-        Assert.assertEquals(count, expectNumber);
+        try (SamReader reader = SamReaderFactory.makeDefault().open(filterTest.OUTPUT);
+             SAMRecordIterator records = reader.iterator()) {
+            if (outputSortOrder != null) {
+                Assert.assertEquals(reader.getFileHeader().getSortOrder(), outputSortOrder);
+                records.assertSorted(outputSortOrder);
+            }
+            long count = 0;
+            while (records.hasNext()) {
+                records.next();
+                count++;
+            }
+            Assert.assertEquals(count, expectNumber);
+        }
     }
 
     @DataProvider(name = "dataTestDebugOption")
