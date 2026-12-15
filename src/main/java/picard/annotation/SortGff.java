@@ -203,9 +203,6 @@ public class SortGff extends CommandLineProgram {
         }
         final String featureID = feature.getID();
         if (featureID != null) {
-            if (!latestStartMap.containsKey(featureID)) {
-                System.out.println("hi");
-            }
             latestStart = Math.max(latestStart, latestStartMap.get(feature.getID()));
         }
         //check for parents which may have been found after this feature
@@ -261,9 +258,6 @@ public class SortGff extends CommandLineProgram {
         @Override
         public void encode(final Gff3Feature val) {
             try {
-                if (val.getStart() == 113982) {
-                    System.out.println("hi");
-                }
                 gff3Writer.addFeature(val);
             } catch (final IOException ex) {
                 throw new PicardException("Error encoding feature in Gff3SortCollectionCodec", ex);
