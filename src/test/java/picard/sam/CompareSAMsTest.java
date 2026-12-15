@@ -23,18 +23,25 @@
  */
 package picard.sam;
 
+import htsjdk.samtools.SAMFileWriter;
+import htsjdk.samtools.SAMFileWriterFactory;
+import htsjdk.samtools.SAMRecordSetBuilder;
+import htsjdk.samtools.SamReader;
+import htsjdk.samtools.SamReaderFactory;
 import htsjdk.samtools.metrics.MetricsFile;
 import htsjdk.samtools.util.Histogram;
 import org.testng.Assert;
 import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
 import picard.cmdline.CommandLineProgramTest;
+import picard.sam.util.SamComparison;
 
 import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -81,6 +88,28 @@ public class CompareSAMsTest extends CommandLineProgramTest {
                 {"mq0_1.sam", "mq0_2.sam", lenientArgs, true},
                 {"mq0_1.sam", "mq0_2.sam", null, false}
         };
+    }
+
+    @Test
+    public void testStrandDifferenceIsAMappingDifference() throws IOException {
+        final List<File> files = new ArrayList<>();
+        for (final boolean negativeStrand : new boolean[]{false, true}) {
+            final SAMRecordSetBuilder builder = new SAMRecordSetBuilder();
+            builder.addFrag("read", 0, 100, negativeStrand);
+            final File file = File.createTempFile("compareSAMs", ".sam");
+            file.deleteOnExit();
+            try (SAMFileWriter writer = new SAMFileWriterFactory().makeSAMWriter(builder.getHeader(), true, file)) {
+                builder.getRecords().forEach(writer::addAlignment);
+            }
+            files.add(file);
+        }
+        try (SamReader left = SamReaderFactory.makeDefault().open(files.get(0));
+             SamReader right = SamReaderFactory.makeDefault().open(files.get(1))) {
+            final SamComparison comparison = new SamComparison(left, right);
+            Assert.assertEquals(comparison.getMappingsMatch(), 0);
+            Assert.assertEquals(comparison.getMappingsDiffer(), 1);
+            Assert.assertFalse(comparison.areEqual());
+        }
     }
 
     @Test(dataProvider = "compareSams")
