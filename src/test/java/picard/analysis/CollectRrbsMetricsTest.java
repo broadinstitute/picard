@@ -160,4 +160,38 @@ public class CollectRrbsMetricsTest extends CommandLineProgramTest {
             } 
         }
     }
+
+    /**
+     * A soft-clipped read: the non-CpG check must read the quality of the aligned base it looks at,
+     * not the quality at the same offset from the start of the whole read.
+     */
+    @Test
+    public void testNonCpgQualityOfSoftClippedRead() throws IOException {
+        final File ref = new File(TEST_DATA_DIR, "reference/test.fasta");
+        final File tempdir = Files.createTempDirectory(getCommandLineProgramName()).toFile();
+        tempdir.deleteOnExit();
+        final File input = new File(tempdir, "clipped.sam");
+        // chr1:1-25 is TTCATGCTGAAGCCCTCTTACGATC: one CpG (21-22) and non-CpG Cs at 3, 7, 13, 14, 15 and 17.
+        // The four clipped bases have quality 0, the 25 aligned ones quality 37.
+        Files.write(input.toPath(), String.join("\n",
+                "@HD\tVN:1.6\tSO:coordinate",
+                "@SQ\tSN:chr1\tLN:101",
+                "@RG\tID:group1\tSM:sample1",
+                "read1\t0\tchr1\t1\t60\t4S25M\t*\t0\t0\tAAAATTCATGCTGAAGCCCTCTTACGATC\t!!!!FFFFFFFFFFFFFFFFFFFFFFFFF\tRG:Z:group1",
+                "").getBytes());
+        final String basename = new File(tempdir, "clipped").getAbsolutePath();
+        final String[] args = new String[] {
+                "INPUT=" + input.getAbsolutePath(),
+                "M=" + basename,
+                "R=" + ref.getAbsolutePath(),
+                "DO_NOT_CREATE_PLOTS=true"
+        };
+        Assert.assertEquals(runPicardCommandLine(args), 0);
+
+        final MetricsFile<RrbsSummaryMetrics, Comparable<?>> summaryOutput = new MetricsFile<>();
+        summaryOutput.read(new FileReader(basename + ".rrbs_summary_metrics"));
+        final RrbsSummaryMetrics summary = summaryOutput.getMetrics().get(0);
+        Assert.assertEquals(summary.CPG_BASES_SEEN, 1);
+        Assert.assertEquals(summary.NON_CPG_BASES, 6);
+    }
 }

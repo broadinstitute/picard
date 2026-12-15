@@ -151,7 +151,7 @@ public class RrbsMetricsCollector extends SAMRecordAndReferenceMultiLevelCollect
 							}
 						}
 						i++;
-					} else if (isC(refFragment[i], readFragment[i]) && isAboveCytoQcThreshold(readQualities, i) &&
+					} else if (isC(refFragment[i], readFragment[i]) && isAboveCytoQcThreshold(readQualityFragment, i) &&
 							SequenceUtil.bisulfiteBasesEqual(false, readFragment[i+1], refFragment[i+1])) {
 						// C base in the reference that's not associated with a CpG
 						nCytoTotal++;
