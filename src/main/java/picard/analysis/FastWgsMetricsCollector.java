@@ -33,7 +33,6 @@ import htsjdk.samtools.util.SequenceUtil;
 
 import java.util.HashSet;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 import java.util.HashMap;
 
@@ -98,15 +97,20 @@ public class FastWgsMetricsCollector extends AbstractWgsMetricsCollector<EdgingR
     @Override
     public void addInfo(final AbstractLocusInfo<EdgingRecordAndOffset> info, final ReferenceSequence ref, boolean referenceBaseN) {
         prepareCollector(info);
+        // An END record sits on the last base of its block, so a mate that begins on that base must be
+        // checked for overlap before the ending block leaves the map: handle all BEGINs first, then the ENDs.
         for (final EdgingRecordAndOffset record : info.getRecordAndOffsets()) {
-            final String readName = record.getReadName();
-            Optional<Set<EdgingRecordAndOffset>> recordsAndOffsetsForName = Optional.ofNullable((Set<EdgingRecordAndOffset>)readsNames.get(readName));
             if (record.getType() == EdgingRecordAndOffset.Type.BEGIN) {
-                processRecord(info.getPosition(), ref, record, recordsAndOffsetsForName.orElse(new HashSet<>()));
-            } else {
-                recordsAndOffsetsForName.ifPresent(
-                        edgingRecordAndOffsets -> removeRecordFromMap(record,
-                                edgingRecordAndOffsets));
+                final Set<EdgingRecordAndOffset> recordsAndOffsetsForName = (Set<EdgingRecordAndOffset>) readsNames.get(record.getReadName());
+                processRecord(info.getPosition(), ref, record, recordsAndOffsetsForName == null ? new HashSet<>() : recordsAndOffsetsForName);
+            }
+        }
+        for (final EdgingRecordAndOffset record : info.getRecordAndOffsets()) {
+            if (record.getType() != EdgingRecordAndOffset.Type.BEGIN) {
+                final Set<EdgingRecordAndOffset> recordsAndOffsetsForName = (Set<EdgingRecordAndOffset>) readsNames.get(record.getReadName());
+                if (recordsAndOffsetsForName != null) {
+                    removeRecordFromMap(record, recordsAndOffsetsForName);
+                }
             }
         }
         if (!referenceBaseN) {
@@ -185,8 +189,12 @@ public class FastWgsMetricsCollector extends AbstractWgsMetricsCollector<EdgingR
     private int excludeByQuality(final Set<EdgingRecordAndOffset> setForName, int position) {
         int bsq = 0;
         for (EdgingRecordAndOffset recordAndOffset : setForName) {
-            if (position - recordAndOffset.getRefPos() >= recordAndOffset.getLength()
-                    || recordAndOffset.getBaseQuality(position) < collectWgsMetrics.MINIMUM_BASE_QUALITY) {
+            // as in the default algorithm, a mate's base only excludes this one if it is itself counted:
+            // covering the position, of high enough quality and not a no-call
+            if (position < recordAndOffset.getRefPos()
+                    || position - recordAndOffset.getRefPos() >= recordAndOffset.getLength()
+                    || recordAndOffset.getBaseQuality(position) < collectWgsMetrics.MINIMUM_BASE_QUALITY
+                    || SequenceUtil.isNoCall(recordAndOffset.getRecord().getReadBases()[recordAndOffset.getOffset() + position - recordAndOffset.getRefPos()])) {
                 bsq++;
             }
         }
