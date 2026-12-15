@@ -77,6 +77,21 @@ public class CollectWgsMetricsWithNonZeroCoverageTest extends CommandLineProgram
     }
 
     @Test
+    public void testFastAlgorithmIsRejected() throws IOException {
+        final File input = new File(TEST_DIR, "forMetrics.sam");
+        final File outfile = File.createTempFile("test", ".wgs_metrics");
+        final File ref = new File(TEST_DIR, "merger.fasta");
+        outfile.deleteOnExit();
+        final String[] args = new String[] {
+                "INPUT="  + input.getAbsolutePath(),
+                "OUTPUT=" + outfile.getAbsolutePath(),
+                "REFERENCE_SEQUENCE=" + ref.getAbsolutePath(),
+                "USE_FAST_ALGORITHM=true"
+        };
+        Assert.assertEquals(runPicardCommandLine(args), 1);
+    }
+
+    @Test
     public void testWithIntervals() throws IOException {
         final File input = new File(TEST_DIR, "forMetrics.sam");
         final File outfile = File.createTempFile("test", ".wgs_metrics");

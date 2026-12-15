@@ -129,6 +129,10 @@ public class CollectWgsMetricsWithNonZeroCoverage extends CollectWgsMetrics {
         if (!checkRInstallation(CHART_OUTPUT != null)) {
             return new String[]{"R is not installed on this machine. It is required for creating the chart."};
         }
+        // the collector of this tool reads the pileups of the default algorithm only
+        if (USE_FAST_ALGORITHM) {
+            return new String[]{"USE_FAST_ALGORITHM is not supported by CollectWgsMetricsWithNonZeroCoverage."};
+        }
         return super.customCommandLineValidation();
     }
 
