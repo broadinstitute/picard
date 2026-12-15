@@ -87,6 +87,76 @@ public class FastWgsMetricsCollectorTest {
     }
 
     @Test
+    public void testOverlapWithAMateEndingOnTheSamePosition() {
+        final FastWgsMetricsCollector collector = new FastWgsMetricsCollector(new CollectWgsMetrics(), 100, createIntervalList());
+        final SAMRecord mate1 = generateRecord("mates");
+        final SAMRecord mate2 = generateRecord("mates");
+        final AbstractLocusInfo<EdgingRecordAndOffset> firstInfo = new AbstractLocusInfo<>(sequence, 1);
+        final AbstractLocusInfo<EdgingRecordAndOffset> secondInfo = new AbstractLocusInfo<>(sequence, 10);
+        final AbstractLocusInfo<EdgingRecordAndOffset> thirdInfo = new AbstractLocusInfo<>(sequence, 19);
+        // the first mate covers 1-10 and its END sits on its last base, before the second mate's BEGIN there
+        final EdgingRecordAndOffset begin1 = EdgingRecordAndOffset.createBeginRecord(mate1, 0, 10, 1);
+        firstInfo.add(begin1);
+        secondInfo.add(EdgingRecordAndOffset.createEndRecord(begin1));
+        final EdgingRecordAndOffset begin2 = EdgingRecordAndOffset.createBeginRecord(mate2, 0, 10, 10);
+        secondInfo.add(begin2);
+        thirdInfo.add(EdgingRecordAndOffset.createEndRecord(begin2));
+        collector.addInfo(firstInfo, ref, false);
+        collector.addInfo(secondInfo, ref, false);
+        collector.addInfo(thirdInfo, ref, false);
+        assertEquals(collector.basesExcludedByOverlap, 1, "Excluded by overlap:");
+    }
+
+    @Test
+    public void testOverlapWithAMateBlockStartingAfterThePosition() {
+        final FastWgsMetricsCollector collector = new FastWgsMetricsCollector(new CollectWgsMetrics(), 100, createIntervalList());
+        final SAMRecord mate1 = generateRecord("mates");
+        final SAMRecord mate2 = generateRecord("mates");
+        final AbstractLocusInfo<EdgingRecordAndOffset> firstInfo = new AbstractLocusInfo<>(sequence, 10);
+        final AbstractLocusInfo<EdgingRecordAndOffset> secondInfo = new AbstractLocusInfo<>(sequence, 15);
+        final AbstractLocusInfo<EdgingRecordAndOffset> thirdInfo = new AbstractLocusInfo<>(sequence, 19);
+        // a block of the first mate covering 11-15 is handed on at 10, before the second mate, which covers 10-19
+        final EdgingRecordAndOffset block = EdgingRecordAndOffset.createBeginRecord(mate1, 5, 5, 11);
+        firstInfo.add(block);
+        secondInfo.add(EdgingRecordAndOffset.createEndRecord(block));
+        final EdgingRecordAndOffset begin2 = EdgingRecordAndOffset.createBeginRecord(mate2, 0, 10, 10);
+        firstInfo.add(begin2);
+        thirdInfo.add(EdgingRecordAndOffset.createEndRecord(begin2));
+        collector.addInfo(firstInfo, ref, false);
+        collector.addInfo(secondInfo, ref, false);
+        collector.addInfo(thirdInfo, ref, false);
+        // only 11-15 overlap; at 10 the first mate has no base
+        assertEquals(collector.basesExcludedByOverlap, 5, "Excluded by overlap:");
+    }
+
+    @Test
+    public void testOverlapWithNoCallsOfAMate() {
+        final FastWgsMetricsCollector collector = new FastWgsMetricsCollector(new CollectWgsMetrics(), 100, createIntervalList());
+        final SAMRecord mate1 = generateRecord("mates");
+        final byte[] bases = readBases.clone();
+        for (int i = 4; i < 10; i++) bases[i] = 'N';
+        mate1.setReadBases(bases);
+        final SAMRecord mate2 = generateRecord("mates");
+        final AbstractLocusInfo<EdgingRecordAndOffset> firstInfo = new AbstractLocusInfo<>(sequence, 1);
+        final AbstractLocusInfo<EdgingRecordAndOffset> secondInfo = new AbstractLocusInfo<>(sequence, 5);
+        final AbstractLocusInfo<EdgingRecordAndOffset> thirdInfo = new AbstractLocusInfo<>(sequence, 11);
+        final AbstractLocusInfo<EdgingRecordAndOffset> fourthInfo = new AbstractLocusInfo<>(sequence, 15);
+        // the first mate covers 1-10 with no-calls at 5-10, where the second mate (5-14) overlaps it
+        final EdgingRecordAndOffset begin1 = EdgingRecordAndOffset.createBeginRecord(mate1, 0, 10, 1);
+        firstInfo.add(begin1);
+        thirdInfo.add(EdgingRecordAndOffset.createEndRecord(begin1));
+        final EdgingRecordAndOffset begin2 = EdgingRecordAndOffset.createBeginRecord(mate2, 0, 10, 5);
+        secondInfo.add(begin2);
+        fourthInfo.add(EdgingRecordAndOffset.createEndRecord(begin2));
+        collector.addInfo(firstInfo, ref, false);
+        collector.addInfo(secondInfo, ref, false);
+        collector.addInfo(thirdInfo, ref, false);
+        collector.addInfo(fourthInfo, ref, false);
+        // the no-calls are excluded with the low qualities, and the second mate's bases there are counted
+        assertEquals(collector.basesExcludedByOverlap, 0, "Excluded by overlap:");
+    }
+
+    @Test
     public void testAddInfoForCapping(){
         CollectWgsMetrics collectWgsMetrics = new CollectWgsMetrics();
         FastWgsMetricsCollector collector = new FastWgsMetricsCollector(collectWgsMetrics, 1, createIntervalList());

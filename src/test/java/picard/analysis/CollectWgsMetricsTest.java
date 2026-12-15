@@ -404,6 +404,63 @@ public class CollectWgsMetricsTest extends CommandLineProgramTest {
         Assert.assertEquals((long) highQualityDepthHistogram.get(3).getValue(), 2 * 10);
     }
 
+    /**
+     * Overlapping mates are counted once by both algorithms: a mate that starts on the last base of the other, a mate
+     * that starts on the last base of the other's deletion, and a mate whose overlapping bases are no-calls (excluded,
+     * so the other mate's bases there are counted).
+     */
+    @Test(dataProvider = "wgsAlgorithm")
+    public void testOverlappingMatesAtBlockEdgesAndNoCalls(final String useFastAlgorithm) throws IOException {
+        final File reference = new File(TEST_DIR, "merger.fasta");
+        final File tempSamFile = getTempOutputFile("testOverlapAtTheEdge", ".bam");
+
+        final SAMRecordSetBuilder setBuilder = CollectWgsMetricsTestUtils.createTestSAMBuilder(reference, READ_GROUP_ID, SAMPLE, PLATFORM, LIBRARY);
+        setBuilder.setReadLength(10);
+        // covers 1-10 and 30-39, so that the next read does not start the pileup
+        setBuilder.addPair("before", 0, 1, 30, false, false, "10M", "10M", false, true, 30);
+        // covers 2-11 and 11-20: one overlapping base, at 11
+        setBuilder.addPair("edgeMates", 0, 2, 11, false, false, "10M", "10M", false, true, 30);
+        // covers 2-11 and 7-16, where the first mate's bases at 7-11 are no-calls
+        setBuilder.addPair("noCallMates", 1, 2, 7, false, false, "10M", "10M", true, false, 30);
+        // covers 1-10 and 40-49
+        setBuilder.addPair("beforeDeletion", 2, 1, 40, false, false, "10M", "10M", false, true, 30);
+        // covers 2-6, 10-14 and 9-18: the second mate starts on the last base of the first mate's deletion
+        setBuilder.addPair("deletionMates", 2, 2, 9, false, false, "5M3D5M", "10M", false, true, 30);
+        setBuilder.getRecords().stream()
+                .filter(rec -> rec.getReadName().equals("noCallMates") && rec.getAlignmentStart() == 2)
+                .forEach(rec -> {
+                    final byte[] bases = rec.getReadBases().clone();
+                    for (int i = 5; i < 10; i++) bases[i] = 'N';
+                    rec.setReadBases(bases);
+                });
+
+        try (SAMFileWriter writer = new SAMFileWriterFactory()
+                .setCreateIndex(true).makeBAMWriter(setBuilder.getHeader(), false, tempSamFile)) {
+            for (final SAMRecord record : setBuilder) {
+                writer.addAlignment(record);
+            }
+        }
+
+        final File outfile = getTempOutputFile("testOverlapAtTheEdge", ".txt");
+        final String[] args = new String[]{
+                "INPUT=" + tempSamFile.getAbsolutePath(),
+                "OUTPUT=" + outfile.getAbsolutePath(),
+                "REFERENCE_SEQUENCE=" + reference.getAbsolutePath(),
+                "USE_FAST_ALGORITHM=" + useFastAlgorithm
+        };
+        Assert.assertEquals(runPicardCommandLine(args), 0);
+
+        final MetricsFile<WgsMetrics, Integer> output = new MetricsFile<>();
+        try (FileReader reader = new FileReader(outfile)) {
+            output.read(reader);
+        }
+        final Histogram<Integer> highQualityDepthHistogram = output.getAllHistograms().get(0);
+        // on chr1: 1, 11-20 and 30-39 once, 2-10 twice; on chr2: 2-16 once;
+        // on chr3: 1, 7-8, 11-18 and 40-49 once, 2-6 and 9-10 twice
+        Assert.assertEquals((long) highQualityDepthHistogram.get(1).getValue(), 21 + 15 + 21);
+        Assert.assertEquals((long) highQualityDepthHistogram.get(2).getValue(), 9 + 7);
+    }
+
     @Test(dataProvider = "wgsAlgorithm")
     public void testPoorQualityBases(final String useFastAlgorithm) throws IOException {
         final File reference = CHR_M_REFERENCE;
