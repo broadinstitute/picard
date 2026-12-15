@@ -83,6 +83,37 @@ public class IlluminaBasecallsToFastqTest extends CommandLineProgramTest {
     }
 
     @Test
+    public void testDeprecatedForceGcWarns() throws Exception {
+        final String suffix = ".1.fastq";
+        final File outputFastq1 = File.createTempFile("forceGc.", suffix);
+        outputFastq1.deleteOnExit();
+        final String outputPrefix = outputFastq1.getAbsolutePath().substring(0, outputFastq1.getAbsolutePath().length() - suffix.length());
+        final File outputFastq2 = new File(outputPrefix + ".2.fastq");
+        outputFastq2.deleteOnExit();
+
+        final PrintStream logStream = Log.getGlobalPrintStream();
+        final ByteArrayOutputStream log = new ByteArrayOutputStream();
+        Log.setGlobalPrintStream(new PrintStream(log, true));
+        try {
+            Assert.assertEquals(runPicardCommandLine(new String[]{
+                    "BASECALLS_DIR=" + BASECALLS_DIR,
+                    "LANE=1",
+                    "READ_STRUCTURE=25T8B25T",
+                    "OUTPUT_PREFIX=" + outputPrefix,
+                    "RUN_BARCODE=HiMom",
+                    "MACHINE_NAME=machine1",
+                    "FLOWCELL_BARCODE=abcdeACXX",
+                    "FORCE_GC=false"
+            }), 0);
+        } finally {
+            Log.setGlobalPrintStream(logStream);
+        }
+        Assert.assertTrue(log.toString().contains("Deprecated parameter `FORCE_GC` has no effect"), log.toString());
+        IOUtil.assertFilesEqual(outputFastq1, new File(TEST_DATA_DIR, "nonBarcoded.1.fastq"));
+        IOUtil.assertFilesEqual(outputFastq2, new File(TEST_DATA_DIR, "nonBarcoded.2.fastq"));
+    }
+
+    @Test
     public void testAdapterTrimming() throws Exception {
         final String suffix = ".1.fastq";
         final File outputFastq1 = File.createTempFile("adapterTrimmed.", suffix);
