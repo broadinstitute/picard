@@ -399,7 +399,7 @@ public final class SamComparison {
     private boolean alignmentsMatch(final SAMRecord s1, final SAMRecord s2) {
         return ((s1.getReferenceName().equals(s2.getReferenceName()) &&
                 s1.getAlignmentStart() == s2.getAlignmentStart() &&
-                s1.getReadNegativeStrandFlag() == s1.getReadNegativeStrandFlag()) ||
+                s1.getReadNegativeStrandFlag() == s2.getReadNegativeStrandFlag()) ||
                 (samComparisonArgumentCollection.LENIENT_LOW_MQ_ALIGNMENT && s1.getMappingQuality() <= samComparisonArgumentCollection.LOW_MQ_THRESHOLD &&
                         s2.getMappingQuality() <= samComparisonArgumentCollection.LOW_MQ_THRESHOLD) ||
                 (samComparisonArgumentCollection.LENIENT_UNKNOWN_MQ_ALIGNMENT && s1.getMappingQuality() == SAMRecord.UNKNOWN_MAPPING_QUALITY && s2.getMappingQuality() == SAMRecord.UNKNOWN_MAPPING_QUALITY));
