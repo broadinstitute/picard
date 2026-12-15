@@ -180,8 +180,9 @@ public class IlluminaBasecallsToFastq extends ExtractBarcodesProgram {
             " and convert their quality scores to Q2.")
     public boolean APPLY_EAMSS_FILTER = true;
 
-    @Argument(doc = "If true, call System.gc() periodically.  This is useful in cases in which the -Xmx value passed " +
-            "is larger than the available memory.")
+    @Deprecated
+    @Argument(doc = "Deprecated: has no effect since 2.25.0 and will be removed. " +
+            "It used to call System.gc() periodically.")
     public Boolean FORCE_GC = true;
 
     @Argument(doc = "If true, the output records are sorted by read name. Otherwise they are output in the same order " +
@@ -273,6 +274,11 @@ public class IlluminaBasecallsToFastq extends ExtractBarcodesProgram {
         if (MAX_READS_IN_RAM_PER_TILE != -1) {
             log.warn("Setting deprecated parameter `MAX_READS_IN_RAM_PER_TILE` use ` MAX_RECORDS_IN_RAM` instead");
             MAX_RECORDS_IN_RAM = MAX_READS_IN_RAM_PER_TILE * NUM_PROCESSORS;
+        }
+
+        // Remove once deprecated parameter is deleted.
+        if (!Boolean.TRUE.equals(FORCE_GC)) {
+            log.warn("Deprecated parameter `FORCE_GC` has no effect since 2.25.0 and will be removed");
         }
 
         if (READ_NAME_FORMAT == ReadNameFormat.CASAVA_1_8 && MACHINE_NAME == null) {
