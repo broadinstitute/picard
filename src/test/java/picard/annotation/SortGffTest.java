@@ -2,12 +2,17 @@ package picard.annotation;
 
 
 import htsjdk.samtools.util.IOUtil;
+import org.testng.Assert;
 import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
 import picard.cmdline.CommandLineProgramTest;
 
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
+import java.io.PrintStream;
+import java.nio.file.Files;
+import java.util.Arrays;
 
 public class SortGffTest extends CommandLineProgramTest {
     private static final File TEST_DATA_DIR = new File("testdata/picard/annotation/SortGff");
@@ -75,5 +80,32 @@ public class SortGffTest extends CommandLineProgramTest {
         new SortGff().instanceMain(args);
 
         IOUtil.assertFilesEqual(expectedOutputGff, outGff);
+    }
+
+    @Test
+    public void testNothingWrittenToStdout() throws IOException {
+        // spilled to disk (nRecordsInMemory=1), with a feature starting at 113982 and one with a parent
+        final File inputGff = File.createTempFile("testNothingWrittenToStdout", ".gff3");
+        inputGff.deleteOnExit();
+        Files.write(inputGff.toPath(), Arrays.asList(
+                "##gff-version 3",
+                "chr1\t.\tgene\t200000\t201000\t.\t+\t.\tID=gene2",
+                "chr1\t.\tgene\t113982\t115000\t.\t+\t.\tID=gene1",
+                "chr1\t.\texon\t114000\t114500\t.\t+\t.\tID=exon1;Parent=gene1"));
+        final File outGff = File.createTempFile("testNothingWrittenToStdout", ".gff3");
+        outGff.deleteOnExit();
+
+        final PrintStream stdout = System.out;
+        final ByteArrayOutputStream captured = new ByteArrayOutputStream();
+        System.setOut(new PrintStream(captured, true));
+        try {
+            Assert.assertEquals(new SortGff().instanceMain(new String[]{
+                    "I=" + inputGff.getAbsolutePath(),
+                    "O=" + outGff.getAbsolutePath(),
+                    "nRecordsInMemory=1"}), 0);
+        } finally {
+            System.setOut(stdout);
+        }
+        Assert.assertEquals(captured.toString(), "");
     }
 }
