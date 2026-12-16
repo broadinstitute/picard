@@ -139,6 +139,20 @@ tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8' // compile UTF-8 source regardless of platform locale
 }
 
+// PicardCommandLine looks programs up in this index instead of scanning the classpath for them, which loads every class in its packages
+final commandLineProgramIndexDir = layout.buildDirectory.dir("generated/commandLineProgramIndex")
+tasks.register('generateCommandLineProgramIndex', JavaExec) {
+    description = "Writes the index of command line programs that PicardCommandLine uses to find a program without scanning the classpath"
+    dependsOn compileJava, processResources
+    classpath = files(sourceSets.main.output.classesDirs, sourceSets.main.output.resourcesDir) + configurations.runtimeClasspath
+    mainClass = 'picard.cmdline.CommandLineProgramIndex'
+    args commandLineProgramIndexDir.get().asFile.absolutePath
+    inputs.files(classpath)
+    outputs.dir(commandLineProgramIndexDir)
+    doFirst { delete commandLineProgramIndexDir }
+}
+sourceSets.main.output.dir(commandLineProgramIndexDir, builtBy: 'generateCommandLineProgramIndex')
+
 tasks.withType(Javadoc).configureEach {
     // do this for all javadoc tasks, including gatkDoc
     options.addStringOption('Xdoclint:none')

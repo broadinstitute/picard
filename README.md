@@ -47,6 +47,16 @@ As of version 3.0, Picard requires Java 1.17.
 ```
     ./gradlew jar
 ```    
+
+* *Experimental:* to build a GraalVM native image of Picard for short-running programs on local files, with `native-image` from GraalVM 25 (`GRAALVM_HOME` set to its installation; build the jar with the usual JDK). The jar carries the metadata the image needs (`META-INF/native-image/com.github.broadinstitute/picard`). native-image instantiates every listed `FileSystemProvider` at build time and the GCS one cannot be, so build from a copy of the jar that lists none:
+```
+    ./gradlew shadowJar
+    cp build/libs/picard.jar build/picard-native.jar && mkdir -p build/ni/META-INF/services
+    unzip -p build/libs/picard.jar META-INF/services/java.nio.file.spi.FileSystemProvider | sed -n '/^#/p' > build/ni/META-INF/services/java.nio.file.spi.FileSystemProvider
+    (cd build/ni && zip -q ../picard-native.jar META-INF/services/java.nio.file.spi.FileSystemProvider)
+    "$GRAALVM_HOME"/bin/native-image --no-fallback --exclude-config '.*picard-native\.jar' 'META-INF/native-image/.+/native-image\.properties' -jar build/picard-native.jar -o build/picard
+```
+  Run it as `build/picard ProgramName ...`. The image reads local files only (no `gs://`), has been checked only on the programs used to record its metadata, and prints two log4j `StatusLogger` errors, one with a stack trace, on stderr at start-up (its output files are unaffected).
     
 * To clean the build directory, run:
 ```

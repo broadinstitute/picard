@@ -117,6 +117,42 @@ public class PicardCommandLine {
 
     /** Returns the command line program specified, or prints the usage and exits with exit code 1 **/
     private static CommandLineProgram extractCommandLineProgram(final String[] args, final List<String> packageList, final String commandLineName) {
+        // Scanning the packages loads every class in them, so look a named program up in the index written at build
+        // time first; usage, the command list and names the index does not hold still go through the scan below.
+        if (args.length >= 1 && !args[0].equals("-h") && !args[0].equals("--list-commands")) {
+            final Class<?> indexed = CommandLineProgramIndex.find(CommandLineProgramIndex.read(packageList), args[0]);
+            if (indexed != null) {
+                return instantiateCommandLineProgram(indexed);
+            }
+        }
+
+        final Map<String, Class<?>> simpleNameToClass = findCommandLinePrograms(packageList);
+        final Set<Class<?>> classes = new HashSet<>();
+        classes.addAll(simpleNameToClass.values());
+
+        if (args.length < 1) {
+            printUsage(classes, commandLineName);
+        } else {
+            if (args[0].equals("-h")) {
+                printUsage(classes, commandLineName);
+            } else if(args[0].equals("--list-commands")) {
+                printCommandList(classes);
+            } else {
+                if (simpleNameToClass.containsKey(args[0])) {
+                    return instantiateCommandLineProgram(simpleNameToClass.get(args[0]));
+                }
+                printUsage(classes, commandLineName);
+                printUnknown(classes, args[0]);
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Finds the command line programs in the given packages that can be run from the command line.
+     * @return the programs, keyed by simple name
+     */
+    static Map<String, Class<?>> findCommandLinePrograms(final List<String> packageList) {
         final Map<String, Class<?>> simpleNameToClass = new HashMap<>();
         final List<String> missingAnnotationClasses = new ArrayList<>();
         processAllCommandLinePrograms(
@@ -138,32 +174,16 @@ public class PicardCommandLine {
             throw new RuntimeException("The following classes are missing the required CommandLineProgramProperties annotation: " +
                     missingAnnotationClasses.stream().collect(Collectors.joining((", "))));
         }
+        return simpleNameToClass;
+    }
 
-        final Set<Class<?>> classes = new HashSet<>();
-        classes.addAll(simpleNameToClass.values());
-
-        if (args.length < 1) {
-            printUsage(classes, commandLineName);
-        } else {
-            if (args[0].equals("-h")) {
-                printUsage(classes, commandLineName);
-            } else if(args[0].equals("--list-commands")) {
-                printCommandList(classes);
-            } else {
-                if (simpleNameToClass.containsKey(args[0])) {
-                    final Class<?> clazz = simpleNameToClass.get(args[0]);
-                    try {
-                        return (CommandLineProgram)clazz.getDeclaredConstructor().newInstance();
-                    } catch (final InstantiationException | IllegalAccessException
-                                   | InvocationTargetException | NoSuchMethodException e) {
-                        throw new RuntimeException(e);
-                    }
-                }
-                printUsage(classes, commandLineName);
-                printUnknown(classes, args[0]);
-            }
+    private static CommandLineProgram instantiateCommandLineProgram(final Class<?> clazz) {
+        try {
+            return (CommandLineProgram)clazz.getDeclaredConstructor().newInstance();
+        } catch (final InstantiationException | IllegalAccessException
+                       | InvocationTargetException | NoSuchMethodException e) {
+            throw new RuntimeException(e);
         }
-        return null;
     }
 
     /**

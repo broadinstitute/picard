@@ -8,7 +8,13 @@ import org.testng.annotations.BeforeClass;
 import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
 
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
 import java.lang.reflect.InvocationTargetException;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.*;
 
 public class PicardCommandLineTest {
@@ -82,6 +88,67 @@ public class PicardCommandLineTest {
                                 clazz.getCanonicalName(),
                                 CommandLineProgram.MAX_ALLOWABLE_ONE_LINE_SUMMARY_LENGTH));
             });
+    }
+
+    private static URL codeSource(final Class<?> clazz) {
+        return clazz.getProtectionDomain().getCodeSource().getLocation();
+    }
+
+    @Test
+    public void testCommandLineProgramIndexMatchesClasspathScan() {
+        final List<String> packages = PicardCommandLine.getPackageList();
+        final Map<String, String> index = CommandLineProgramIndex.read(packages);
+        Assert.assertNotNull(index, "no command line program index on the classpath: run the gradle task generateCommandLineProgramIndex");
+
+        // the scan also finds the test programs on the test classpath, which the index, written from the main classes, does not hold
+        final Map<String, String> scanned = new HashMap<>();
+        PicardCommandLine.findCommandLinePrograms(packages).forEach((simpleName, clazz) -> {
+            if (codeSource(clazz).equals(codeSource(PicardCommandLine.class))) {
+                scanned.put(simpleName, clazz.getName());
+            }
+        });
+        Assert.assertEquals(index, scanned);
+        Assert.assertEquals(index.get("SortSam"), picard.sam.SortSam.class.getName());
+    }
+
+    @Test
+    public void testIndexedProgramRuns() {
+        // SortSam is in the index, so this runs it without scanning; a missing required argument returns 1
+        Assert.assertEquals(new PicardCommandLine().instanceMain(new String[]{"SortSam"}), 1);
+        Assert.assertEquals(new PicardCommandLine().instanceMain(new String[]{"--list-commands"}), 1);
+    }
+
+    @Test
+    public void testCommandLineProgramIndexRoundTrip() throws IOException {
+        final List<String> packages = Collections.singletonList("picard");
+        final Map<String, Class<?>> programs = new LinkedHashMap<>();
+        programs.put("SortSam", picard.sam.SortSam.class);
+        programs.put("MarkDuplicates", picard.sam.markduplicates.MarkDuplicates.class);
+        final Path index = Files.createTempFile("command-line-programs", ".tsv");
+        try {
+            CommandLineProgramIndex.write(packages, programs, index);
+            Assert.assertEquals(Files.readAllLines(index), Arrays.asList(
+                    "#packages\tpicard",
+                    "MarkDuplicates\tpicard.sam.markduplicates.MarkDuplicates",
+                    "SortSam\tpicard.sam.SortSam"));
+            final Map<String, String> read = CommandLineProgramIndex.read(packages, Files.newInputStream(index));
+            Assert.assertEquals(read.size(), 2);
+            Assert.assertEquals(read.get("MarkDuplicates"), "picard.sam.markduplicates.MarkDuplicates");
+            Assert.assertEquals(CommandLineProgramIndex.find(read, "SortSam"), picard.sam.SortSam.class);
+            // an index written for other packages is not used
+            Assert.assertNull(CommandLineProgramIndex.read(Arrays.asList("picard", "other"), Files.newInputStream(index)));
+        } finally {
+            Files.delete(index);
+        }
+    }
+
+    @Test
+    public void testCommandLineProgramIndexMisses() throws IOException {
+        Assert.assertNull(CommandLineProgramIndex.find(null, "SortSam"));
+        Assert.assertNull(CommandLineProgramIndex.find(Collections.emptyMap(), "SortSam"));
+        // a stale entry whose class is gone makes PicardCommandLine scan instead
+        Assert.assertNull(CommandLineProgramIndex.find(Collections.singletonMap("Gone", "picard.sam.NoSuchProgram"), "Gone"));
+        Assert.assertNull(CommandLineProgramIndex.read(Collections.singletonList("picard"), new ByteArrayInputStream(new byte[0])));
     }
 
     @DataProvider(name="isLegacyPicardStyleTests")
