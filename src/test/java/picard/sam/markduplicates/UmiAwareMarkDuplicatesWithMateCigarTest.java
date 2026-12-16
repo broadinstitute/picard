@@ -24,10 +24,21 @@
 
 package picard.sam.markduplicates;
 
+import org.testng.Assert;
 import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
 import htsjdk.samtools.util.QualityUtil;
 import picard.PicardException;
+import htsjdk.samtools.SAMFileHeader;
+import htsjdk.samtools.SAMFileWriter;
+import htsjdk.samtools.SAMFileWriterFactory;
+import htsjdk.samtools.SAMReadGroupRecord;
+import htsjdk.samtools.SAMRecord;
+import htsjdk.samtools.SAMRecordSetBuilder;
+import htsjdk.samtools.metrics.MetricsFile;
+import java.io.File;
+import java.io.FileReader;
+import java.io.IOException;
 
 import java.util.*;
 
@@ -502,5 +513,46 @@ public class UmiAwareMarkDuplicatesWithMateCigarTest extends SimpleMarkDuplicate
         tester.setExpectedMetrics(expectedMetrics);
         tester.runTest();
     }
-}
 
+    /** UMIs of one length in two libraries of one input. */
+    @Test
+    public void testUmisInTwoLibraries() throws IOException {
+        final SAMRecordSetBuilder builder = new SAMRecordSetBuilder(true, SAMFileHeader.SortOrder.coordinate);
+        final SAMFileHeader header = builder.getHeader();
+        header.getReadGroups().get(0).setLibrary("A");
+        final SAMReadGroupRecord readGroupB = new SAMReadGroupRecord("B");
+        readGroupB.setSample(header.getReadGroups().get(0).getSample());
+        readGroupB.setLibrary("B");
+        header.addReadGroup(readGroupB);
+        final String[] readGroups = {header.getReadGroups().get(0).getId(), "B"};
+        for (int i = 0; i < readGroups.length; i++) {
+            for (final SAMRecord record : builder.addPair("pair" + i, 0, 100 + 1000 * i, 200 + 1000 * i, false, false, "50M", "50M", false, true, -1)) {
+                record.setAttribute("RG", readGroups[i]);
+                record.setAttribute("RX", "AAAA");
+            }
+        }
+
+        final File input = File.createTempFile("umisInTwoLibraries", ".bam");
+        final File output = File.createTempFile("umisInTwoLibraries.out", ".bam");
+        final File metrics = File.createTempFile("umisInTwoLibraries", ".duplicate_metrics");
+        final File umiMetrics = File.createTempFile("umisInTwoLibraries", ".umi_metrics");
+        for (final File file : Arrays.asList(input, output, metrics, umiMetrics)) {
+            file.deleteOnExit();
+        }
+        try (final SAMFileWriter writer = new SAMFileWriterFactory().makeBAMWriter(header, true, input)) {
+            builder.getRecords().forEach(writer::addAlignment);
+        }
+
+        final String[] args = {"INPUT=" + input, "OUTPUT=" + output, "METRICS_FILE=" + metrics, "UMI_METRICS_FILE=" + umiMetrics};
+        Assert.assertEquals(new UmiAwareMarkDuplicatesWithMateCigar().instanceMain(args), 0);
+
+        final MetricsFile<UmiMetrics, Comparable<?>> metricsFile = new MetricsFile<>();
+        try (final FileReader reader = new FileReader(umiMetrics)) {
+            metricsFile.read(reader);
+        }
+        Assert.assertEquals(metricsFile.getMetrics().size(), 2);
+        for (final UmiMetrics metric : metricsFile.getMetrics()) {
+            Assert.assertEquals(metric.MEAN_UMI_LENGTH, 4.0, metric.LIBRARY);
+        }
+    }
+}

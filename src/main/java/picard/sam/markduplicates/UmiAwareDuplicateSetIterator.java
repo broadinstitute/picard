@@ -60,7 +60,8 @@ class UmiAwareDuplicateSetIterator implements CloseableIterator<DuplicateSet> {
     private boolean isOpen = false;
     private final boolean duplexUmi;
     private final Map<String, UmiMetrics> umiMetricsMap;
-    private boolean haveWeSeenFirstRead = false;
+    // Libraries whose UMI length is known; each library has its own UmiMetrics, so its own MEAN_UMI_LENGTH
+    private final Set<String> librariesWithUmiLength = new HashSet<>();
 
     private long observedUmiBases = 0;
 
@@ -158,9 +159,8 @@ class UmiAwareDuplicateSetIterator implements CloseableIterator<DuplicateSet> {
                         metrics.addUmiObservationN();
                     } else {
                         final int umiLength = UmiUtil.getUmiLength(currentUmi);
-                        if (!haveWeSeenFirstRead) {
+                        if (librariesWithUmiLength.add(library)) {
                             metrics.MEAN_UMI_LENGTH = umiLength;
-                            haveWeSeenFirstRead = true;
                         } else {
                             if (metrics.MEAN_UMI_LENGTH != umiLength) {
                                 throw new PicardException("UMIs of differing lengths were found.");
