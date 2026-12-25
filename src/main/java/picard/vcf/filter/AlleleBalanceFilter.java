@@ -29,6 +29,8 @@ import htsjdk.variant.variantcontext.Genotype;
 import htsjdk.variant.variantcontext.VariantContext;
 import htsjdk.variant.vcf.VCFFilterHeaderLine;
 
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -65,14 +67,18 @@ public class AlleleBalanceFilter implements VariantFilter {
             if (gt.isNoCall() || !gt.isHet() || !gt.hasAD()) continue;
 
             final List<Allele> alleles = gt.getAlleles();
-            Counts counts = countsMap.get(alleles);
+            // Unphased 0/1 and 1/0 are the same heterozygote. Key by the unordered
+            // allele pair, and add depths by allele identity rather than GT order.
+            final List<Allele> key = new ArrayList<>(alleles);
+            key.sort(Comparator.comparingInt(ctx::getAlleleIndex));
+            Counts counts = countsMap.get(key);
             if (counts == null) {
                 counts = new Counts();
-                countsMap.put(alleles, counts);
+                countsMap.put(key, counts);
             }
 
-            counts.allele1 += gt.getAD()[ctx.getAlleleIndex(alleles.get(0))];
-            counts.allele2 += gt.getAD()[ctx.getAlleleIndex(alleles.get(1))];
+            counts.allele1 += gt.getAD()[ctx.getAlleleIndex(key.get(0))];
+            counts.allele2 += gt.getAD()[ctx.getAlleleIndex(key.get(1))];
         }
 
         for (final Counts counts : countsMap.values()) {

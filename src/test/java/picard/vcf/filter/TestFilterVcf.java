@@ -217,6 +217,66 @@ public class TestFilterVcf {
     }
 
     /**
+     * Unphased heterozygotes 0/1 and 1/0 are biologically equivalent. Allele-balance
+     * filtering must pool their allele depths the same way, so the FILTER decision
+     * cannot depend on the arbitrary order of alleles in the GT field.
+     * See https://github.com/broadinstitute/picard/issues/2082
+     */
+    @Test
+    public void testAlleleBalanceIgnoresUnphasedGenotypeAlleleOrder() throws Exception {
+        final File sameOrder = writeAlleleBalanceVcf("0/1");
+        final File reversedOrder = writeAlleleBalanceVcf("1/0");
+
+        final String sameFilter = siteFilter(filterAlleleBalance(sameOrder, 0.2));
+        final String reversedFilter = siteFilter(filterAlleleBalance(reversedOrder, 0.2));
+
+        Assert.assertEquals(sameFilter, "PASS", "Pooled allele balance of 0.5 should pass MIN_AB=0.2 when both genotypes are 0/1.");
+        Assert.assertEquals(reversedFilter, sameFilter,
+                "FilterVcf allele-balance result changed when an unphased heterozygote was written as 1/0 instead of 0/1.");
+    }
+
+    private File writeAlleleBalanceVcf(final String secondGenotype) throws Exception {
+        final File vcf = File.createTempFile("alleleBalanceOrder.", ".vcf");
+        vcf.deleteOnExit();
+        try (final PrintWriter pw = new PrintWriter(vcf)) {
+            pw.println("##fileformat=VCFv4.2");
+            pw.println("##contig=<ID=chr1,length=1000>");
+            pw.println("##FORMAT=<ID=GT,Number=1,Type=String,Description=\"Genotype\">");
+            pw.println("##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"Allelic depths\">");
+            pw.println("##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"Depth\">");
+            pw.println("##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"Genotype quality\">");
+            pw.println("#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tSample1\tSample2");
+            pw.println("chr1\t100\trsAbOrder\tA\tG\t60\tPASS\t.\tGT:AD:DP:GQ\t0/1:19,1:20:60\t" + secondGenotype + ":1,19:20:60");
+        }
+        return vcf;
+    }
+
+    private File filterAlleleBalance(final File input, final double minAb) throws Exception {
+        final File out = File.createTempFile("alleleBalanceOrderOut.", ".vcf");
+        out.deleteOnExit();
+        final FilterVcf filterer = new FilterVcf();
+        filterer.CREATE_INDEX = false;
+        filterer.INPUT = input;
+        filterer.OUTPUT = out;
+        filterer.MIN_AB = minAb;
+        final int retval = filterer.doWork();
+        if (retval != 0) {
+            throw new PicardException("Return value non-zero: " + retval);
+        }
+        return out;
+    }
+
+    private String siteFilter(final File vcf) {
+        final VCFFileReader in = new VCFFileReader(vcf, false);
+        String filter = null;
+        for (final VariantContext ctx : in) {
+            filter = ctx.isNotFiltered() ? "PASS" : String.join(";", ctx.getFilters());
+        }
+        in.close();
+        return filter;
+    }
+
+    /**
      * Tests that attempting to write to an uncompressed vcf fails if the input has no sequence dictionary
      */
     @Test(expectedExceptions = PicardException.class)
