@@ -217,25 +217,54 @@ public class TestFilterVcf {
     }
 
     /**
-     * Unphased heterozygotes 0/1 and 1/0 are biologically equivalent. Allele-balance
-     * filtering must pool their allele depths the same way, so the FILTER decision
-     * cannot depend on the arbitrary order of alleles in the GT field.
+     * Heterozygotes that carry the same pair of alleles are biologically equivalent whichever order the alleles are
+     * written in, and whether or not the genotype is phased. Allele-balance filtering must pool their allele depths
+     * the same way, so the FILTER decision cannot depend on the order of alleles in the GT field.
      * See https://github.com/broadinstitute/picard/issues/2082
+     *
+     * Each row is one site: REF, ALT, and one "GT:AD" entry per sample. AD is ordered by the alleles of the record.
      */
-    @Test
-    public void testAlleleBalanceIgnoresUnphasedGenotypeAlleleOrder() throws Exception {
-        final File sameOrder = writeAlleleBalanceVcf("0/1");
-        final File reversedOrder = writeAlleleBalanceVcf("1/0");
+    @DataProvider(name = "alleleBalanceGenotypeOrder")
+    public Object[][] alleleBalanceGenotypeOrder() {
+        return new Object[][]{
+                // Issue #2082: both samples 0/1 passes; writing the second as 1/0 must give the same result.
+                {"unphased 0/1 + 0/1", "A", "G", new String[]{"0/1:19,1", "0/1:1,19"}, "PASS"},
+                {"unphased 0/1 + 1/0", "A", "G", new String[]{"0/1:19,1", "1/0:1,19"}, "PASS"},
+                {"unphased 1/0 + 1/0", "A", "G", new String[]{"1/0:19,1", "1/0:1,19"}, "PASS"},
 
-        final String sameFilter = siteFilter(filterAlleleBalance(sameOrder, 0.2));
-        final String reversedFilter = siteFilter(filterAlleleBalance(reversedOrder, 0.2));
+                // Phased genotypes carry the same allele depths, so 0|1 and 1|0 are pooled as well.
+                {"phased 0|1 + 0|1", "A", "G", new String[]{"0|1:19,1", "0|1:1,19"}, "PASS"},
+                {"phased 0|1 + 1|0", "A", "G", new String[]{"0|1:19,1", "1|0:1,19"}, "PASS"},
 
-        Assert.assertEquals(sameFilter, "PASS", "Pooled allele balance of 0.5 should pass MIN_AB=0.2 when both genotypes are 0/1.");
-        Assert.assertEquals(reversedFilter, sameFilter,
-                "FilterVcf allele-balance result changed when an unphased heterozygote was written as 1/0 instead of 0/1.");
+                // Samples skewed towards the same allele must still fail, in either order.
+                {"unphased 0/1 + 1/0, same skew", "A", "G", new String[]{"0/1:19,1", "1/0:19,1"}, "AlleleBalance"},
+
+                // Multi-allelic hets with two alternate alleles.
+                {"multi-allelic 1/2 + 1/2", "A", "G,T", new String[]{"1/2:1,19,1", "1/2:1,1,19"}, "PASS"},
+                {"multi-allelic 1/2 + 2/1", "A", "G,T", new String[]{"1/2:1,19,1", "2/1:1,1,19"}, "PASS"},
+                {"multi-allelic 2/1 + 2/1", "A", "G,T", new String[]{"2/1:1,19,1", "2/1:1,1,19"}, "PASS"},
+                {"multi-allelic 1/2 + 2/1, same skew", "A", "G,T", new String[]{"1/2:1,19,1", "2/1:1,19,1"}, "AlleleBalance"},
+
+                // A heterozygote whose AD is missing (".") is skipped, as before; the remaining 0/1 is unbalanced.
+                {"missing AD on 1/0 sample", "A", "G", new String[]{"0/1:19,1", "1/0:."}, "AlleleBalance"},
+                {"missing AD on third sample", "A", "G", new String[]{"0/1:19,1", "0/1:1,19", "1/0:."}, "PASS"},
+
+                // No-calls, hom-ref and hom-var samples do not contribute allele depths.
+                {"no-call sample ignored", "A", "G", new String[]{"0/1:19,1", "./.:1,19", "1/0:1,19"}, "PASS"},
+                {"hom-var sample ignored", "A", "G", new String[]{"0/1:19,1", "1/1:1,19"}, "AlleleBalance"},
+                {"hom-ref sample ignored", "A", "G", new String[]{"1/0:19,1", "0/0:1,19"}, "AlleleBalance"},
+        };
     }
 
-    private File writeAlleleBalanceVcf(final String secondGenotype) throws Exception {
+    @Test(dataProvider = "alleleBalanceGenotypeOrder")
+    public void testAlleleBalanceIgnoresUnphasedGenotypeAlleleOrder(final String label, final String ref, final String alt,
+                                                                   final String[] samples, final String expected) throws Exception {
+        final File input = writeAlleleBalanceVcf(ref, alt, samples);
+        final String filter = siteFilter(filterAlleleBalance(input, 0.2));
+        Assert.assertEquals(filter, expected, label + ": unexpected FILTER value with MIN_AB=0.2.");
+    }
+
+    private File writeAlleleBalanceVcf(final String ref, final String alt, final String[] samples) throws Exception {
         final File vcf = File.createTempFile("alleleBalanceOrder.", ".vcf");
         vcf.deleteOnExit();
         try (final PrintWriter pw = new PrintWriter(vcf)) {
@@ -245,8 +274,14 @@ public class TestFilterVcf {
             pw.println("##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"Allelic depths\">");
             pw.println("##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"Depth\">");
             pw.println("##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"Genotype quality\">");
-            pw.println("#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tSample1\tSample2");
-            pw.println("chr1\t100\trsAbOrder\tA\tG\t60\tPASS\t.\tGT:AD:DP:GQ\t0/1:19,1:20:60\t" + secondGenotype + ":1,19:20:60");
+            final StringBuilder header = new StringBuilder("#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT");
+            final StringBuilder row = new StringBuilder("chr1\t100\trsAbOrder\t" + ref + "\t" + alt + "\t60\tPASS\t.\tGT:AD:DP:GQ");
+            for (int i = 0; i < samples.length; i++) {
+                header.append("\tSample").append(i + 1);
+                row.append("\t").append(samples[i]).append(":20:60");
+            }
+            pw.println(header);
+            pw.println(row);
         }
         return vcf;
     }
