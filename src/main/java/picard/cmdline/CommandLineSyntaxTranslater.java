@@ -51,7 +51,7 @@ public class CommandLineSyntaxTranslater {
                     if (splitArgPair[0].equals("EXTRA_ARGUMENT")) {
                         splitArgPair[1] = splitArgPair[1]
                                 .replace("::", "::" + BARCLAY_LONG_OPTION_PREFIX)
-                                .replace(LEGACY_VALUE_SEPARATOR, " ");
+                                .replaceFirst(LEGACY_VALUE_SEPARATOR, " ");
                     }
                     // it doesn't matter whether we use the short short name token ("-") or the long name token
                     // ("--"), so just treat everything as if it were a short name, since the CLP will accept either

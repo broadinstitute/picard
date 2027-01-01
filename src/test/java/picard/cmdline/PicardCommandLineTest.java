@@ -84,6 +84,17 @@ public class PicardCommandLineTest {
             });
     }
 
+    @Test
+    public void testPreserveEqualsInExtraArgumentValue() {
+        final String[] args = {
+                "EXTRA_ARGUMENT=ExampleProgram::OUTPUT=run=1/part=2.txt",
+                "EXTRA_ARGUMENT=ExampleProgram::WIDTH=200"
+        };
+        Assert.assertEquals(CommandLineSyntaxTranslater.convertPicardStyleToPosixStyle(args),
+                new String[]{"-EXTRA_ARGUMENT", "ExampleProgram::--OUTPUT run=1/part=2.txt",
+                             "-EXTRA_ARGUMENT", "ExampleProgram::--WIDTH 200"});
+    }
+
     @DataProvider(name="isLegacyPicardStyleTests")
     public final Object[][] getIsLegacyPicardStyle() {
         return new Object[][] {
